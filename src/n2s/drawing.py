@@ -340,6 +340,8 @@ def from_schematic(sch, circuit=None) -> Drawing:
                 x, y = inst.pin_xy(sym_role)
                 net = cdev.pins.get(dev_role, "") if cdev is not None else ""
                 pins[dev_role] = DPin(dev_role, float(x), float(y), net)
+            if cdev is not None and cdev.kind in ("nmos", "pmos") and "b" not in pins and "b" in cdev.pins:
+                dr.meta.setdefault("bulk", {})[name] = cdev.pins["b"]
             x0, y0, x1, y1 = inst.bbox()
             kind = cdev.kind if cdev is not None else inst.sym.name
             # engine flips -> IR orientation: flipV is a 180-degree turn of the horizontally mirrored symbol

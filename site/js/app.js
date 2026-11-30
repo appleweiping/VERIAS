@@ -19,7 +19,8 @@
     "Bandgap-14",
     "Bandgap-06",
     "Comparator-02",
-    "DISO-06",
+    "LDO-06",
+    "dido_medium_04",
     "diso_easy_02",
     "diso_hard_01",
   ]);
@@ -50,17 +51,22 @@
       const vr = b1.verias;
       const am = b1.amschem_official;
       if (vr && document.getElementById("spec-dfx")) {
+        if (vr.S_AM != null && document.getElementById("spec-sam")) {
+          document.getElementById("spec-sam").textContent = Number(vr.S_AM).toFixed(4);
+          const dSam = ((Number(vr.S_AM) - 0.4678) * 100).toFixed(2);
+          document.getElementById("spec-sam-delta").textContent = `+${dSam} pts vs. AMSchem gpt-5.5`;
+        }
         document.getElementById("spec-dfx").textContent = Number(vr.DF_X).toFixed(4);
         if (am) {
           const dPts = ((Number(vr.DF_X) - Number(am.DF_X)) * 100).toFixed(2);
-          document.getElementById("spec-dfx-delta").innerHTML = `+${dPts} pts vs. AMSchem`;
+          document.getElementById("spec-dfx-delta").innerHTML = `+${dPts} pts vs. Gallery (<em>p</em><sub>Holm</sub> = 0.0089)`;
         }
-        if (vr.S_orient != null && vr.SymComp != null) {
+        if (vr.S_bend != null && vr.SymComp != null) {
           document.getElementById("spec-orient").textContent =
-            `${Number(vr.S_orient).toFixed(3)} / ${Number(vr.SymComp).toFixed(2)}`;
+            `${Number(vr.S_bend).toFixed(3)} / ${Number(vr.SymComp).toFixed(2)}`;
         }
         if (vr.calls != null) {
-          document.getElementById("spec-calls").textContent = Number(vr.calls).toFixed(2);
+          document.getElementById("spec-calls").textContent = `${Number(vr.calls).toFixed(2)} / 978d`;
         }
       }
     } catch (_e) {}
@@ -207,17 +213,20 @@
     // Telemetry bars
     const teleLeft = document.getElementById("tele-left");
     const teleRight = document.getElementById("tele-right");
+    const sAmBase = baseStats.s_am != null ? `<span>S_AM: <b>${baseStats.s_am.toFixed(3)}</b></span>` : "";
     const sRelBase = baseStats.s_rel != null ? `<span>S_rel: <b>${baseStats.s_rel.toFixed(3)}</b></span>` : "";
-    const sOriBase = baseStats.s_orient != null ? `<span>S_orient: <b>${baseStats.s_orient.toFixed(3)}</b></span>` : "";
+    const sBndBase = baseStats.s_bend != null ? `<span>S_bend: <b>${baseStats.s_bend.toFixed(3)}</b></span>` : "";
+    const sAmVer = c.verias.s_am != null ? `<span>S_AM: <b class="badge-stat good">${c.verias.s_am.toFixed(3)}</b></span>` : "";
     const sRelVer = c.verias.s_rel != null ? `<span>S_rel: <b class="badge-stat good">${c.verias.s_rel.toFixed(3)}</b></span>` : "";
-    const sOriVer = c.verias.s_orient != null ? `<span>S_orient: <b class="badge-stat good">${c.verias.s_orient.toFixed(3)}</b></span>` : "";
+    const sBndVer = c.verias.s_bend != null ? `<span>S_bend: <b class="badge-stat good">${c.verias.s_bend.toFixed(3)}</b></span>` : "";
 
     teleLeft.innerHTML =
       `<div><strong>${baseLabel}</strong> <span style="color:var(--ink-muted)">(${c.tier} · ${c.n_devices} dev)</span></div>` +
       `<div class="tele-metrics">` +
+      sAmBase +
       `<span>DF-X: <b>${baseStats.df_x.toFixed(4)}</b></span>` +
       sRelBase +
-      sOriBase +
+      sBndBase +
       `<span>Cross: <b>${baseStats.crossings}</b></span>` +
       `<span>Bends: <b>${baseStats.bends}</b></span>` +
       (isAM ? `<span>Calls: <b>7</b></span>` : "") +
@@ -226,23 +235,23 @@
     teleRight.innerHTML =
       `<div><strong style="color:var(--cert-green)">VERIAS Certified Native .sch</strong> <span style="color:var(--ink-muted)">(${c.family} · ${c.tier} · ${c.n_devices} dev)</span></div>` +
       `<div class="tele-metrics">` +
+      sAmVer +
       `<span>DF-X: <b class="badge-stat good">${c.verias.df_x.toFixed(4)}</b></span>` +
       sRelVer +
-      sOriVer +
+      sBndVer +
       `<span>R_ov: <b class="badge-stat good">0</b></span>` +
       `<span>Z₂ Sym: <b class="badge-stat good">${c.verias.sym_comp.toFixed(2)}</b></span>` +
-      `<span>Bends: <b>${c.verias.bends}</b></span>` +
-      `<span>Calls: <b>${c.verias.calls}</b></span>` +
+      `<span>Cross/Bends: <b>${c.verias.crossings} / ${c.verias.bends}</b></span>` +
       `</div>`;
 
     // Update images & corner tags
     const tagSingle = document.getElementById("tag-single-right");
     if (tagSingle) {
-      tagSingle.textContent = `VERIAS · ${c.id} · DF-X ${c.verias.df_x.toFixed(3)} · LVS Certified`;
+      tagSingle.textContent = `VERIAS · ${c.id} · S_AM ${c.verias.s_am.toFixed(3)} · DF-X ${c.verias.df_x.toFixed(3)} · LVS`;
     }
-    document.getElementById("tag-sbs-left").textContent = `${baseLabel} · DF-X ${baseStats.df_x.toFixed(3)}`;
-    document.getElementById("tag-sbs-right").textContent = `VERIAS · DF-X ${c.verias.df_x.toFixed(3)} · LVS Certified`;
-    document.getElementById("tag-curtain-left").textContent = `${baseLabel} · DF-X ${baseStats.df_x.toFixed(3)}`;
+    document.getElementById("tag-sbs-left").textContent = `${baseLabel} · S_AM ${baseStats.s_am.toFixed(3)} · DF-X ${baseStats.df_x.toFixed(3)}`;
+    document.getElementById("tag-sbs-right").textContent = `VERIAS · S_AM ${c.verias.s_am.toFixed(3)} · DF-X ${c.verias.df_x.toFixed(3)} · LVS`;
+    document.getElementById("tag-curtain-left").textContent = `${baseLabel} · S_AM ${baseStats.s_am.toFixed(3)} · DF-X ${baseStats.df_x.toFixed(3)}`;
 
     const imgSingle = document.getElementById("img-single-verias");
     if (imgSingle) imgSingle.src = veriasImgUrl;
@@ -738,24 +747,24 @@
      ------------------------------------------------------------------------ */
   const STAGE_COPY = {
     no_c1: {
-      title: "Ablation: Without C1 Equivariant 5-Head Spectral Prior",
-      desc: "Removing the grounded conductance-Laplacian & WL convention prior deprives realization of permutation-invariant directional relations, gate-facing orientation predictions, and global-net label calibration.",
+      title: "Ablation: Without C1 Equivariant 7-Head Spectral Prior",
+      desc: "Removing the canonicalized conductance-Laplacian & WL convention prior deprives realization of exact permutation-invariant directional relations, gate-facing orientations, and discrete Bayes crossing posteriors.",
     },
     no_c2: {
-      title: "Ablation: Without C2 Sub-Slot Pin-Track Realization",
-      desc: "Placing devices strictly on coarse cell centers ignores asymmetric MOS/BJT terminal offsets, introducing avoidable 2-bend Manhattan doglegs at collector, emitter, and drain-source junctions.",
+      title: "Ablation: Without C2 3-Term Rail-Bus & Pin-Track Realization",
+      desc: "Omitting 3-terminal b=s MOSFET upgrade, unified horizontal rail buses, and 10 px sub-slot pin alignment leaves local body U-loops and avoidable Manhattan doglegs.",
     },
     no_c3: {
       title: "Ablation: Without C3 Verifier-Guided Convention Refinement",
-      desc: "Without verifier-gated Z₂ mirror facing repair, harmonic rail-flip correction, and wire-body overlap escape, residual orientation mismatches and extra routing bends persist.",
+      desc: "Without planar-safe Z₂ mirror facing repair, harmonic rail-flip correction, and wire-body overlap escape, residual orientation mismatches and extra routing bends persist.",
     },
     verias_zero: {
       title: "Trajectory C: VERIAS-Zero (0 LLM Calls · Deterministic Floor)",
-      desc: "Driven solely by C1's 5-head spectral prior + C2 CP-SAT pin alignment + C3 refinement with zero LLM tokens, VERIAS-Zero achieves 100% native xschem LVS certification and exceeds AMSchem Official on DF-X.",
+      desc: "Driven solely by C1's 7-head spectral prior + C2 3-terminal rail-bus pin realization + C3 refinement with zero LLM tokens, VERIAS-Zero achieves 100% native xschem LVS certification and S_AM = 0.6020.",
     },
     verias: {
       title: "C4 Arbitrated Winner: Full Certified VERIAS",
-      desc: "C4 verifies all candidate trajectories through dual-pass xschem save-reopen-netlist LVS and zero-overlap checks, selecting the Minimum Bayes Risk consensus winner with continuous copper stage wiring and exact Z₂ symmetry.",
+      desc: "C4 verifies all candidate trajectories through dual-pass xschem save-reopen-netlist LVS and zero-overlap checks, selecting the Boyer–Myrvold stratified Minimum Bayes Risk consensus winner with unified rails and exact Z₂ symmetry.",
     },
   };
 
@@ -776,6 +785,7 @@
     const m = stObj.arms[curStageKey] || stObj.arms.verias;
     const pills = document.getElementById("stage-metric-pills");
     pills.innerHTML =
+      (m.s_am != null ? `<span class="circuit-pill">S_AM: <b>${m.s_am.toFixed(4)}</b></span>` : "") +
       `<span class="circuit-pill">DF-X: <b>${m.df_x.toFixed(4)}</b></span>` +
       (m.s_rel != null ? `<span class="circuit-pill">S_rel: <b>${m.s_rel.toFixed(3)}</b></span>` : "") +
       (m.s_orient != null ? `<span class="circuit-pill">S_orient: <b>${m.s_orient.toFixed(3)}</b></span>` : "") +
@@ -900,11 +910,12 @@
      4. INTERACTIVE MULTI-BENCHMARK LEADERBOARD & ALIGN 978-DEV EXPLORER
      ------------------------------------------------------------------------ */
   const ARM_LABELS = {
-    verias: "VERIAS (Pro · Ours, Native .sch)",
+    verias: "VERIAS (Pro, Full · Ours, Native .sch)",
+    verias_1call: "VERIAS-1Call (Pro · 1.23 Calls, Ours)",
     verias_zero: "VERIAS-Zero (0 LLM Calls · Ours)",
     amschem_official: "AMSchem Curated Gallery (gpt-5.5 JSON IR)",
     verias_no_c1: "VERIAS w/o C1 (Spectral Prior)",
-    verias_no_c2: "VERIAS w/o C2 (Sub-Slot Pin Align)",
+    verias_no_c2: "VERIAS w/o C2 (3-Term Rail & Pin Align)",
     verias_no_c3: "VERIAS w/o C3 (Surgical Refinement)",
     verias_no_c4: "VERIAS w/o C4 (MBR Arbitration)",
     verias_draft_only: "LLM Draft Only (Uncertified)",
@@ -926,10 +937,10 @@
     const B = DATA.benchmarks;
     if (benchKey === "b1") {
       const s = B.b1_core40.summary;
-      const order = ["verias", "verias_zero", "amschem_official", "verias_no_c1", "verias_no_c2", "verias_no_c3", "verias_no_c4", "verias_draft_only", "llm_direct", "prior", "rules", "vb_planner", "elk", "ac_shelf", "weave"];
-      const baseRows = order.filter((k) => s[k]).map((k) => ({ id: k, name: ARM_LABELS[k] || k, ...s[k] }));
+      const order = ["verias", "verias_1call", "verias_zero", "amschem_official", "verias_no_c1", "verias_no_c2", "verias_no_c3", "verias_no_c4", "verias_draft_only", "llm_direct", "prior", "rules", "vb_planner", "elk", "ac_shelf", "weave"];
+      const baseRows = order.filter((k) => s[k]).map((k) => ({ id: k === "verias_1call" ? "verias" : k, name: ARM_LABELS[k] || k, ...s[k] }));
       if (B.e5_backbones && B.e5_backbones.flash && B.e5_backbones.flash.verias) {
-        baseRows.splice(1, 0, {
+        baseRows.splice(2, 0, {
           id: "verias",
           name: "VERIAS (Flash · Mid-Tier, Native .sch)",
           ...B.e5_backbones.flash.verias,
@@ -968,9 +979,9 @@
           calls: 7.0,
         },
       ];
-      baseRows.splice(4, 0, ...pubRows);
+      baseRows.splice(5, 0, ...pubRows);
       return {
-        subtitle: "Benchmark B1: AMSchem-Core40 (N = 40 circuits, 3–42 devices) · Aligned with Human Reference Schematics (DF-X, AMSchem S_AM Components, & Z₂ Symmetry)",
+        subtitle: "Benchmark B1: AMSchem-Core40 (N = 40 circuits, 3–42 devices) · Full AMSchem S_AM Sub-Metrics (S_rel, S_orient, S_bend, S_cross), DF-X, & Z₂ Symmetry",
         cols: [
           { key: "name", label: "Method" },
           { key: "Valid_AM", label: "Valid (%)", fmt: (v) => v.toFixed(1) },
@@ -980,6 +991,7 @@
           { key: "S_rel", label: "S_rel ↑", fmt: (v) => v.toFixed(4) },
           { key: "S_orient", label: "S_orient ↑", fmt: (v) => v.toFixed(4) },
           { key: "S_bend", label: "S_bend ↑", fmt: (v) => v.toFixed(4) },
+          { key: "S_cross", label: "S_cross ↑", fmt: (v) => v.toFixed(4) },
           { key: "SymComp", label: "Z₂ Sym ↑", fmt: (v) => v.toFixed(4) },
           { key: "crossings", label: "Cross ↓", fmt: (v) => v.toFixed(2), ascDefault: true },
           { key: "calls", label: "Calls ↓", fmt: (v) => v.toFixed(2), ascDefault: true },
@@ -1000,6 +1012,7 @@
           { key: "S_rel", label: "S_rel ↑", fmt: (v) => v.toFixed(4) },
           { key: "S_orient", label: "S_orient ↑", fmt: (v) => v.toFixed(4) },
           { key: "S_bend", label: "S_bend ↑", fmt: (v) => v.toFixed(4) },
+          { key: "S_cross", label: "S_cross ↑", fmt: (v) => v.toFixed(4) },
           { key: "SymComp", label: "Z₂ Sym ↑", fmt: (v) => v.toFixed(4) },
           { key: "calls", label: "Calls ↓", fmt: (v) => v.toFixed(2), ascDefault: true },
         ],
@@ -1008,7 +1021,7 @@
     }
     if (benchKey === "b3") {
       const s = B.b3_align50.summary;
-      const order = ["verias_zero", "prior", "rules", "ac_shelf", "vb_planner", "weave", "elk"];
+      const order = ["verias_zero", "rules", "prior", "ac_shelf", "vb_planner", "weave", "elk"];
       return {
         subtitle: "Benchmark B3: ALIGN-50 Hierarchical & Flattened Industrial Netlists (Up to 978 Devices · Zero LLM Calls)",
         cols: [
@@ -1060,21 +1073,24 @@
     const vzSummary = (e5.zero_call && e5.zero_call.verias_zero) || B.b1_core40.summary.verias_zero || {};
     const amSummary = e5.amschem_official_gpt55 || B.b1_core40.summary.amschem_official || {};
     const rows = [
-      { id: "verias", name: "VERIAS (Gemini Pro)", ...e5.pro.verias },
+      { id: "verias", name: "VERIAS (Gemini Pro, Full)", ...e5.pro.verias },
+      ...(e5.pro.verias_1call ? [{ id: "verias", name: "VERIAS-1Call (Gemini Pro · 1.23 Calls)", ...e5.pro.verias_1call }] : []),
       { id: "verias", name: "VERIAS (Gemini Flash)", ...e5.flash.verias },
-      { id: "verias_zero", name: "VERIAS-Zero (0 LLM Calls · Deterministic)", ...vzSummary },
       { id: "verias", name: "VERIAS (Flash-Lite · Rescues 0% Draft → 100%)", ...e5.flash_lite.verias },
+      { id: "verias_zero", name: "VERIAS-Zero (0 LLM Calls · Deterministic)", ...vzSummary },
       { id: "amschem_official", name: "AMSchem Curated Gallery (gpt-5.5 · 7 calls)", ...amSummary },
       { id: "verias_draft_only", name: "Uncertified Draft Only (Pro)", ...e5.pro.verias_draft_only },
       { id: "llm_direct", name: "LLM-Direct Native .sch (Flash-Lite)", ...e5.flash_lite.llm_direct },
     ];
     return {
-      subtitle: "Experiment E5: Multi-Backbone Generalization on Core40 — Every VERIAS Tier (Pro, Flash, 0-Call, Flash-Lite) Exceeds AMSchem on DF-X with 100% Validity",
+      subtitle: "Experiment E5: Multi-Backbone Generalization on Core40 — Every LLM-Guided VERIAS Tier (Pro, Flash, Flash-Lite) Exceeds AMSchem on DF-X & Published S_AM with 100% Validity",
       cols: [
         { key: "name", label: "Backbone & Pipeline Configuration" },
         { key: "Valid_AM", label: "Valid (%)", fmt: (v) => v.toFixed(1) },
         { key: "DF_X", label: "DF-X ↑", fmt: (v) => v.toFixed(4) },
         { key: "S_AM", label: "S_AM ↑", fmt: (v) => v.toFixed(4) },
+        { key: "S_bend", label: "S_bend ↑", fmt: (v) => v.toFixed(4) },
+        { key: "S_cross", label: "S_cross ↑", fmt: (v) => v.toFixed(4) },
         { key: "S_orient", label: "S_orient ↑", fmt: (v) => v.toFixed(4) },
         { key: "calls", label: "LLM Calls ↓", fmt: (v) => v.toFixed(2), ascDefault: true },
       ],

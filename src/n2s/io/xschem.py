@@ -417,22 +417,22 @@ def _is_block_roles(roles) -> bool:
 LABEL_SYMS = {
     "n2s_gnd.sym": ("ground", "label", "",
                     ["L 4 0 0 0 8 {}", "L 4 -10 8 10 8 {}", "L 4 -6 13 6 13 {}", "L 4 -2 18 2 18 {}"],
-                    ["T {@lab} 12 4 0 0 0.2 0.2 {}"]),
+                    ["T {@lab} 0 21 0 0 0.2 0.2 {hcenter=true}"]),
     "n2s_vdd.sym": ("power", "label", "",
                     ["L 4 0 0 0 -12 {}", "L 4 -10 -12 10 -12 {}"],
-                    ["T {@lab} 0 -32 0 0 0.25 0.25 {hcenter=true}"]),
+                    ["T {@lab} 0 -30 0 0 0.22 0.22 {hcenter=true}"]),
     "n2s_lab_pin.sym": ("net", "label", "",
                         ["L 4 0 0 4 0 {}"],
-                        ["T {@lab} 4 -15 0 0 0.25 0.25 {}"]),
+                        ["T {@lab} 4 -15 0 0 0.22 0.22 {}"]),
     "n2s_ipin.sym": ("port", "ipin", "in",
-                     ["P 4 6 -22 -5 -9 -5 -4 0 -9 5 -22 5 -22 -5 {}", "L 4 -4 0 0 0 {}"],
-                     ["T {@lab} -25 -8 0 1 0.25 0.25 {}"]),
+                     ["A 4 -9 0 4 0 360 {}", "L 4 -5 0 0 0 {}"],
+                     ["T {@lab} -19 -7 0 1 0.22 0.22 {}"]),
     "n2s_opin.sym": ("port", "opin", "out",
-                     ["P 4 6 -22 0 -17 -5 -4 -5 -4 5 -17 5 -22 0 {}", "L 4 -4 0 0 0 {}"],
-                     ["T {@lab} -25 -8 0 1 0.25 0.25 {}"]),
+                     ["A 4 -9 0 4 0 360 {}", "L 4 -5 0 0 0 {}"],
+                     ["T {@lab} -19 -7 0 1 0.22 0.22 {}"]),
     "n2s_iopin.sym": ("port", "iopin", "inout",
-                      ["P 4 7 -22 0 -17 -5 -9 -5 -4 0 -9 5 -17 5 -22 0 {}", "L 4 -4 0 0 0 {}"],
-                      ["T {@lab} -25 -8 0 1 0.25 0.25 {}"]),
+                      ["A 4 -9 0 4 0 360 {}", "L 4 -5 0 0 0 {}"],
+                      ["T {@lab} -19 -7 0 1 0.22 0.22 {}"]),
 }
 PORT_SYM = {"in": "n2s_ipin.sym", "out": "n2s_opin.sym", "inout": "n2s_iopin.sym", "": "n2s_iopin.sym"}
 LABEL_SYM = {"ground": "n2s_gnd.sym", "power": "n2s_vdd.sym", "net": "n2s_lab_pin.sym"}
@@ -536,14 +536,15 @@ def _device_texts(h: HouseSym) -> list:
     as in textbook and designer drawings."""
     second = None if ("@model" in h.fmt and "@value" not in h.fmt) else "@value"
     if h.engine.endswith("_h"):                       # horizontal two-terminal: text above the body
-        out = [f"T {{@disp}} {_n(h.w / 2)} -30 0 0 0.2 0.2 {{hcenter=true}}"]
+        out = [f"T {{@disp}} {_n(h.w / 2)} -26 0 0 0.2 0.2 {{hcenter=true}}"]
         if second:
-            out.append(f"T {{{second}}} {_n(h.w / 2)} 22 0 0 0.2 0.2 {{hcenter=true}}")
+            out.append(f"T {{{second}}} {_n(h.w / 2)} 20 0 0 0.2 0.2 {{hcenter=true}}")
         return out
     x = h.w + 4
-    out = [f"T {{@disp}} {_n(x)} 2 0 0 0.2 0.2 {{}}"]
+    y_disp = 21 if h.engine in ("nmos3", "pmos3", "npn", "pnp", "njfet", "pjfet", "res_v", "cap_v", "ind_v", "diode_v") else 2
+    out = [f"T {{@disp}} {_n(x)} {_n(y_disp)} 0 0 0.2 0.2 {{}}"]
     if second:
-        out.append(f"T {{{second}}} {_n(x)} 16 0 0 0.2 0.2 {{}}")
+        out.append(f"T {{{second}}} {_n(x)} {_n(y_disp + 14)} 0 0 0.2 0.2 {{}}")
     return out
 
 
@@ -933,14 +934,21 @@ def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XR
         if model:
             props["model"] = model
             fmt += " @model"
-    if kind in ("nmos", "pmos") and len(h.pins) == 3:
-        props["body"] = _bulk_net(dev, dr, circuit)
-    if value not in (None, "") and (kind in MODEL_KINDS or kind == "subckt"):
-        params["value"] = value                       # unusual, but keep it as a keyed parameter
     custom = pl.swapped
     if pl.swapped:
         order = [r for r in (PIN_ROLES.get(kind) or [p[0] for p in h.pins]) if r in pl.role_to_pin]
         fmt = fmt.replace("@pinlist", " ".join(f"@@{pl.role_to_pin[r]}" for r in order))
+    if kind in ("nmos", "pmos") and len(h.pins) == 3:
+        bnet = _bulk_net(dev, dr, circuit)
+        snet = dev.pins["s"].net if "s" in dev.pins else None
+        if snet and bnet == snet:
+            s_pin = pl.role_to_pin.get("s", "s")
+            fmt = fmt.replace("@body", f"@@{s_pin}")
+            custom = True
+        else:
+            props["body"] = bnet
+    if value not in (None, "") and (kind in MODEL_KINDS or kind == "subckt"):
+        params["value"] = value                       # unusual, but keep it as a keyed parameter
     letter = LETTER.get(kind, "")
     # a device called as a sub-circuit in the source (PDK transistor 'XM6 ... sky130_fd_pr__nfet_01v8') keeps its X
     # card: no element letter is prepended, so xschem's netlist reproduces the source card (and its semantics)
@@ -1748,8 +1756,11 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
             params = {"value": val, **params}
         if kind in ("cccs", "ccvs") and inst.attr("vnam"):
             params["ctrl"] = inst.attr("vnam")
-        if kind in ("nmos", "pmos") and "b" not in pins and inst.attr("body") not in (None, ""):
-            bulk[name] = str(inst.attr("body"))
+        if kind in ("nmos", "pmos") and "b" not in pins:
+            if inst.attr("body") not in (None, ""):
+                bulk[name] = str(inst.attr("body"))
+            elif "@body" not in fmt and "s" in pins and re.search(r"@@[sd]\b", fmt):
+                bulk[name] = pins["s"].net
         rot, mirror = xs_to_drawing_orient(inst.rot, inst.flip)
         dr.devices[name] = DDevice(name=name, kind=kind, x=inst.x, y=inst.y, rot=rot, mirror=mirror, pins=pins,
                                    bbox=tuple(float(v) for v in inst.bbox()), model=model, params=params,

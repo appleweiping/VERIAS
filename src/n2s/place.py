@@ -83,7 +83,7 @@ def _net_levels(c: Circuit, oriented):
     """Rough top-down level per net via longest path over oriented channel edges (cycle-safe)."""
     import networkx as nx
     g = nx.DiGraph()
-    for up, lo in oriented:
+    for up, lo in sorted(set(oriented)):
         if up != lo:
             g.add_edge(up, lo)
     # break cycles

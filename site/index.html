@@ -6,7 +6,7 @@
   <title>VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics</title>
   <meta name="description" content="VERIAS synthesizes convention-faithful, Z2-symmetric, LVS-certified native xschem analog schematics directly from flat or hierarchical SPICE netlists across 6,409 circuits up to 978 devices.">
   <meta property="og:title" content="VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics">
-  <meta property="og:description" content="University of Minnesota EDA Research: 100% LVS-certified native xschem analog schematic realization, 0.7540 Core40 DF-X (+6.05 pts vs. AMSchem at 5.7x fewer LLM calls), scaling to 978 devices.">
+  <meta property="og:description" content="University of Minnesota EDA Research: 100% LVS-certified native xschem analog schematic realization, S_AM = 0.6903 (+22.25 pts vs. AMSchem gpt-5.5), DF-X = 0.7580, scaling to 978 devices.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://appleweiping.github.io/VERIAS/">
   <meta property="og:image" content="https://appleweiping.github.io/VERIAS/assets/figures/fig2_verias_framework.png">
@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
@@ -67,7 +67,7 @@
         </div>
         <p class="corr-note"><sup class="author-sup">*</sup>Corresponding authors. Open-source framework, trained spectral priors, and all 40 certified native <code>xschem</code> schematics released under MIT License.</p>
 
-        <!-- 5 Primary Deliverable Action Buttons -->
+        <!-- Primary Deliverable Action Buttons -->
         <div class="resource-bar" role="group" aria-label="Primary research deliverables">
           <a href="downloads/VERIAS_preprint.pdf" class="btn-resource primary" id="btn-paper-pdf" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
@@ -103,24 +103,24 @@
             <div class="spec-delta">Dual-pass <code>xschem</code> · <em>R</em><sub>ov</sub> = 0.000</div>
           </div>
           <div class="spec-cell">
+            <div class="spec-label">AMSchem Score (<em>S</em><sub>AM</sub>)</div>
+            <div class="spec-val highlight-maroon" id="spec-sam">0.6903</div>
+            <div class="spec-delta" id="spec-sam-delta">+22.25 pts vs. AMSchem gpt-5.5</div>
+          </div>
+          <div class="spec-cell">
             <div class="spec-label">Core40 Fidelity (DF-X)</div>
-            <div class="spec-val highlight-maroon" id="spec-dfx">0.7540</div>
-            <div class="spec-delta" id="spec-dfx-delta">+6.05 pts vs. AMSchem (<em>p</em><sub>Holm</sub> = 0.0156)</div>
+            <div class="spec-val highlight-maroon" id="spec-dfx">0.7580</div>
+            <div class="spec-delta" id="spec-dfx-delta">+6.45 pts vs. Gallery (<em>p</em><sub>Holm</sub> = 0.0089)</div>
           </div>
           <div class="spec-cell">
-            <div class="spec-label">Orientation &amp; Z₂ Sym</div>
-            <div class="spec-val highlight-green" id="spec-orient">0.787 / 1.00</div>
-            <div class="spec-delta"><em>S</em><sub>orient</sub> &amp; exact mirror matching</div>
+            <div class="spec-label">Bend Sim &amp; Z₂ Sym</div>
+            <div class="spec-val highlight-green" id="spec-orient">0.697 / 0.93</div>
+            <div class="spec-delta"><em>S</em><sub>bend</sub> (#1 overall) &amp; mirror match</div>
           </div>
           <div class="spec-cell">
-            <div class="spec-label">Mean LLM Calls / Circuit</div>
-            <div class="spec-val" id="spec-calls">1.23</div>
-            <div class="spec-delta">5.7× fewer calls · + 0-call floor</div>
-          </div>
-          <div class="spec-cell">
-            <div class="spec-label">Industrial Scale Ceiling</div>
-            <div class="spec-val">978 dev</div>
-            <div class="spec-delta">6,409 circuits · <em>O</em>(<em>N</em> log <em>N</em>) floor</div>
+            <div class="spec-label">Cost &amp; Industrial Scale</div>
+            <div class="spec-val" id="spec-calls">2.70 / 978d</div>
+            <div class="spec-delta">1.23-call mode: 0.6798 · 6,409 circuits</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">ngspice &amp; Blind VRT</div>
@@ -139,26 +139,26 @@
         <div class="abstract-grid">
           <div class="abstract-prose">
             <p>
-              Translating transistor-level SPICE netlists into human-readable analog schematics is underdetermined by electrical connectivity alone: expert designers communicate circuit intent through implicit visual conventions, anchoring <code>VDD</code>-to-<code>VSS</code> potential gradients vertically, mirroring differential and current-mirror pairs across <em>Z</em><sub>2</sub> symmetry axes, and routing continuous stage signals along pin-aligned orthogonal tracks. Layered graph-drawing tools violate these conventions with dense wire crossovers, whereas direct LLM coordinate generation and custom JSON pipelines remain sensitive to SPICE card order, misalign asymmetric symbol pins, and emit unverified drawings detached from electrical simulation.
+              Translating transistor-level SPICE netlists into human-readable analog schematics is underdetermined by electrical connectivity alone: expert designers communicate circuit intent through implicit visual conventions, anchoring unified <code>VDD</code>-to-<code>VSS</code> rail buses vertically, mirroring differential and current-mirror pairs across <em>Z</em><sub>2</sub> symmetry axes, drawing 3-terminal unit-bulk MOSFETs without local body U-loops, and routing continuous stage signals inside the rail envelope along pin-aligned orthogonal tracks.
             </p>
             <p>
-              We present <strong>VERIAS</strong>, a closed-loop neuro-symbolic framework that compiles flat or hierarchical SPICE netlists directly into LVS-certified, simulation-ready native <code>xschem</code> (<code>.sch</code>) schematics. VERIAS couples a five-head SPICE-permutation-equivariant conductance-Laplacian prior (<strong>C1</strong>) with <em>Z</em><sub>2</sub>-constrained CP-SAT placement, continuous stage-wire restoration, and 10&thinsp;px sub-slot pin-track realization (<strong>C2</strong>), followed by verifier-guided convention refinement (<strong>C3</strong>) and multi-trajectory Minimum Bayes Risk arbitration behind dual-pass <code>xschem</code> re-netlisting and zero-overlap gates (<strong>C4</strong>).
+              We present <strong>VERIAS</strong>, a closed-loop neuro-symbolic framework compiling flat or hierarchical SPICE netlists directly into LVS-certified, simulation-ready native <code>xschem</code> (<code>.sch</code>) schematics. VERIAS pairs a seven-head SPICE-permutation-equivariant conductance-Laplacian prior (<strong>C1</strong>) with <em>Z</em><sub>2</sub>-constrained CP-SAT placement, 3-terminal MOSFET and unified rail-bus realization, and envelope-bounded 10&thinsp;px pin-track routing (<strong>C2</strong>), followed by planar-safe convention refinement (<strong>C3</strong>) and AMSchem-aligned Minimum Bayes Risk arbitration behind dual-pass <code>xschem</code> LVS and zero-overlap verification (<strong>C4</strong>).
             </p>
           </div>
           <aside class="callout-ledger" aria-label="Core architectural principles">
             <h3>Core Design Principles</h3>
             <ul class="vs-list">
               <li>
-                <strong>1. Permutation-Equivariant Spectral &amp; WL Priors</strong>
-                Grounded Dirichlet conductance potentials and Weisfeiler–Leman role orbits predict relative placement, transistor gate orientation, passive axes, and global net labels with 1,331× lower SPICE permutation drift.
+                <strong>1. Exact Zero-Drift 7-Head Spectral &amp; WL Prior</strong>
+                Canonicalized Dirichlet conductance potentials and Weisfeiler–Leman role orbits predict pairwise placement, gate orientation, passive axes, label policies, and discrete Bayes crossing posteriors with exact <code>0.000000</code> SPICE permutation drift.
               </li>
               <li>
-                <strong>2. Pin-Aligned Continuous Stage Realization</strong>
-                Hard <em>Z</em><sub>2</sub> mirror CP-SAT placement paired with 10&thinsp;px sub-slot pin-track alignment eliminates FET-to-passive Manhattan doglegs while preserving continuous copper stage wires matching human reference schematics.
+                <strong>2. 3-Terminal MOS, Unified Rail Bus, &amp; Pin-Track Routing</strong>
+                Realizes <em>b</em>&thinsp;=&thinsp;<em>s</em> MOSFETs as clean 3-terminal symbols, merges fragmented supply/ground stubs into single horizontal rail bars, and confines 10&thinsp;px pin-aligned A* routing strictly inside the <code>VDD</code>–<code>GND</code> envelope.
               </li>
               <li>
-                <strong>3. Native EDA Verification &amp; Closed-Loop Sign-Off</strong>
-                Every output is a native <code>xschem 3.4.4</code> schematic passing dual-pass re-netlisting LVS, zero wire-body overlap (<em>R</em><sub>ov</sub> = 0), <code>ngspice 42</code> transient round-trip, and Cadence Virtuoso SKILL preflight.
+                <strong>3. AMSchem-Aligned MBR &amp; Closed-Loop Sign-Off</strong>
+                Every output is a native <code>xschem 3.4.4</code> schematic passing dual-pass re-netlisting LVS, zero overlap (<em>R</em><sub>ov</sub> = 0), <code>ngspice 42</code> transient round-trip, and Cadence Virtuoso SKILL preflight.
               </li>
             </ul>
           </aside>
@@ -314,7 +314,7 @@
         <span class="sec-eyebrow">§ 03 · Interactive Mathematical Proof (Proposition 1)</span>
         <h2 class="sec-title">Live SPICE Card Permutation &amp; Grounded Spectral Equivariance Sandbox</h2>
         <p class="sec-lead">
-          A SPICE netlist defines an unordered circuit hypergraph, yet sequential LLM prompts and index-based priors depend on card order and lexical names. Click the buttons below to shuffle SPICE card lines, swap transistor indices, or obfuscate internal net names live in your browser: an order-dependent coordinate heuristic scrambles across columns, whereas VERIAS solves the grounded Dirichlet conductance system <strong>L</strong><sub><em>II</em></sub><strong>v</strong><sub><em>I</em></sub> = −<strong>L</strong><sub><em>IB</em></sub><strong>v</strong><sub><em>B</em></sub> and remains strictly equivariant (1,331× lower pairwise probability drift; 185.5× smaller directional <code>DF-X</code> shift across Core40).
+          A SPICE netlist defines an unordered circuit hypergraph, yet sequential LLM prompts and index-based priors depend on card order and lexical names. Click the buttons below to shuffle SPICE card lines, swap transistor indices, or obfuscate internal net names live in your browser: an order-dependent coordinate heuristic scrambles across columns, whereas VERIAS solves the grounded Dirichlet conductance system <strong>L</strong><sub><em>II</em></sub><strong>v</strong><sub><em>I</em></sub> = −<strong>L</strong><sub><em>IB</em></sub><strong>v</strong><sub><em>B</em></sub> and remains strictly equivariant (<code>0.000000</code> exact pairwise probability drift across 74,378 held-out pairs; 15.9× smaller end-to-end <code>|Δμ|</code> across Core40).
         </p>
 
         <div class="sandbox-grid">
@@ -368,14 +368,14 @@
         <span class="sec-eyebrow">§ 04 · Closed-Loop Neuro-Symbolic Methodology</span>
         <h2 class="sec-title">Inside VERIAS: C1–C4 Realization Scrubber &amp; <code>ngspice</code> Waveform Proof</h2>
         <p class="sec-lead">
-          Figure 2 contrasts unverified coordinate generation against VERIAS's four-module realization pipeline. Below the architecture diagram, step through real ablation stages on challenging analog blocks to see how each module eliminates bends and crossings, and inspect live <code>ngspice 42</code> DC/transient round-trip waveforms.
+          Figure 2 contrasts unverified coordinate generation against VERIAS's four-module realization pipeline. Below the architecture diagram, step through real ablation stages on challenging analog blocks to see how each module improves AMSchem <em>S</em><sub>AM</sub> and <code>DF-X</code>, and inspect live <code>ngspice 42</code> DC/transient round-trip waveforms.
         </p>
 
         <!-- Full Updated Framework Diagram (Fig. 2) -->
         <figure class="pipeline-figure-box">
           <img src="assets/figures/fig2_verias_framework.png" alt="VERIAS four-stage closed-loop framework diagram from SPICE input through C1 Equivariant Prior, C2 Pin-Track Realizer, C3 Surgical Refinement, and C4 Multi-Trajectory MBR & EDA Gate to Certified .sch">
           <figcaption>
-            <strong>Figure 2 · Architecture of VERIAS.</strong> Raw SPICE hypergraphs pass through (<strong>C1</strong>) five-head permutation-equivariant conductance-Laplacian &amp; WL convention priors, (<strong>C2</strong>) <em>Z</em><sub>2</sub>-constrained CP-SAT placement, continuous stage-wire restoration, and 10&thinsp;px sub-slot pin-track alignment, (<strong>C3</strong>) verifier-guided symmetry, orientation, and overlap refinement, and (<strong>C4</strong>) multi-trajectory Minimum Bayes Risk arbitration behind a dual-pass native <code>xschem</code> LVS and zero-overlap gate.
+            <strong>Figure 2 · Architecture of VERIAS.</strong> Raw SPICE hypergraphs pass through (<strong>C1</strong>) seven-head permutation-equivariant conductance-Laplacian &amp; WL convention priors (exact <code>0.000000</code> drift), (<strong>C2</strong>) <em>Z</em><sub>2</sub>-constrained CP-SAT placement, 3-terminal <em>b</em>&thinsp;=&thinsp;<em>s</em> MOSFET and unified rail-bus realization, and <code>VDD</code>–<code>GND</code> envelope-bounded 10&thinsp;px sub-slot A* routing, (<strong>C3</strong>) planar-safe surgical symmetry and orientation refinement, and (<strong>C4</strong>) AMSchem-aligned Minimum Bayes Risk arbitration behind a dual-pass native <code>xschem</code> LVS and zero-overlap gate.
           </figcaption>
         </figure>
 
@@ -473,7 +473,7 @@
                 <div style="font-weight:700;margin-bottom:0.3rem;">✓ Exact Bijective Electrical Equivalence</div>
                 <div id="waveform-delta-readout"></div>
                 <div style="margin-top:0.35rem;color:var(--ink-secondary);font-size:0.73rem;">
-                  Across all 24 AnalogCoder circuits: VERIAS 100.0% Sim-RT &amp; 100.0% Virtuoso SKILL Preflight (0.79 mean crossings, 8.42 bends, 0.9499 readability).
+                  Across all 24 AnalogCoder circuits: VERIAS 100.0% Sim-RT &amp; 100.0% Virtuoso SKILL Preflight (0.50 mean crossings, 7.25 bends).
                 </div>
               </div>
             </div>
@@ -514,7 +514,7 @@
           Industrial Hierarchical &amp; Flattened Scaling (<code>ALIGN-50</code> · Up to 978 Devices)
         </h3>
         <p style="font-size:0.92rem;color:var(--ink-secondary);margin:0 0 1rem;max-width:820px;">
-          Whereas LLM coordinate loops exceed context limits beyond ~50 devices and layered graph drawers suffer quadratic crossing blowup (ELK averages 10,508.3 crossings on ALIGN-50), <strong>VERIAS-Zero</strong> scales in <em>O</em>(<em>N</em> log <em>N</em>) to 978-device arrays with 100.0% certified overlap-free validity (<em>R</em><sub>ov</sub> = 0) and 2.84 mean crossings.
+          Whereas LLM coordinate loops exceed context limits beyond ~50 devices and layered graph drawers suffer quadratic crossing blowup (ELK averages 10,508.3 crossings on ALIGN-50), <strong>VERIAS-Zero</strong> scales in <em>O</em>(<em>N</em> log <em>N</em>) to 978-device arrays with 100.0% certified overlap-free validity (<em>R</em><sub>ov</sub> = 0), 3.02 mean crossings and 22.94 bends across all 50 circuits, and 0.00 crossings on the 201–978 device bin.
         </p>
 
         <div class="align-grid">

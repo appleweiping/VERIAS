@@ -317,7 +317,10 @@ def build_e2_and_e4_from_logs(runs_root: Path) -> tuple[dict, dict]:
                 if cname in ("pin_surg_B", "spectral_surg") and isinstance(cres, dict):
                     ops = cres.get("ops_summary") or {}
                     for ok, ov in ops.items():
-                        ops_totals[ok] += len(ov or [])
+                        if isinstance(ov, list):
+                            ops_totals[ok] += len(ov)
+                        elif ok == "route_tree_selected" and ov and ov != "centroid":
+                            ops_totals["route_tree_nondefault"] += 1
                     im = cres.get("initial_metrics") or {}
                     bm = cres.get("best_metrics") or {}
                     if "crossings" in im and "crossings" in bm:

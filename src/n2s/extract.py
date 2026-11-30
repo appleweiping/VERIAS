@@ -226,8 +226,12 @@ def extract(sch: Schematic, name="extracted"):
             if len(members) <= 1:
                 stats["unattached_pins"] += 1
             pins_d[role] = comp_name(root)
-        if kind in ("nmos", "pmos") and "b" not in pins_d and sname.endswith("_lt3"):
-            pins_d["b"] = pins_d["s"]          # LTspice 3-terminal MOS: bulk tied to source
+        if kind in ("nmos", "pmos") and "b" not in pins_d and (
+            sname.endswith("_lt3") or devname in (getattr(sch, "meta", None) or {}).get("source_tied_bulk", ())
+        ):
+            pm_inst = getattr(inst, "pin_map", None) or {}
+            src_sym_pin = next((sr for sr, dr in pm_inst.items() if dr == "s"), "s")
+            pins_d["b"] = pins_d.get(src_sym_pin, pins_d["s"])  # 3-terminal MOS with bulk tied to true source pin
         if kind in ("nmos", "pmos") and "b" not in pins_d:
             roots = gnd_roots if kind == "nmos" else vdd_roots
             pins_d["b"] = comp_name(roots[0]) if roots else ("0" if kind == "nmos" else "VDD")

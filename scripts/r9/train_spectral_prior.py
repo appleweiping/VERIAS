@@ -207,6 +207,22 @@ def eval_on_val(sp: SpectralPrior, lp: LayoutPrior | None, val_ids: list[str], t
                                 hi_sp["on"] += 1
                                 hi_sp["o_ok"] += int((pr_i >= 0.5) == want_r)
 
+        # Evaluate count heads (`mc_clf`, `mc`, `mb`) on continuous-wire val circuits
+        if getattr(sp, "has_count_heads", False):
+            from n2s.drawcheck import bend_points, crossing_points
+            from n2s.spectral_prior import _s_count_exact, s_count_float
+            nonrail_v = [n for n in c.nets() if n and not (is_ground(n) or is_supply(n))]
+            int_l_v = [n for n in (set(ref.meta.get("label_nets") or []) or ref_label_nets(ref)) if n and not (is_ground(n) or is_supply(n)) and n not in set(c.ports or [])]
+            if not nonrail_v or (len(int_l_v) / len(nonrail_v)) <= 0.25:
+                c_hat, b_hat = sp.predict_counts(c)
+                rc_v = int(len(crossing_points(ref)))
+                rb_v = float(len(bend_points(ref)))
+                tot_sp["cnt_n"] += 1
+                tot_sp["c_ae"] += abs(c_hat - rc_v)
+                tot_sp["b_ae"] += abs(b_hat - rb_v)
+                tot_sp["c_sc"] += _s_count_exact(int(round(c_hat)), rc_v)
+                tot_sp["b_sc"] += s_count_float(rb_v, b_hat, smooth=0.5)
+
         # Permutation & device-renaming invariance test on first 80 val circuits
         if idx_v < 80 and len(c.devices) >= 3:
             c_perm, ren = permute_and_reindex_circuit(c, seed=idx_v)
@@ -247,6 +263,10 @@ def eval_on_val(sp: SpectralPrior, lp: LayoutPrior | None, val_ids: list[str], t
             "label_head_acc": round(float(np.mean([(p >= 0.5) == y for p, y in zip(yl_prob, yl_true)])), 4) if yl_true else None,
             "axis_head_auc": round(float(roc_auc_score(ya_true, ya_prob)), 4) if len(set(ya_true)) >= 2 else None,
             "axis_head_acc": round(float(np.mean([(p >= 0.5) == y for p, y in zip(ya_prob, ya_true)])), 4) if ya_true else None,
+            "cross_head_mae": round(tot_sp["c_ae"] / max(1, tot_sp["cnt_n"]), 3) if tot_sp["cnt_n"] else None,
+            "bend_head_mae": round(tot_sp["b_ae"] / max(1, tot_sp["cnt_n"]), 3) if tot_sp["cnt_n"] else None,
+            "cross_head_s_count": round(tot_sp["c_sc"] / max(1, tot_sp["cnt_n"]), 4) if tot_sp["cnt_n"] else None,
+            "bend_head_s_count": round(tot_sp["b_sc"] / max(1, tot_sp["cnt_n"]), 4) if tot_sp["cnt_n"] else None,
             "perm_reindex_max_drift": round(float(max(perm_diffs_sp or [0.0])), 6),
             "perm_reindex_mean_drift": round(float(np.mean(perm_diffs_sp or [0.0])), 6),
         },
@@ -306,6 +326,9 @@ def main() -> int:
     (ROOT / "models/r9").mkdir(parents=True, exist_ok=True)
     (ROOT / "results/r9").mkdir(parents=True, exist_ok=True)
 
+    os.environ["OMP_NUM_THREADS"] = "2"
+    import gc
+
     # 1. Fit or load full-dev SpectralPrior (for val, test, core40, align, analogcoder24)
     full_path = ROOT / "models/r9/spectral_prior.pkl"
     if full_path.exists() and not args.retrain:
@@ -321,7 +344,12 @@ def main() -> int:
 
     # 2. Fit holdout-dev SpectralPrior (for dev_probe30 / dev_confirm90)
     t2 = time.time()
-    sp_hold = SpectralPrior().fit_samples([samples_by_pid[pid] for pid in dev_hold if pid in samples_by_pid])
+    hold_list = [samples_by_pid[pid] for pid in dev_hold if pid in samples_by_pid]
+    samples_by_pid.clear()
+    gc.collect()
+    sp_hold = SpectralPrior().fit_samples(hold_list)
+    del hold_list
+    gc.collect()
     fit_hold_s = round(time.time() - t2, 2)
     sp_hold.save(ROOT / "models/r9/spectral_prior_devholdout.pkl")
     print(f"[SpectralPrior] Saved models/r9/spectral_prior_devholdout.pkl ({fit_hold_s}s): {sp_hold.meta}", flush=True)

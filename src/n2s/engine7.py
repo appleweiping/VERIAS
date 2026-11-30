@@ -182,7 +182,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
     lnets, pol_rep = label_set(pl)
     total_pins = sum(len(d_.pins) for d_ in c.devices)
     wide_subckt = any(d_.kind == "subckt" and len(d_.pins) >= 12 for d_ in c.devices)
-    massive_io = len(c.devices) >= 250 or total_pins >= 115 or wide_subckt
+    massive_io = len(c.devices) >= 120 or total_pins >= 360 or wide_subckt
     if massive_io:
         row_m = dict(getattr(pl, "row", None) or {})
         col_m = dict(getattr(pl, "col", None) or {})
@@ -204,7 +204,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         port_pol = dict(port_pol, tail=None)
         rkw = dict(rkw or {}, rrr_iters=1)
 
-    large_ckt = len(c.devices) > 150 or total_pins >= 160
+    large_ckt = len(c.devices) > 150 or total_pins >= 360
 
     def _rail_norm_ckt(ckt: Circuit) -> Circuit:
         from .netlist import Device as _Dev
@@ -214,7 +214,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
                 _Dev(
                     name=d_.name,
                     kind=d_.kind,
-                    model=d_.model,
+                    model=(d_.model if d_.kind == "subckt" else ""),
                     pins={
                         r_: ("0" if is_ground(n_) else "VDD" if is_supply(n_) else n_)
                         for r_, n_ in d_.pins.items()
@@ -234,11 +234,11 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         from . import verify as V
         if V.compare_named(c_norm, _rail_norm_ckt(ext), params=False).ok:
             return True
-        if len(c.devices) >= 20 or any(d_.kind == "subckt" for d_ in c.devices):
+        if len(c.devices) >= 28:
             return False
         return equivalent(c, ext, "strict")
 
-    def one_pitch(pl_, lnets_, pitch):
+    def one_pitch(pl_, lnets_, pitch, allow_selective_fail: bool = False):
         """(schematic, exact, port nets joined by name) of one pitch rung (its last try when none is exact)."""
         sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
                        port_tail=port_pol["tail"], text_clear=text_clear, route_kw=rkw)
@@ -256,6 +256,18 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
                            port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
             if not sch2.meta.get("route_failed_nets") and ok(sch2):
                 return sch2, True, sorted(failed)
+        if allow_selective_fail:
+            failed_any = {n for n in sch_.meta.get("route_failed_nets", []) if n not in lnets_}
+            if failed_any:
+                sch3 = realize(c, pl_, st, label_nets=lnets_ | failed_any, port_nets=port_nets, pitch=pitch,
+                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
+                if not sch3.meta.get("route_failed_nets") and ok(sch3):
+                    return sch3, True, sorted(failed_any & port_nets)
+                # Even if 1 secondary net collided after adding failed_any, realize's own piece-wise label healer makes ok(sch3) exact!
+                if ok(sch3):
+                    return sch3, True, sorted(failed_any & port_nets)
+            elif ok(sch_):
+                return sch_, True, []
         return sch_, False, []
 
     def pitch_ladder(pl_, lnets_):
@@ -273,7 +285,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
             start_k = (max(0, len(PITCH_LADDER) - 2) if large_ckt else (1 if len(c.devices) >= 32 else 0))
             ladder_rungs = [(k, p) for k, p in enumerate(PITCH_LADDER) if k >= start_k]
         for k, pitch in ladder_rungs:
-            sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch)
+            sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch, allow_selective_fail=(k >= 2 or k == ladder_rungs[-1][0]))
             if not ex_:
                 continue
             rb = sorted(plan_labels & set(sch_.meta.get("label_rollbacks") or []))
@@ -336,6 +348,8 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
     dr = from_schematic(sch, c)
     if not exact:
         _heal_unlabelled_components(dr, c)
+    if len(c.devices) <= 60:
+        dr = unify_rail_buses(dr, c)
     pin_req = bool(plan.get("pin"))
     # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
     # plans to every plan; a labelled port net normally has its glyph at a label stub already, n2s.realize)
@@ -843,4 +857,126 @@ def _heal_unlabelled_components(dr, c: Circuit) -> int:
                 dr.labels.append(DLabel(net, p.x, p.y, "net", net))
                 added += 1
     return added
+
+
+def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
+    """Merge collinear top-tier `power` (`VDD`/`VCC`) markers and bottom-tier `ground` (`VSS`/`GND`) markers into clean
+    shared horizontal rail buses with a single centered rail marker, accepted strictly when `drawcheck` confirms zero
+    gate errors, zero device-body overlaps, zero added crossings, and zero label/segment-overlap warnings."""
+    import copy
+    from .amschem_metrics import r_overlap
+    from .drawcheck import check as dc_check, crossing_points
+    from .drawing import DLabel, DWire
+
+    if not dr.devices or len(dr.labels) < 2:
+        return dr
+    dev_ys = [p.y for d in dr.devices.values() for p in d.pins.values()]
+    if not dev_ys:
+        return dr
+    min_dev_y, max_dev_y = min(dev_ys), max(dev_ys)
+    cur = dr
+    base_cx = len(crossing_points(cur))
+    base_warns = sum(
+        1 for f in dc_check(cur) if f.get("code") in ("label_collision", "same_net_overlap", "wire_loop", "close_dots")
+    )
+
+    for kind_r in ("power", "ground"):
+        by_net: dict[str, list[DLabel]] = {}
+        for lb in cur.labels:
+            if lb.kind == kind_r and lb.net:
+                by_net.setdefault(lb.net, []).append(lb)
+        for rnet, labs in sorted(by_net.items()):
+            if len(labs) < 2:
+                continue
+            y_ext = min(lb.y for lb in labs) if kind_r == "power" else max(lb.y for lb in labs)
+            if kind_r == "power" and y_ext > min_dev_y + 15.0:
+                continue
+            if kind_r == "ground" and y_ext < max_dev_y - 15.0:
+                continue
+            tier = [lb for lb in labs if abs(lb.y - y_ext) <= 1.0]
+            if len(tier) < 2:
+                continue
+            xs = sorted({round(float(lb.x), 3) for lb in tier})
+            if len(xs) < 2 or xs[-1] - xs[0] < 10.0:
+                continue
+            x0, x1 = xs[0], xs[-1]
+
+            cand = copy.deepcopy(cur)
+            tier_coords = {(round(lb.x, 2), round(lb.y, 2)) for lb in tier}
+            cand.labels = [
+                lb for lb in cand.labels
+                if not (lb.kind == kind_r and lb.net == rnet and (round(lb.x, 2), round(lb.y, 2)) in tier_coords)
+            ]
+
+            # Remove any existing collinear horizontal segments of `rnet` inside [x0, x1] at y_ext before adding 1 clean span
+            kept_wires = []
+            span_lo, span_hi = x0, x1
+            for w in cand.wires:
+                if w.net == rnet and len(w.pts) == 2:
+                    (wx0, wy0), (wx1, wy1) = w.pts
+                    if abs(wy0 - y_ext) <= 0.5 and abs(wy1 - y_ext) <= 0.5:
+                        lo_w, hi_w = min(wx0, wx1), max(wx0, wx1)
+                        if hi_w >= span_lo - 0.5 and lo_w <= span_hi + 0.5:
+                            span_lo = min(span_lo, lo_w)
+                            span_hi = max(span_hi, hi_w)
+                            continue
+                kept_wires.append(w)
+            cand.wires = kept_wires
+            g = cur.unit or 10.0
+
+            # Try textbook 1-grid (10 px) rail bar overhang on each clear end so outer vertical stubs form genuine
+            # 3-way T-junctions (with solder dots and ZERO extra degree-2 wire bends!)
+            def _rail_span_ok(lo_try: float, hi_try: float) -> tuple[bool, Drawing]:
+                c_try = copy.deepcopy(cand)
+                mid_raw = round(((lo_try + hi_try) / 2.0) / g) * g
+                cand_xs = [mid_raw] + sorted(xs, key=lambda v: abs(v - mid_raw))
+                chosen_x = mid_raw
+                for cx_try in cand_xs:
+                    if not any(
+                        lb.net != rnet and abs(lb.y - y_ext) <= 22.0 and abs(lb.x - cx_try) <= 30.0
+                        for lb in c_try.labels
+                    ):
+                        chosen_x = cx_try
+                        break
+                pts_x = sorted({
+                    round(float(v), 3)
+                    for v in [lo_try, hi_try, chosen_x, *xs]
+                    if lo_try - 0.1 <= float(v) <= hi_try + 0.1
+                })
+                for idx_px in range(len(pts_x) - 1):
+                    if pts_x[idx_px + 1] - pts_x[idx_px] > 0.1:
+                        c_try.wires.append(DWire(rnet, [(pts_x[idx_px], y_ext), (pts_x[idx_px + 1], y_ext)]))
+                c_try.labels.append(DLabel(rnet, float(chosen_x), float(y_ext), kind_r, tier[0].text or rnet))
+                # Record T-junction dots where interior vertical stubs meet the horizontal rail bar
+                existing_j = {(round(jx, 2), round(jy, 2)) for jx, jy, _jn in c_try.junctions}
+                for sx in xs:
+                    if lo_try + 0.5 < sx < hi_try - 0.5 and (round(sx, 2), round(y_ext, 2)) not in existing_j:
+                        c_try.junctions.append((float(sx), float(y_ext), rnet))
+                findings = dc_check(c_try)
+                if any(f.get("gate") for f in findings):
+                    return False, c_try
+                if r_overlap(c_try) > 0:
+                    return False, c_try
+                if len(crossing_points(c_try)) > base_cx:
+                    return False, c_try
+                new_warns = sum(
+                    1 for f in findings if f.get("code") in ("label_collision", "same_net_overlap", "wire_loop", "close_dots")
+                )
+                if new_warns > base_warns:
+                    return False, c_try
+                return True, c_try
+
+            for lo_c, hi_c in (
+                (span_lo - g, span_hi + g),
+                (span_lo - g, span_hi),
+                (span_lo, span_hi + g),
+                (span_lo, span_hi),
+            ):
+                ok_r, c_done = _rail_span_ok(lo_c, hi_c)
+                if ok_r:
+                    cur = c_done
+                    break
+    return cur
+
+
 

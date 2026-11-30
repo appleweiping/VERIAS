@@ -60,13 +60,14 @@ def tree_mode(plan: dict | None) -> str:
 
 class Router:
     def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 tree=DEFAULT_TREE):
+                 tree=DEFAULT_TREE, rail_envelope=None):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         # how a net's tree grows (readability step s8, spec C8; plan key route_tree): "centroid" (round 2, the
         # default) from the terminal nearest the terminals' centroid, nearest terminal next; "extreme" from the
         # terminal at one end of the net's longer extent, nearest next; "cheapest" from the centroid terminal, the
         # terminal whose connection costs least next (tree_start, _route_net)
         self.tree = tree if tree in TREE_MODES else DEFAULT_TREE
+        self.rail_envelope = rail_envelope                  # optional (top_y, bot_y) rail y-envelope in grid units
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
         self.hist = {}                                      # negotiated-congestion history cost per cell
@@ -147,7 +148,7 @@ class Router:
         else:
             sx0, sy0, sx1, sy1 = x0, y0, x1, y1
             area = max(1, (x1 - x0 + 1) * (y1 - y0 + 1))
-            cap = min(max_expand, max(5000, min(32000, 3 * area)))
+            cap = min(max_expand, max(2500, min(6500, 2 * area)))
         blocked = self.blocked
         term_cells = self.term_cells
         reserved = self.reserved
@@ -158,6 +159,8 @@ class Router:
         near = self.near
         hist = self.hist
         bnet = base_net(net)
+        is_rail_stub = "#" in net
+        env_top, env_bot = self.rail_envelope if (self.rail_envelope and not is_rail_stub) else (None, None)
         bend_cost = self.bend_cost
         cross_cost = self.cross_cost
         near_cost = self.near_cost
@@ -273,6 +276,8 @@ class Router:
                     step += cross_cost
                 if nxt in near:
                     step += near_cost
+                if (env_top is not None and ny_ <= env_top) or (env_bot is not None and ny_ >= env_bot):
+                    step += 85.0
                 if nax == "H":
                     o1 = hedge.get((nx_, ny_ - 1)) or hedge.get((nx_ - 1, ny_ - 1))
                     o2 = hedge.get((nx_, ny_ + 1)) or hedge.get((nx_ - 1, ny_ + 1))
@@ -478,13 +483,26 @@ def _restore(rt, snap):
 def _quality(rt, state):
     failed = sum(len(u) for _, _, u in state.values())
     wl = sum(len(e) for e, _, _ in state.values())
-    return (failed, len(_cross_cells(rt)), wl)
+    cx = len(_cross_cells(rt))
+    ext = 0
+    if rt.rail_envelope and (rt.rail_envelope[0] is not None or rt.rail_envelope[1] is not None):
+        et, eb = rt.rail_envelope
+        for net, (edges, _, _) in state.items():
+            if "#" in net:
+                continue
+            for a, b in edges:
+                if (et is not None and (a[1] <= et or b[1] <= et)) or (eb is not None and (a[1] >= eb or b[1] >= eb)):
+                    ext += 1
+    # Avoid exterior rail-envelope loops and >=10-cell perimeter detours around device columns!
+    return (failed, ext, round(wl + 9.5 * cx, 3), cx)
 
 
-def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, **kw) -> RouteResult:
+def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=3, **kw) -> RouteResult:
     """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
-    crossing cells) to cut crossings; the best routing seen is kept.
+    crossing cells) to cut local crossings without introducing long perimeter detour loops; the best routing seen is kept.
     Pass an existing `router` to keep occupancy from earlier passes."""
+    kw.setdefault("bend_cost", 4.5)
+    kw.setdefault("cross_cost", 7.5)
     rt = router or Router(bounds, blocked, **kw)
     for net, terms in terminals_by_net.items():
         for t in terms:
@@ -498,6 +516,8 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     from .ablation import on as abl
     if abl("norrr"):
         rrr_iters = 0
+    elif sum(1 for _, _, u in state.values() if u) > max(3, len(order) // 3):
+        rrr_iters = min(rrr_iters, 1)
     hist = {}
     base_cross = rt.cross_cost
     for it in range(rrr_iters):
@@ -505,7 +525,7 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         if not cc and not any(u for _, _, u in state.values()):
             break
         for c in cc:
-            hist[c] = hist.get(c, 0.0) + 2.0
+            hist[c] = hist.get(c, 0.0) + 1.5
         cnt = {}
         for c, ns in sorted(cc.items()):          # sorted: independent of string-hash order (PYTHONHASHSEED)
             for n in sorted(ns):
@@ -516,7 +536,7 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         if not victims:
             break
         rt.hist = hist
-        rt.cross_cost = base_cross * (1.0 + 0.5 * (it + 1))
+        rt.cross_cost = base_cross * (1.0 + 0.25 * (it + 1))
         for n in victims:
             _rip(rt, n, state[n][0])
         for n in sorted(victims, key=lambda n: (_hpwl(terminals_by_net[n]), n)):

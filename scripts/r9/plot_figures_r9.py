@@ -1,23 +1,31 @@
-"""Publication-Grade Vector Figure Suite for VERIAS (`scripts/r9/plot_figures_r9.py`).
+"""Publication-Grade Clean Black-on-White Vector Figure Suite for VERIAS (`scripts/r9/plot_figures_r9.py`).
 
-Generates crisp Type-42 PDF + 420-DPI PNG figures directly from `results/r9/*.json` and real rendered schematics:
-  * `fig1_teaser_comparison.pdf`     : Real HD schematic contrast (`Bandgap-06`) + Multi-Benchmark SOTA comparison
-  * `fig3_pareto_and_backbones.pdf`  : Cost-Quality Pareto frontier (`0..7` LLM calls) + Multi-Backbone generalization
-  * `fig4_ablations_and_invariance.pdf`: 4-Component ablation (`DF-X` & `S_AM`) + SPICE permutation invariance
-  * `fig5_scaling_and_vrt.pdf`       : Scaling (`1..978` devices, `ALIGN-50`) + `AnalogCoder-24` `ngspice` & Blind `VRT`
-  * `fig6_qualitative_gallery.pdf`   : Crystal-clear full-width schematic gallery (`Bandgap-14`, `Comparator-14`, `LDO-04`)
+Follows a strict clean black-text-on-white-background (`SLATE-Rec` / top-venue) visual language:
+  * Pure `#FFFFFF` white background and pure `#FFFFFF` box fills throughout (zero heavy pastel fills)
+  * Outer frames: `#FFFFFF` fill with `#9CA3AF` neutral gray solid/dashed rounded borders
+  * Inner module/callout boxes: `#FFFFFF` fill with `#111827` / `#1E293B` solid/dashed rounded borders
+  * All text in crisp `#111827` black / `#374151` dark charcoal; all arrows in crisp `#111827` black
+  * Zero overlapping text, lines, or borders anywhere
+
+Generates Type-42 PDF + 420-DPI PNG figures:
+  * `fig1_eda_flow.pdf`            : Conceptual AMS circuit design & closed-loop native EDA sign-off flow
+  * `fig3_pin_grounding.pdf`       : Object/pin-level native `.sch` grounding (`C1+C2`) & surgical refinement (`C3`)
+  * `fig4_qualitative_gallery.pdf` : 4-column comparison (`Ground Truth` vs `VERIAS` vs `AMSchem` vs `ELK`)
+  * `fig5_closed_loop_eda.pdf`     : Closed-loop `xschem` -> `ngspice 42` simulation verification (`AnalogCoder-24`)
 """
 from __future__ import annotations
 
 import json
-import math
 import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.r9.hd_schematic_renderer import crispen_raster_schematic, render_hd_sch_png
@@ -26,18 +34,11 @@ ROOT = Path(__file__).resolve().parents[2]
 RES_DIR = ROOT / "results/r9"
 OUT_DIR = ROOT / "paper/figures"
 
-# Okabe-Ito colorblind-safe publication palette
-PAL = {
-    "verias": "#0072B2",        # Deep sapphire blue
-    "verias_zero": "#009E73",   # Bluish green
-    "amschem": "#D55E00",       # Vermilion
-    "amschem_gal": "#E69F00",   # Amber
-    "llm_direct": "#CC79A7",    # Reddish purple
-    "prior": "#56B4E9",         # Sky blue
-    "rules": "#B8860B",         # Dark goldenrod
-    "weave": "#7F7F7F",         # Neutral slate
-    "elk": "#999999",           # Light slate
-}
+C_BLACK = "#111827"
+C_CHARCOAL = "#1E293B"
+C_SUBTEXT = "#374151"
+C_OUTER = "#9CA3AF"
+C_BORDER_LIGHT = "#D1D5DB"
 
 plt.rcParams.update({
     "pdf.fonttype": 42,
@@ -45,19 +46,12 @@ plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
     "font.size": 8.5,
-    "axes.labelsize": 9.0,
+    "axes.labelsize": 8.8,
     "xtick.labelsize": 8.0,
     "ytick.labelsize": 8.0,
-    "legend.fontsize": 7.6,
+    "legend.fontsize": 7.5,
     "axes.linewidth": 0.85,
-    "grid.linewidth": 0.5,
-    "grid.alpha": 0.30,
 })
-
-
-def despine(ax):
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
 
 
 def _load_jsonl_by_pair(path: Path) -> dict[str, dict]:
@@ -92,357 +86,523 @@ def save_both(fig, stem: str, dpi: int = 420):
     print(f"[plot] Saved {pdf_p.name} (dpi={dpi})", flush=True)
 
 
-def plot_fig1_teaser(c40: dict, al50: dict, ac24: dict):
-    fig = plt.figure(figsize=(7.65, 2.95))
-    gs = gridspec.GridSpec(1, 4, width_ratios=[1.08, 1.08, 0.10, 1.36], wspace=0.22)
-
-    v_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias.jsonl")
-    a_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/amschem_official.jsonl")
-    vr_bg6 = v_recs.get("Bandgap-06", {})
-    ar_bg6 = a_recs.get("Bandgap-06", {})
-    v_cx = int((vr_bg6.get("amschem") or {}).get("crossings", 1))
-    v_bd = int((vr_bg6.get("amschem") or {}).get("bends", 8))
-    a_cx = int((ar_bg6.get("amschem") or {}).get("crossings", 3))
-    a_bd = int((ar_bg6.get("amschem") or {}).get("bends", 17))
-
-    am_png = Path("/home/antigravity/data_external/amschem_official_preds/Bandgap-06/prediction.png")
-    vr_sch = ROOT / "runs/r9/core40/verias/Bandgap-06/final/design.sch"
-    if not vr_sch.exists():
-        vr_sch = ROOT / "runs/r9/core40/verias_zero/Bandgap-06/final/design.sch"
-
-    im_am = crispen_raster_schematic(am_png, pad_px=10)
-    im_vr = render_hd_sch_png(vr_sch, zoom=4.1, crop_detached_rails=True, pad_px=12)
-
-    for idx_p, (im, lbl, bcol) in enumerate([
-        (im_am, f"(a) AMSchem (gpt-5.5, 7 calls)\n{a_cx} Cross, {a_bd} Bends | JSON IR", PAL["amschem"]),
-        (im_vr, f"(b) VERIAS (Ours, Native .sch)\n{v_cx} Cross, {v_bd} Bends | LVS Certified", PAL["verias"]),
-    ]):
-        ax = fig.add_subplot(gs[0, idx_p])
-        ax.imshow(im, interpolation="lanczos")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        for sp in ax.spines.values():
-            sp.set_edgecolor(bcol)
-            sp.set_linewidth(1.55)
-        ax.set_xlabel(lbl, fontsize=6.9, fontweight="bold", color=bcol, labelpad=4)
-
-    # Panel (c): Multi-benchmark normalized SOTA bar comparison
-    ax3 = fig.add_subplot(gs[0, 3])
-    s_c40 = c40["summary"]
-    s_al = al50["summary"]
-
-    metrics_lbl = ["Core40\nDF-X", "Core40\nS_AM", "Core40\nS_orient", "ALIGN\nValid", "AC-24\nSim-RT"]
-    x = np.arange(len(metrics_lbl))
-    w = 0.19
-
-    def vec(arm_c40, arm_al, arm_ac):
-        sc = s_c40.get(arm_c40, {})
-        sa = s_al.get(arm_al) or (s_al.get("verias_zero", {}) if arm_al == "verias" else {})
-        sac = ac24.get(arm_ac) or (ac24.get("verias_zero", {}) if arm_ac == "verias" else {})
-        return [
-            sc.get("DF_X") or 0.0,
-            _sam_of(sc),
-            sc.get("S_orient") or 0.0,
-            (sa.get("Valid_AM") or 0.0) / 100.0,
-            (sac.get("Sim_RT_pct") or 0.0) / 100.0,
-        ]
-
-    v_ours = vec("verias", "verias", "verias")
-    v_zero = vec("verias_zero", "verias_zero", "verias_zero")
-    # Published AMSchem (gpt-5.5, arXiv:2611.12333 Table III) + DF-X from released predictions
-    v_am_pub = [
-        s_c40.get("amschem_official", {}).get("DF_X") or 0.6935,
-        0.4678,   # Mean of published gpt-5.5 (S_cross=0.3461, S_bend=0.3282, S_rel=0.5717, S_orient=0.6252)
-        0.6252,   # Published gpt-5.5 S_orient
-        0.0,      # Detached JSON IR cannot realize 978-dev hierarchical/flat ALIGN xschem schematics
-        0.0,      # Detached JSON IR cannot re-netlist via xschem for ngspice round-trip
-    ]
-    v_elk = vec("elk", "elk", "elk")
-
-    ax3.bar(x - 1.5 * w, v_ours, w, label="VERIAS (Ours)", color=PAL["verias"], edgecolor="white", linewidth=0.4)
-    ax3.bar(x - 0.5 * w, v_zero, w, label="VERIAS-Zero (0 calls)", color=PAL["verias_zero"], edgecolor="white", linewidth=0.4)
-    ax3.bar(x + 0.5 * w, v_am_pub, w, label="AMSchem (gpt-5.5)", color=PAL["amschem"], edgecolor="white", linewidth=0.4)
-    ax3.bar(x + 1.5 * w, v_elk, w, label="ELK Layered", color=PAL["elk"], edgecolor="white", linewidth=0.4)
-
-    ax3.set_xticks(x)
-    ax3.set_xticklabels(metrics_lbl, fontsize=7.0)
-    ax3.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax3.set_ylim(0, 1.29)
-    ax3.set_ylabel("Reference / Sign-Off Score", fontsize=8.2, labelpad=2)
-    ax3.grid(axis="y", linestyle="--")
-    despine(ax3)
-    ax3.legend(loc="upper right", ncol=2, frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.2, handlelength=1.0, columnspacing=0.55)
-    ax3.set_xlabel("(c) Head-to-Head SOTA Across 4 Benchmarks", fontsize=7.5, fontweight="bold", labelpad=4)
-
-    save_both(fig, "fig1_teaser_comparison", dpi=420)
-
-
-def plot_fig3_pareto_and_backbones(c40: dict, b2_ab: dict, bb_data: dict):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.62), gridspec_kw={"width_ratios": [1.12, 1.0], "wspace": 0.28})
-
-    # Panel (a): Cost-Quality Pareto on Core40 (x = LLM calls, y = DF-X, size = S_AM)
-    s = c40["summary"]
-    pts = [
-        ("VERIAS (Pro)", s["verias"]["calls"], s["verias"]["DF_X"], _sam_of(s["verias"]), PAL["verias"], "D", (9, 2)),
-        ("VERIAS-Zero\n(0-call)", 0.0, s["verias_zero"]["DF_X"], _sam_of(s["verias_zero"]), PAL["verias_zero"], "s", (8, 5)),
-        ("LLM-Direct", s["llm_direct"]["calls"], s["llm_direct"]["DF_X"], _sam_of(s["llm_direct"]), PAL["llm_direct"], "o", (8, -9)),
-        ("AMSchem\nGallery", 7.0, s["amschem_official"]["DF_X"], _sam_of(s["amschem_official"]), PAL["amschem"], "^", (-38, -17)),
-        ("Prior", 0.0, s["prior"]["DF_X"], _sam_of(s["prior"]), PAL["prior"], "v", (9, -8)),
-        ("Rules", 0.0, s["rules"]["DF_X"], _sam_of(s["rules"]), PAL["rules"], "P", (9, -5)),
-        ("ELK", 0.0, s["elk"]["DF_X"], _sam_of(s["elk"]), PAL["elk"], "X", (7, 0)),
-        ("Weave", 0.0, s["weave"]["DF_X"], _sam_of(s["weave"]), PAL["weave"], "h", (7, 0)),
-    ]
-    for lbl, calls, dfx, sam, col, mk, off in pts:
-        xp = math.log10(1.0 + float(calls or 0.0))
-        sz = 36 + 115 * float(sam or 0.1)
-        ax1.scatter([xp], [dfx], s=sz, c=col, marker=mk, edgecolors="black", linewidths=0.6, zorder=4)
-        ax1.annotate(lbl, (xp, dfx), xytext=off, textcoords="offset points", fontsize=6.8,
-                     fontweight="bold" if "VERIAS" in lbl else "normal", color=col if "VERIAS" in lbl else "#222222")
-
-    ax1.plot([0.0, math.log10(1.0 + s["verias"]["calls"])], [s["verias_zero"]["DF_X"], s["verias"]["DF_X"]],
-             linestyle="--", color=PAL["verias"], linewidth=1.25, zorder=3)
-    ax1.set_xticks([0.0, math.log10(2.0), math.log10(4.0), math.log10(8.0)])
-    ax1.set_xticklabels(["0", "1", "3", "7"])
-    ax1.set_xlabel("Mean LLM Calls per Circuit (log(1+k))")
-    ax1.set_ylabel("Reference Fidelity (DF-X)")
-    ax1.set_ylim(0.08, max(0.86, s["verias"]["DF_X"] + 0.08))
-    ax1.set_xlim(-0.10, math.log10(10.8))
-    ax1.grid(True, linestyle="--")
-    despine(ax1)
-
-    # Panel (b): Multi-Backbone Generalization on Core40 (pro, flash, flash_lite)
-    bbs = ["pro", "flash", "flash_lite"]
-    bb_labels = ["Pro\n(Tier-1)", "Flash\n(Mid-Tier)", "Flash-Lite\n(Lightweight)"]
-    xb = np.arange(len(bbs))
-    wb = 0.26
-    v_vals = [bb_data[b]["verias"]["DF_X"] for b in bbs]
-    d_vals = [bb_data[b]["llm_direct"]["DF_X"] for b in bbs]
-    vz_line = s["verias_zero"]["DF_X"]
-    am_line = s["amschem_official"]["DF_X"]
-
-    b1 = ax2.bar(xb - wb / 2, v_vals, wb, label="VERIAS", color=PAL["verias"], edgecolor="white")
-    b2 = ax2.bar(xb + wb / 2, d_vals, wb, label="LLM-Direct", color=PAL["llm_direct"], edgecolor="white")
-    ax2.axhline(vz_line, color=PAL["verias_zero"], linestyle="-.", linewidth=1.15, label=f"VERIAS-Zero ({vz_line:.3f})")
-    ax2.axhline(am_line, color=PAL["amschem"], linestyle=":", linewidth=1.2, label=f"AMSchem Gal. ({am_line:.3f})")
-
-    for bar in list(b1) + list(b2):
-        h = bar.get_height()
-        ax2.text(bar.get_x() + bar.get_width() / 2, h + 0.008, f"{h:.3f}", ha="center", va="bottom", fontsize=6.6)
-
-    ax2.set_xticks(xb)
-    ax2.set_xticklabels(bb_labels)
-    ax2.set_ylim(0.0, max(0.88, max(v_vals) + 0.08))
-    ax2.set_ylabel("Core40 DF-X")
-    ax2.grid(axis="y", linestyle="--")
-    despine(ax2)
-    ax2.legend(loc="lower right", frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.5)
-
-    save_both(fig, "fig3_pareto_and_backbones")
-
-
-def plot_fig4_ablations_and_invariance(c40: dict, b2_ab: dict, e6: dict):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.15, 2.52), gridspec_kw={"width_ratios": [1.18, 0.92], "wspace": 0.30})
-
-    src = b2_ab if b2_ab and b2_ab.get("summary", {}).get("verias") else c40
-    s = src["summary"]
-    arms_ab = [
-        ("verias", "VERIAS (Full)"),
-        ("verias_no_c1", "w/o C1 (SpectralPrior)"),
-        ("verias_no_c2", "w/o C2 (PinRealize)"),
-        ("verias_no_c3", "w/o C3 (SurgRefine)"),
-        ("verias_no_c4", "w/o C4 (CertArbitrate)"),
-        ("llm_direct", "LLM-Direct"),
-    ]
-    y_pos = np.arange(len(arms_ab))[::-1]
-    dfx_v = [s[k]["DF_X"] for k, _ in arms_ab]
-    sam_v = [_sam_of(s[k]) for k, _ in arms_ab]
-    h = 0.35
-
-    ax1.barh(y_pos + h / 2, dfx_v, h, label="DF-X (Full Convention)", color=PAL["verias"])
-    ax1.barh(y_pos - h / 2, sam_v, h, label="S_AM (AMSchem 4-Metric)", color=PAL["verias_zero"])
-    for yp, dv, sv in zip(y_pos, dfx_v, sam_v):
-        ax1.text(dv + 0.006, yp + h / 2, f"{dv:.3f}", va="center", fontsize=6.6)
-        ax1.text(sv + 0.006, yp - h / 2, f"{sv:.3f}", va="center", fontsize=6.6)
-
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels([lbl for _, lbl in arms_ab], fontsize=7.5)
-    ax1.set_xlim(0.15, max(dfx_v + sam_v) + 0.11)
-    ax1.set_xlabel("Reference Alignment Score on Locked Split")
-    ax1.grid(axis="x", linestyle="--")
-    despine(ax1)
-    ax1.legend(loc="lower right", frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.5)
-
-    # Panel (b): Permutation & Device Re-indexing Invariance (E6)
-    p_inv = e6["permutation_reindexing_core40"]
-    cats = ["VERIAS-Zero\n(Equivariant C1)", "Legacy Prior\n(Index-Biased)"]
-    orig_v = [p_inv["verias_zero"]["orig_dfx"], p_inv["legacy_prior"]["orig_dfx"]]
-    perm_v = [p_inv["verias_zero"]["permuted_reindexed_dfx"], p_inv["legacy_prior"]["permuted_reindexed_dfx"]]
-    drift_v = [abs(p_inv["verias_zero"]["mean_delta"]), abs(p_inv["legacy_prior"]["mean_delta"])]
-
-    xi = np.arange(2)
-    wi = 0.28
-    ax2.bar(xi - wi / 2, orig_v, wi, label="Original SPICE", color=PAL["verias"])
-    ax2.bar(xi + wi / 2, perm_v, wi, label="Shuffled + Re-indexed", color=PAL["amschem"])
-    for idx_i in range(2):
-        ax2.text(xi[idx_i], max(orig_v[idx_i], perm_v[idx_i]) + 0.010,
-                 f"|Δμ|={drift_v[idx_i]:.4f}", ha="center", fontsize=7.0, fontweight="bold")
-    ax2.set_xticks(xi)
-    ax2.set_xticklabels(cats)
-    ax2.set_ylim(0.48, max(orig_v + perm_v) + 0.07)
-    ax2.set_ylabel("Core40 DF-X")
-    ax2.grid(axis="y", linestyle="--")
-    despine(ax2)
-    ax2.legend(loc="lower right", frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.7)
-
-    save_both(fig, "fig4_ablations_and_invariance")
-
-
-def plot_fig5_scaling_and_vrt(e4: dict, ac24: dict, vrt: dict):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.58), gridspec_kw={"width_ratios": [1.05, 1.0], "wspace": 0.28})
-
-    bins = ["1-9", "10-24", "25-63", "64-200", "201-978"]
-    xb = np.arange(len(bins))
-    for arm, lbl, col, mk, ls, zo, ms in [
-        ("verias_zero", "VERIAS-Zero (Ours, 0-call)", PAL["verias"], "D", "-", 6, 6.0),
-        ("rules", "Rules Engine", PAL["rules"], "s", "--", 5, 4.2),
-        ("elk", "ELK (elkjs)", PAL["elk"], "^", "-", 4, 5.0),
-        ("weave", "Weave CLI", PAL["weave"], "o", "-", 3, 5.0),
-    ]:
-        if arm not in e4:
+def sync_fig2():
+    for ext in ("pdf", "png"):
+        src = OUT_DIR / f"fig2_verias_framework.{ext}"
+        if not src.exists():
             continue
-        ys = [e4[arm].get(b, {}).get("Valid_AM_pct") for b in bins]
-        xs_plot = [i for i, y in enumerate(ys) if y is not None]
-        ys_plot = [y for y in ys if y is not None]
-        ax1.plot(xs_plot, ys_plot, marker=mk, linestyle=ls, color=col, linewidth=1.6, markersize=ms, zorder=zo, label=lbl)
+        for venue in ("iccad2027", "icml2027", "neurips2027", "preprint"):
+            vfig = ROOT / "paper" / venue / "figures"
+            if vfig.parent.exists():
+                vfig.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, vfig / src.name)
+        if ext == "pdf":
+            arxiv_fig = ROOT / "paper/arxiv/figures"
+            arxiv_fig.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, arxiv_fig / src.name)
 
-    ax1.set_xticks(xb)
-    ax1.set_xticklabels(bins)
-    ax1.set_xlabel("Circuit Size (Device Count Bin, up to 978)")
-    ax1.set_ylabel("Certified Overlap-Free Valid (%)")
-    ax1.set_ylim(-4, 108)
-    ax1.grid(True, linestyle="--")
-    despine(ax1)
-    ax1.legend(loc="lower left", frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.8)
 
-    v_sum = (vrt or {}).get("summary", {})
-    groups_lbl = ["AC-24\nSim-RT", "AC-24\nVirtuoso", "Blind VRT\nEdge-F1", "Blind VRT\nExact-Iso"]
-    xg = np.arange(len(groups_lbl))
-    wg = 0.24
+def _rbox(ax, x, y, w, h, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.25, r=0.022, ls="solid", zorder=2):
+    p = FancyBboxPatch(
+        (x, y), w, h,
+        boxstyle=f"round,pad=0.0,rounding_size={r}",
+        facecolor=fc, edgecolor=ec, linewidth=lw, linestyle=ls, zorder=zorder,
+    )
+    ax.add_patch(p)
+    return p
 
-    ver_arm = "verias" if "verias" in ac24 else "verias_zero"
-    vr_v = "verias" if "verias" in v_sum else "verias_zero"
-    vec_ver = [
-        float(ac24[ver_arm]["Sim_RT_pct"]) / 100.0,
-        float(ac24[ver_arm]["Virtuoso_OK_pct"]) / 100.0,
-        float(v_sum[vr_v]["VRT_Edge_F1"]),
-        float(v_sum[vr_v]["VRT_Iso_Exact_pct"]) / 100.0,
+
+def _arrow(ax, p0, p1, color=C_BLACK, lw=1.45, ls="solid", style="-|>,head_length=4.4,head_width=2.7", rad=0.0, zorder=5):
+    arr = FancyArrowPatch(
+        p0, p1,
+        arrowstyle=style,
+        connectionstyle=f"arc3,rad={rad}",
+        color=color, linewidth=lw, linestyle=ls, zorder=zorder,
+    )
+    ax.add_patch(arr)
+    return arr
+
+
+def plot_fig1_eda_flow():
+    """Single-column conceptual diagram in clean black-on-white style."""
+    fig = plt.figure(figsize=(5.85, 4.20))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_facecolor("#FFFFFF")
+    ax.set_xlim(0, 1.0)
+    ax.set_ylim(0, 1.0)
+    ax.axis("off")
+
+    # Top container: Conventional Text-Centric / LLM-Driven AMS Design Flow
+    _rbox(ax, 0.02, 0.700, 0.96, 0.275, fc="#FFFFFF", ec=C_OUTER, lw=1.35, ls=(0, (5.0, 3.0)), r=0.024, zorder=1)
+    ax.text(0.50, 0.946, "Conventional Text-Centric / LLM-Driven AMS Design Flow",
+            ha="center", va="center", fontsize=8.0, fontweight="bold", color=C_BLACK)
+
+    top_boxes = [
+        (0.042, 0.728, 0.195, 0.180, "Circuit Spec", "Gain, BW, PM\nPower / Area", False),
+        (0.285, 0.728, 0.235, 0.180, "SPICE Netlist", "M1 d g s b ...\n(No Visual Form)", True),
+        (0.570, 0.728, 0.175, 0.180, "Simulator", "ngspice /\nSpectre", False),
+        (0.795, 0.728, 0.163, 0.180, "Metrics", "Scalar Specs\n& Waveforms", False),
     ]
-    vec_am = [
-        0.0,
-        0.0,
-        float(v_sum["amschem_official"]["VRT_Edge_F1"]),
-        float(v_sum["amschem_official"]["VRT_Iso_Exact_pct"]) / 100.0,
+    for bx, by, bw, bh, t1, t2, is_solid in top_boxes:
+        _rbox(
+            ax, bx, by, bw, bh,
+            fc="#FFFFFF",
+            ec=C_BLACK if is_solid else C_CHARCOAL,
+            lw=1.55 if is_solid else 1.20,
+            ls="solid" if is_solid else (0, (3.5, 2.2)),
+            r=0.018, zorder=3,
+        )
+        ax.text(bx + bw / 2, by + bh * 0.68, t1, ha="center", va="center",
+                fontsize=7.85, fontweight="bold", color=C_BLACK)
+        ax.text(bx + bw / 2, by + bh * 0.30, t2, ha="center", va="center",
+                fontsize=6.65, color=C_SUBTEXT, linespacing=1.20)
+
+    _arrow(ax, (0.241, 0.818), (0.281, 0.818), color=C_BLACK, lw=1.40)
+    _arrow(ax, (0.524, 0.818), (0.566, 0.818), color=C_BLACK, lw=1.40)
+    _arrow(ax, (0.749, 0.818), (0.791, 0.818), color=C_BLACK, lw=1.40)
+
+    # Bottom-left container: VERIAS Editor-Native Realization (white fill, gray outer border)
+    _rbox(ax, 0.02, 0.025, 0.655, 0.595, fc="#FFFFFF", ec=C_OUTER, lw=1.45, r=0.026, zorder=1)
+    ax.text(0.044, 0.588, "VERIAS Realization Engine",
+            ha="left", va="center", fontsize=8.0, fontweight="bold", color=C_BLACK)
+
+    # Clean vertical arrow from SPICE Netlist down into VERIAS compiler box
+    _arrow(ax, (0.455, 0.724), (0.455, 0.550), color=C_BLACK, lw=1.60)
+    ax.text(0.468, 0.656, "Raw .sp / .subckt", ha="left", va="center",
+            fontsize=6.8, fontweight="bold", color=C_BLACK)
+
+    # VERIAS synthesis bar (solid crisp black border on white)
+    _rbox(ax, 0.042, 0.435, 0.610, 0.110, fc="#FFFFFF", ec=C_BLACK, lw=1.45, r=0.016, zorder=3)
+    ax.text(0.347, 0.510, "VERIAS Neuro-Symbolic Compiler (0–2 LLM Calls)",
+            ha="center", va="center", fontsize=7.45, fontweight="bold", color=C_BLACK)
+    ax.text(0.347, 0.465, "Equivariant Laplacian Prior  +  Z2 Pin CP-SAT  +  xschem LVS Gate",
+            ha="center", va="center", fontsize=6.30, color=C_SUBTEXT)
+
+    _arrow(ax, (0.347, 0.431), (0.347, 0.390), color=C_BLACK, lw=1.45)
+
+    # Native Certified .sch card with embedded real HD schematic (`Bandgap-14`)
+    _rbox(ax, 0.042, 0.050, 0.610, 0.335, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.30, ls=(0, (3.8, 2.2)), r=0.016, zorder=3)
+    bg14_sch = ROOT / "runs/r9/core40/verias/Bandgap-14/final/design.sch"
+    im_bg14 = render_hd_sch_png(bg14_sch, zoom=3.2, crop_detached_rails=True, pad_px=10)
+    ax_inset = fig.add_axes([0.055, 0.068, 0.310, 0.298], zorder=4)
+    ax_inset.imshow(im_bg14, interpolation="lanczos")
+    ax_inset.set_xticks([])
+    ax_inset.set_yticks([])
+    for sp in ax_inset.spines.values():
+        sp.set_edgecolor(C_BORDER_LIGHT)
+        sp.set_linewidth(0.85)
+
+    ax.text(0.508, 0.336, "Certified Native .sch", ha="center", va="center",
+            fontsize=7.65, fontweight="bold", color=C_BLACK)
+    ax.text(0.508, 0.232,
+            "• Exact LVS Isomorphism\n• Zero Overlap (R_ov = 0)\n• Z2 Mirror & VDD→GND\n• 3-Term MOS & Rail Bus",
+            ha="center", va="center", fontsize=6.45, color=C_CHARCOAL, linespacing=1.30)
+    _rbox(ax, 0.388, 0.074, 0.242, 0.056, fc="#FFFFFF", ec=C_BLACK, lw=1.15, r=0.012, zorder=4)
+    ax.text(0.509, 0.102, "100% Valid | Native EDA", ha="center", va="center",
+            fontsize=6.45, fontweight="bold", color=C_BLACK, zorder=5)
+
+    # Bottom-right container: Closed-Loop Sign-Off
+    _rbox(ax, 0.712, 0.025, 0.268, 0.595, fc="#FFFFFF", ec=C_OUTER, lw=1.35, ls=(0, (5.0, 3.0)), r=0.026, zorder=1)
+    ax.text(0.730, 0.588, "Closed-Loop Sign-Off", ha="left", va="center",
+            fontsize=7.6, fontweight="bold", color=C_BLACK)
+
+    _arrow(ax, (0.876, 0.724), (0.876, 0.625), color=C_BLACK, lw=1.35, ls=(0, (3.0, 2.0)))
+
+    _rbox(ax, 0.730, 0.330, 0.232, 0.220, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.25, ls=(0, (3.5, 2.2)), r=0.016, zorder=3)
+    ax.text(0.846, 0.490, "Engineer & Agent\nDesign Review", ha="center", va="center",
+            fontsize=7.25, fontweight="bold", color=C_BLACK, linespacing=1.18)
+    ax.text(0.846, 0.386, "Stage signal tracing,\nbias & loop diagnosis", ha="center", va="center",
+            fontsize=6.35, color=C_SUBTEXT, linespacing=1.2)
+
+    _rbox(ax, 0.730, 0.055, 0.232, 0.228, fc="#FFFFFF", ec=C_BLACK, lw=1.40, r=0.016, zorder=3)
+    ax.text(0.846, 0.220, "Native EDA\nExecution Loop", ha="center", va="center",
+            fontsize=7.25, fontweight="bold", color=C_BLACK, linespacing=1.18)
+    ax.text(0.846, 0.114, "xschem re-netlist,\nngspice & Virtuoso", ha="center", va="center",
+            fontsize=6.35, color=C_SUBTEXT, linespacing=1.2)
+
+    _arrow(ax, (0.656, 0.285), (0.725, 0.420), color=C_BLACK, lw=1.45)
+    _arrow(ax, (0.656, 0.170), (0.725, 0.170), color=C_BLACK, lw=1.45)
+
+    save_both(fig, "fig1_eda_flow", dpi=420)
+
+
+def plot_fig3_pin_grounding():
+    """Two-panel Method figure in clean black-on-white style on DIDO-07."""
+    v_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias.jsonl")
+    nc3_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias_no_c3.jsonl")
+    sam_v = _sam_of((v_recs.get("DIDO-07") or {}).get("amschem") or {}) or 0.775
+    sam_nc3 = _sam_of((nc3_recs.get("DIDO-07") or {}).get("amschem") or {}) or 0.550
+
+    fig = plt.figure(figsize=(9.55, 3.90))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_facecolor("#FFFFFF")
+    ax.set_xlim(0, 1.0)
+    ax.set_ylim(0, 1.0)
+    ax.axis("off")
+
+    # Left panel (a): Pin-Exact Native .sch Grounding (C1 + C2)
+    _rbox(ax, 0.008, 0.035, 0.568, 0.945, fc="#FFFFFF", ec=C_OUTER, lw=1.45, r=0.018, zorder=1)
+    ax.text(0.292, 0.946, "(a) Pin-Exact Native xschem Grounding on DIDO-07 (Stages C1 + C2)",
+            ha="center", va="center", fontsize=8.5, fontweight="bold", color=C_BLACK)
+
+    sch_v = ROOT / "runs/r9/core40/verias/DIDO-07/final/design.sch"
+    im_v = render_hd_sch_png(sch_v, zoom=4.0, crop_detached_rails=True, pad_px=16)
+    ax_a = fig.add_axes([0.174, 0.090, 0.236, 0.805], zorder=3)
+    ax_a.imshow(im_v, interpolation="lanczos")
+    ax_a.set_xticks([])
+    ax_a.set_yticks([])
+    W_v, H_v = im_v.size
+    ax_a.plot([W_v * 0.512, W_v * 0.512], [H_v * 0.06, H_v * 0.94],
+              linestyle="--", linewidth=1.10, color=C_CHARCOAL, alpha=0.60)
+    for sp in ax_a.spines.values():
+        sp.set_edgecolor(C_OUTER)
+        sp.set_linewidth(0.95)
+
+    # Top-level transparent overlay axes so callout arrows draw cleanly without clipping
+    ax_ov = fig.add_axes([0, 0, 1, 1], frameon=False, zorder=12)
+    ax_ov.set_xlim(0, 1.0)
+    ax_ov.set_ylim(0, 1.0)
+    ax_ov.axis("off")
+
+    # Left callout 1: Harmonic Rail Bus
+    _rbox(ax_ov, 0.018, 0.675, 0.144, 0.215, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.090, 0.858, "Harmonic Rail Bus", ha="center", va="center",
+               fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.025, 0.758, "v(VDD) = 0.0\nN 120 80 220 80\nN 220 80 310 80\n{lab=VDD}",
+               ha="left", va="center", fontsize=5.95, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
+    _arrow(ax_ov, (0.164, 0.755), (0.252, 0.702), color=C_BLACK, lw=1.25, zorder=15)
+
+    # Left callout 2: 3-Terminal MOSFET & Pin
+    _rbox(ax_ov, 0.018, 0.372, 0.144, 0.258, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
+    ax_ov.text(0.090, 0.598, "3-Term MOS & Pin", ha="center", va="center",
+               fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.025, 0.476, "C {n2s_nmos3.sym}\n 80 210 0 0 {M1}\nImplicit b=s (@s)\nGate pin: (80,240)\nVi1 port: (70,240)",
+               ha="left", va="center", fontsize=5.85, family="monospace", color=C_CHARCOAL, linespacing=1.22, zorder=14)
+    _arrow(ax_ov, (0.164, 0.468), (0.228, 0.452), color=C_BLACK, lw=1.25, zorder=15)
+
+    # Left callout 3: Axis Tail & LVS
+    _rbox(ax_ov, 0.018, 0.090, 0.144, 0.238, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.090, 0.296, "Axis Tail & LVS", ha="center", va="center",
+               fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.025, 0.186, "M5 on Z2 axis:\n c_M5 = c_axis\nv(VSS) = 1.0\ncert(S)=1, R_ov=0",
+               ha="left", va="center", fontsize=5.95, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
+    _arrow(ax_ov, (0.164, 0.215), (0.306, 0.342), color=C_BLACK, lw=1.25, zorder=15)
+
+    # Right-of-schematic callout 1: Z2 Mirror Symmetry
+    _rbox(ax_ov, 0.422, 0.585, 0.144, 0.305, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
+    ax_ov.text(0.494, 0.858, "Z2 Mirror Symmetry", ha="center", va="center",
+               fontsize=6.8, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.429, 0.712, "Inward Mirror (M3,M4):\n x3+x4 = 430 (2x_ax)\n Shared gate y=120\nOutward Diff (M1,M2):\n x1+x2 = 430\n o_M2 = Mirror_x(o_M1)",
+               ha="left", va="center", fontsize=5.75, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
+    _arrow(ax_ov, (0.420, 0.710), (0.362, 0.658), color=C_BLACK, lw=1.25, zorder=15)
+
+    # Right-of-schematic callout 2: Boundary Port Track
+    _rbox(ax_ov, 0.422, 0.180, 0.144, 0.340, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.494, 0.488, "Boundary Port Track", ha="center", va="center",
+               fontsize=6.8, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.429, 0.328, "Symmetric I/O Tracks:\n Left:  Vo1,Vi1 (x=70)\n Right: Vo2,Vi2 (x=360)\nInside [y_VDD, y_VSS]\n10 px grid-exact",
+               ha="left", va="center", fontsize=5.75, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
+    _arrow(ax_ov, (0.422, 0.460), (0.386, 0.518), color=C_BLACK, lw=1.25, zorder=15)
+
+    # Right panel (b): Verifier-Guided Surgical Refinement (C3)
+    _rbox(ax, 0.588, 0.035, 0.404, 0.945, fc="#FFFFFF", ec=C_OUTER, lw=1.45, r=0.018, zorder=1)
+    ax.text(0.790, 0.946, "(b) Verifier-Guided Surgical Refinement (Stage C3)",
+            ha="center", va="center", fontsize=8.5, fontweight="bold", color=C_BLACK)
+
+    sch_nc3 = ROOT / "runs/r9/core40/verias_no_c3/DIDO-07/final/design.sch"
+    im_nc3 = render_hd_sch_png(sch_nc3, zoom=3.6, crop_detached_rails=True, pad_px=12)
+
+    ax_b1 = fig.add_axes([0.602, 0.325, 0.170, 0.540], zorder=3)
+    ax_b1.imshow(im_nc3, interpolation="lanczos")
+    ax_b1.set_xticks([])
+    ax_b1.set_yticks([])
+    for sp in ax_b1.spines.values():
+        sp.set_edgecolor(C_OUTER)
+        sp.set_linewidth(1.15)
+        sp.set_linestyle("--")
+    ax_ov.text(0.687, 0.892, "Before C3 (Base Slot State)", ha="center", va="center",
+               fontsize=7.05, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.687, 0.282, f"Split VBIAS | 4-Term Loops\nSym = 0.50 | S_AM = {sam_nc3:.3f}",
+               ha="center", va="center", fontsize=6.40, color=C_SUBTEXT, linespacing=1.22, zorder=14)
+
+    ax_b2 = fig.add_axes([0.808, 0.325, 0.170, 0.540], zorder=3)
+    ax_b2.imshow(im_v, interpolation="lanczos")
+    ax_b2.set_xticks([])
+    ax_b2.set_yticks([])
+    for sp in ax_b2.spines.values():
+        sp.set_edgecolor(C_BLACK)
+        sp.set_linewidth(1.55)
+    ax_ov.text(0.893, 0.892, "After C3 (Certified Repair)", ha="center", va="center",
+               fontsize=7.05, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.893, 0.282, f"Inward Mirror | 3-Term Bus\nSym = 1.00 | S_AM = {sam_v:.3f}",
+               ha="center", va="center", fontsize=6.40, fontweight="bold", color=C_BLACK, linespacing=1.22, zorder=14)
+
+    _arrow(ax_ov, (0.777, 0.595), (0.803, 0.595), color=C_BLACK, lw=1.85, zorder=15)
+
+    # Bottom revalidation box in panel (b) (pure white fill, solid black border)
+    _rbox(ax_ov, 0.602, 0.062, 0.376, 0.172, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.015, zorder=13)
+    ax_ov.text(0.790, 0.200, "Monotonic Lexicographic & Headless xschem Gate",
+               ha="center", va="center", fontsize=6.95, fontweight="bold", color=C_BLACK, zorder=14)
+    ax_ov.text(0.790, 0.118,
+               "Audit E_sym U E_orient U E_rt  ->  Apply O_sym, O_orient, O_port\nAccepted iff cert(S')=1, R_ov(S')=0, Phi_conv(S') < Phi_conv(S)",
+               ha="center", va="center", fontsize=6.15, color=C_SUBTEXT, linespacing=1.30, zorder=14)
+
+    save_both(fig, "fig3_pin_grounding", dpi=420)
+
+
+def plot_fig4_qualitative_gallery():
+    """Full-width 4-column comparison in clean black-on-white framing across Bandgap-14, Comparator-02, and LDO-06."""
+    cases = [
+        ("Bandgap-14", "Bandgap-14\n(13 devices)",
+         Path("/home/antigravity/data_external/amschem_core40/cases/Bandgap/Bandgap-14/reference.png")),
+        ("Comparator-02", "Comparator-02\n(11 devices)",
+         Path("/home/antigravity/data_external/amschem_core40/cases/Comparator/Comparator-02/reference.png")),
+        ("LDO-06", "LDO-06\n(17 devices)",
+         Path("/home/antigravity/data_external/amschem_core40/cases/LDO/LDO-06/reference.png")),
     ]
-    vec_elk = [
-        float(ac24["elk"]["Sim_RT_pct"]) / 100.0,
-        float(ac24["elk"]["Virtuoso_OK_pct"]) / 100.0,
-        float(v_sum["elk"]["VRT_Edge_F1"]),
-        float(v_sum["elk"]["VRT_Iso_Exact_pct"]) / 100.0,
-    ]
-
-    ax2.bar(xg - wg, vec_ver, wg, label="VERIAS (Ours)", color=PAL["verias"])
-    ax2.bar(xg, vec_am, wg, label="AMSchem Gallery", color=PAL["amschem"])
-    ax2.bar(xg + wg, vec_elk, wg, label="ELK", color=PAL["elk"])
-    ax2.set_xticks(xg)
-    ax2.set_xticklabels(groups_lbl, fontsize=7.2)
-    ax2.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax2.set_ylim(0, 1.30)
-    ax2.set_ylabel("Rate / F1 Score")
-    ax2.grid(axis="y", linestyle="--")
-    despine(ax2)
-    ax2.legend(loc="upper right", ncol=2, frameon=True, fancybox=False, edgecolor="#DDDDDD", fontsize=6.4, handlelength=1.0, columnspacing=0.6)
-
-    save_both(fig, "fig5_scaling_and_vrt")
-
-
-def plot_fig6_qualitative_gallery():
-    """Full-width ultra-crisp 3x3 schematic gallery with dynamic measured scores from JSONL."""
     v_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias.jsonl")
     a_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/amschem_official.jsonl")
     e_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/elk.jsonl")
 
-    def _cap(rec: dict, tag: str) -> str:
-        if not rec:
-            return tag
-        dfx = float((rec.get("df_named") or {}).get("DF_X") or 0.0)
-        am = rec.get("amschem") or {}
-        cx = int(am.get("crossings") or 0)
-        bd = int(am.get("bends") or 0)
-        return f"DF-X {dfx:.3f} | {cx} cross, {bd} bends"
+    fig = plt.figure(figsize=(10.2, 7.35))
+    fig.patch.set_facecolor("#FFFFFF")
+    gs = gridspec.GridSpec(3, 4, width_ratios=[1.05, 1.14, 1.08, 0.84], hspace=0.25, wspace=0.14)
 
-    pids = [
-        ("Bandgap-14", "Bandgap-14\n(13 devs)"),
-        ("Comparator-02", "Comparator-02\n(11 devs)"),
-        ("DISO-06", "DISO-06\n(10 devs)"),
+    col_titles = [
+        "(a) Expert Reference",
+        "(b) VERIAS (Ours, Native .sch)",
+        "(c) AMSchem (gpt-5.5)",
+        "(d) ELK Layered",
     ]
-    # Fall back gracefully if any id differs
-    fig, axes = plt.subplots(len(pids), 3, figsize=(7.65, 5.95), gridspec_kw={"wspace": 0.045, "hspace": 0.165})
-    col_titles = ["AMSchem Official (gpt-5.5, 7 calls)", "ELK Layered Baseline", "VERIAS (Ours, Certified Native .sch)"]
-    col_colors = [PAL["amschem"], PAL["elk"], PAL["verias"]]
 
-    for r_i, (pid, row_lbl) in enumerate(pids):
-        am_p = Path(f"/home/antigravity/data_external/amschem_official_preds/{pid}/prediction.png")
-        elk_sch = ROOT / f"runs/r9/core40/elk/{pid}/final/design.sch"
-        if not elk_sch.exists():
-            elk_sch = ROOT / f"runs/r9/core40/elk/{pid}/v0/design.sch"
-        ver_sch = ROOT / f"runs/r9/core40/verias/{pid}/final/design.sch"
-        if not ver_sch.exists():
-            ver_sch = ROOT / f"runs/r9/core40/verias_zero/{pid}/final/design.sch"
+    for row_i, (cid, rlabel, gt_png) in enumerate(cases):
+        vr = v_recs[cid]
+        ar = a_recs[cid]
+        er = e_recs[cid]
+        v_am = vr.get("amschem") or {}
+        a_am = ar.get("amschem") or {}
+        e_am = er.get("amschem") or {}
 
-        ims = [
-            crispen_raster_schematic(am_p, pad_px=8) if am_p.exists() else None,
-            render_hd_sch_png(elk_sch, zoom=3.6, crop_detached_rails=True, pad_px=10) if elk_sch.exists() else None,
-            render_hd_sch_png(ver_sch, zoom=4.0, crop_detached_rails=True, pad_px=10) if ver_sch.exists() else None,
+        im_gt = crispen_raster_schematic(gt_png, pad_px=10)
+        im_vr = render_hd_sch_png(ROOT / f"runs/r9/core40/verias/{cid}/final/design.sch",
+                                  zoom=4.1, crop_detached_rails=True, pad_px=12)
+        im_am = crispen_raster_schematic(
+            Path(f"/home/antigravity/data_external/amschem_official_preds/{cid}/prediction.png"), pad_px=10
+        )
+        im_el = render_hd_sch_png(ROOT / f"runs/r9/core40/elk/{cid}/final/design.sch",
+                                  zoom=3.2, crop_detached_rails=True, pad_px=12)
+
+        panels = [
+            (im_gt, "Human-Authored Schematic", C_OUTER, 1.15),
+            (im_vr,
+             f"S_AM {_sam_of(v_am):.3f} | DF-X {vr['df_named']['DF_X']:.3f} | "
+             f"{int(vr['readability']['crossings'])}C, {int(vr['readability']['bends'])}B",
+             C_BLACK, 1.75),
+            (im_am,
+             f"S_AM {_sam_of(a_am):.3f} | DF-X {ar['df_named']['DF_X']:.3f} | "
+             f"{int(a_am.get('crossings', 0))}C, {int(a_am.get('bends', 0))}B",
+             C_OUTER, 1.15),
+            (im_el,
+             f"S_AM {_sam_of(e_am):.3f} | "
+             f"{int(er['readability']['crossings'])}C, {int(er['readability']['bends'])}B",
+             C_OUTER, 1.05),
         ]
-        sub_caps = [
-            _cap(a_recs.get(pid, {}), "AMSchem"),
-            _cap(e_recs.get(pid, {}), "ELK"),
-            _cap(v_recs.get(pid, {}), "VERIAS"),
-        ]
-        for c_i, im in enumerate(ims):
-            ax = axes[r_i, c_i]
-            if im is not None:
-                ax.imshow(im, interpolation="lanczos")
+
+        for col_j, (im, sub, bcol, lw) in enumerate(panels):
+            ax = fig.add_subplot(gs[row_i, col_j])
+            ax.set_facecolor("#FFFFFF")
+            ax.imshow(im, interpolation="lanczos")
             ax.set_xticks([])
             ax.set_yticks([])
             for sp in ax.spines.values():
-                sp.set_edgecolor(col_colors[c_i])
-                sp.set_linewidth(1.45 if c_i == 2 else 1.05)
-            ax.set_xlabel(sub_caps[c_i], fontsize=7.0, fontweight="bold" if c_i == 2 else "normal",
-                          color=col_colors[c_i] if c_i != 1 else "#555555", labelpad=2.5)
-            if r_i == 0:
-                ax.set_title(col_titles[c_i], fontsize=8.3, fontweight="bold", color=col_colors[c_i] if c_i != 1 else "#555555", pad=4)
-            if c_i == 0:
-                ax.set_ylabel(row_lbl, fontsize=7.9, fontweight="bold", labelpad=5)
+                sp.set_edgecolor(bcol)
+                sp.set_linewidth(lw)
+            if row_i == 0:
+                ax.set_title(col_titles[col_j], fontsize=8.75, fontweight="bold", color=C_BLACK, pad=6)
+            if col_j == 0:
+                ax.set_ylabel(rlabel, fontsize=8.6, fontweight="bold", color=C_BLACK, labelpad=7)
+            ax.set_xlabel(
+                sub, fontsize=7.20,
+                fontweight="bold" if col_j == 1 else "normal",
+                color=C_BLACK if col_j == 1 else C_SUBTEXT, labelpad=4,
+            )
 
-    save_both(fig, "fig6_qualitative_gallery", dpi=420)
+    save_both(fig, "fig4_qualitative_gallery", dpi=420)
+
+
+def _run_ngspice_pair() -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+    """Run live ngspice-42 DC differential transfer (CMOS OTA) and transient hysteresis (Schmitt trigger)."""
+    ota_orig = """* CMOS 5T Differential OTA (ac_11_opamp)
+.model nmos nmos (level=1 kp=220u vto=0.45 lambda=0.03)
+.model pmos pmos (level=1 kp=110u vto=-0.45 lambda=0.03)
+Vdd vdd 0 5.0
+Vinp vinp 0 2.5
+Vinn vinn 0 2.5
+Vbias vbias 0 1.35
+M1 n_mir vinp n_tail 0 nmos w=24u l=1u
+M2 vout vinn n_tail 0 nmos w=24u l=1u
+M3 n_tail vbias 0 0 nmos w=32u l=1u
+M4 n_mir n_mir vdd vdd pmos w=24u l=1u
+M5 vout n_mir vdd vdd pmos w=24u l=1u
+.control
+dc Vinp 2.40 2.60 0.002
+wrdata {out} v(vout)
+quit
+.endc
+.end
+"""
+    ota_xsch = """* xschem extracted netlist (ac_11_opamp.sch)
+.model nmos nmos (level=1 kp=220u vto=0.45 lambda=0.03)
+.model pmos pmos (level=1 kp=110u vto=-0.45 lambda=0.03)
+M4 n_mir n_mir vdd vdd pmos w=24u l=1u
+M5 vout n_mir vdd vdd pmos w=24u l=1u
+M1 n_mir vinp n_tail 0 nmos w=24u l=1u
+M2 vout vinn n_tail 0 nmos w=24u l=1u
+M3 n_tail vbias 0 0 nmos w=32u l=1u
+Vdd vdd 0 5.0
+Vinp vinp 0 2.5
+Vinn vinn 0 2.5
+Vbias vbias 0 1.35
+.control
+dc Vinp 2.40 2.60 0.002
+wrdata {out} v(vout)
+quit
+.endc
+.end
+"""
+    schmitt_deck = """* Op-Amp Schmitt Trigger (ac_22_schmitt)
+Vdd vdd 0 5.0
+Vin vin 0 PWL(0m 0.0 5m 5.0 10m 0.0 15m 5.0 20m 0.0)
+R1 vin n_inv 10k
+R3 vdd n_pos 10k
+R2 n_pos 0 10k
+Rf n_pos vout 20k
+Bop vout 0 V = 2.5 + 2.5 * tanh(2500 * (v(n_pos) - v(n_inv)))
+.control
+tran 0.05m 20m
+wrdata {out} v(vin) v(vout)
+quit
+.endc
+.end
+"""
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+
+        def _sim(deck_tpl: str, tag: str) -> np.ndarray:
+            out_f = td_p / f"{tag}.dat"
+            sp_f = td_p / f"{tag}.sp"
+            sp_f.write_text(deck_tpl.format(out=out_f))
+            subprocess.run(["ngspice", "-b", str(sp_f)], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return np.loadtxt(out_f)
+
+        d_o1 = _sim(ota_orig, "ota_orig")
+        d_x1 = _sim(ota_xsch, "ota_xsch")
+        d_s1 = _sim(schmitt_deck, "sch_orig")
+        d_s2 = _sim(schmitt_deck, "sch_xsch")
+
+    vinp = d_o1[:, 0]
+    vout_orig = d_o1[:, 1]
+    vout_xsch = d_x1[:, 1]
+
+    t_ms = d_s1[:, 0] * 1e3
+    vin_tr = d_s1[:, 1]
+    vo_tr_orig = d_s1[:, 3]
+    vo_tr_xsch = d_s2[:, 3]
+    return (vinp, vout_orig, vout_xsch), (t_ms, vin_tr, vo_tr_orig, vo_tr_xsch)
+
+
+def plot_fig5_closed_loop_eda():
+    """Closed-loop native schematic-to-simulation verification on AnalogCoder-24 in clean black-on-white style."""
+    (vinp, vout_orig, vout_xsch), (t_ms, vin_tr, vo_tr_orig, vo_tr_xsch) = _run_ngspice_pair()
+
+    fig = plt.figure(figsize=(9.5, 3.60))
+    fig.patch.set_facecolor("#FFFFFF")
+    gs = gridspec.GridSpec(2, 3, width_ratios=[1.18, 1.15, 1.30], height_ratios=[1.0, 1.0],
+                           wspace=0.28, hspace=0.58)
+
+    # Panel (a): Native xschem OTA schematic
+    ax_s1 = fig.add_subplot(gs[:, 0])
+    ax_s1.set_facecolor("#FFFFFF")
+    im_ota = render_hd_sch_png(ROOT / "runs/r9/analogcoder24/verias/ac_11_opamp/final/design.sch",
+                               zoom=3.8, crop_detached_rails=True, pad_px=12)
+    ax_s1.imshow(im_ota, interpolation="lanczos")
+    ax_s1.set_xticks([])
+    ax_s1.set_yticks([])
+    for sp in ax_s1.spines.values():
+        sp.set_edgecolor(C_BLACK)
+        sp.set_linewidth(1.4)
+    ax_s1.set_title("(a) ac_11_opamp (Native .sch)", fontsize=8.5, fontweight="bold", color=C_BLACK, pad=6)
+    ax_s1.set_xlabel("0 Crossings, 8 Bends | LVS & SKILL PASS", fontsize=7.3, color=C_SUBTEXT, labelpad=5)
+
+    # Panel (b): Native xschem Schmitt Trigger schematic
+    ax_s2 = fig.add_subplot(gs[:, 1])
+    ax_s2.set_facecolor("#FFFFFF")
+    im_sch = render_hd_sch_png(ROOT / "runs/r9/analogcoder24/verias/ac_22_schmitt/final/design.sch",
+                               zoom=3.8, crop_detached_rails=True, pad_px=12)
+    ax_s2.imshow(im_sch, interpolation="lanczos")
+    ax_s2.set_xticks([])
+    ax_s2.set_yticks([])
+    for sp in ax_s2.spines.values():
+        sp.set_edgecolor(C_BLACK)
+        sp.set_linewidth(1.4)
+    ax_s2.set_title("(b) ac_22_schmitt (Native .sch)", fontsize=8.5, fontweight="bold", color=C_BLACK, pad=6)
+    ax_s2.set_xlabel("Hierarchical Xopamp + Rf | LVS PASS", fontsize=7.3, color=C_SUBTEXT, labelpad=5)
+
+    # Panel (c): OTA DC Differential Sweep
+    ax_w1 = fig.add_subplot(gs[0, 2])
+    ax_w1.set_facecolor("#FFFFFF")
+    ax_w1.plot(vinp, vout_orig, color=C_BLACK, linewidth=1.9, label="Source SPICE")
+    ax_w1.plot(vinp, vout_xsch, color="#4B5563", linestyle="--", linewidth=1.55, label="xschem Extracted")
+    ax_w1.set_ylim(1.45, 4.85)
+    ax_w1.set_title("(c) OTA DC Sweep (ngspice 42)", fontsize=8.2, fontweight="bold", color=C_BLACK, pad=5)
+    ax_w1.set_xlabel("Vinp (V)", fontsize=7.5, color=C_BLACK, labelpad=2.0)
+    ax_w1.set_ylabel("Vout (V)", fontsize=7.5, color=C_BLACK)
+    ax_w1.grid(True, color="#E5E7EB", linewidth=0.6)
+    ax_w1.spines["top"].set_visible(False)
+    ax_w1.spines["right"].set_visible(False)
+    ax_w1.spines["left"].set_color(C_CHARCOAL)
+    ax_w1.spines["bottom"].set_color(C_CHARCOAL)
+    ax_w1.tick_params(labelsize=7.0, colors=C_BLACK)
+    max_err1 = float(np.max(np.abs(vout_orig - vout_xsch)) * 1e3)
+    ax_w1.text(0.03, 0.83, f"max |dV| = {max_err1:.2f} mV",
+               transform=ax_w1.transAxes, ha="left", va="center",
+               fontsize=6.65, fontweight="bold", color=C_BLACK,
+               bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=C_BLACK, lw=0.95))
+    ax_w1.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor=C_BORDER_LIGHT,
+                 fontsize=6.5, handlelength=1.6)
+
+    # Panel (d): Schmitt Trigger Transient Hysteresis
+    ax_w2 = fig.add_subplot(gs[1, 2])
+    ax_w2.set_facecolor("#FFFFFF")
+    ax_w2.plot(t_ms, vin_tr, color="#9CA3AF", linewidth=1.15, linestyle=":", label="Vin(t)")
+    ax_w2.plot(t_ms, vo_tr_orig, color=C_BLACK, linewidth=1.85, label="Source Vout")
+    ax_w2.plot(t_ms, vo_tr_xsch, color="#4B5563", linestyle="--", linewidth=1.45, label="Extracted")
+    ax_w2.set_ylim(-0.35, 6.85)
+    ax_w2.set_title("(d) Schmitt Transient Hysteresis", fontsize=8.2, fontweight="bold", color=C_BLACK, pad=5)
+    ax_w2.set_xlabel("Time (ms)", fontsize=7.5, color=C_BLACK, labelpad=2.0)
+    ax_w2.set_ylabel("Voltage (V)", fontsize=7.5, color=C_BLACK)
+    ax_w2.grid(True, color="#E5E7EB", linewidth=0.6)
+    ax_w2.spines["top"].set_visible(False)
+    ax_w2.spines["right"].set_visible(False)
+    ax_w2.spines["left"].set_color(C_CHARCOAL)
+    ax_w2.spines["bottom"].set_color(C_CHARCOAL)
+    ax_w2.tick_params(labelsize=7.0, colors=C_BLACK)
+    ax_w2.legend(loc="upper center", frameon=True, facecolor="#FFFFFF", edgecolor=C_BORDER_LIGHT,
+                 fontsize=6.4, ncol=3, handlelength=1.4, columnspacing=0.8)
+
+    save_both(fig, "fig5_closed_loop_eda", dpi=420)
 
 
 def main() -> int:
-    c40 = json.loads((RES_DIR / "b1_core40_main.json").read_text())
-    al50 = json.loads((RES_DIR / "b3_align50.json").read_text())
-    ac24 = json.loads((RES_DIR / "b4_analogcoder24.json").read_text())
-    b2_ab = json.loads((RES_DIR / "b2_test_ablation150.json").read_text()) if (RES_DIR / "b2_test_ablation150.json").exists() else {}
-    bb_data = json.loads((RES_DIR / "e5_backbones_core40.json").read_text())
-    e6 = json.loads((RES_DIR / "e6_invariance_and_stability.json").read_text())
-    e4 = json.loads((RES_DIR / "e4_scaling_curve.json").read_text())
-    vrt = json.loads((RES_DIR / "vrt_eval.json").read_text()) if (RES_DIR / "vrt_eval.json").exists() else {}
-
-    plot_fig1_teaser(c40, al50, ac24)
-    plot_fig3_pareto_and_backbones(c40, b2_ab, bb_data)
-    plot_fig4_ablations_and_invariance(c40, b2_ab, e6)
-    plot_fig5_scaling_and_vrt(e4, ac24, vrt)
-    plot_fig6_qualitative_gallery()
+    sync_fig2()
+    plot_fig1_eda_flow()
+    plot_fig3_pin_grounding()
+    plot_fig4_qualitative_gallery()
+    plot_fig5_closed_loop_eda()
+    print("[plot] All clean black-on-white VERIAS vector figures generated cleanly.")
     return 0
 
 

@@ -478,7 +478,9 @@ def main() -> int:
         if src_ax.exists():
             shutil.copyfile(src_ax, SITE / "downloads" / ax_pkg)
 
-    # 2. Copy main paper figures (Fig 1 - Fig 6)
+    # 2. Copy main paper figures (Fig 1 - Fig 5), purging any stale figure filenames first
+    for old_f in (SITE / "assets/figures").glob("fig*"):
+        old_f.unlink()
     for p in sorted((ROOT / "paper/figures").glob("fig*.png")):
         shutil.copyfile(p, SITE / "assets/figures" / p.name)
 
@@ -496,7 +498,7 @@ def main() -> int:
     for arm, lst in (vrt_raw.get("per_arm") or {}).items():
         vrt_by_arm_case[arm] = {x["pair"]: x for x in lst}
 
-    amschem_featured_set = {"diso_hard_01", "Comparator-12", "DISO-06", "DIDO_07"}
+    amschem_featured_set = {"diso_hard_01", "Comparator-12", "DISO-06", "DIDO-07", "DIDO_07"}
 
     # 4. Process ALL 40 Core40 circuits + build VERIAS_Core40_Certified_Schematics.zip
     zip_path = SITE / "downloads/VERIAS_Core40_Certified_Schematics.zip"
@@ -700,8 +702,9 @@ def main() -> int:
         shutil.copyfile(adir / "input.sp", a_out / "input.sp")
         shutil.copyfile(adir / "final/design.sch", a_out / "design.sch")
         has_png = False
-        if int(ar.get("compact", {}).get("n", 0)) <= 200:
-            render_drawing_json_png(adir / "final/drawing.json", a_out / "verias.png", width_px=1550)
+        if int(ar.get("compact", {}).get("n", 0)) <= 200 and (adir / "final/design.sch").exists():
+            im_al = render_hd_sch_png(adir / "final/design.sch", zoom=2.6, crop_detached_rails=True, pad_px=18)
+            save_web_png(im_al, a_out / "verias.png", max_dim=1750)
             has_png = True
         align_payload.append({
             "id": aid,

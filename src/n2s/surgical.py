@@ -34,6 +34,7 @@ def op_canonical_orient(plan: dict, c: Circuit, dr_base=None, prior=None, st=Non
     """Clear accidental upside-down flips (H2.1) and fix single-ended gate wrap-around doglegs (H2.2)."""
     st = st or recognize(c)
     orient = dict(plan.get("orient") or {})
+    base_gate_fixed = {k for k, v in orient.items() if isinstance(v, dict) and v.get("gate") in ("L", "R")}
     v_net, *_ = compute_potentials(c)
     by = {d.name: d for d in c.devices}
     fixed = []
@@ -56,7 +57,29 @@ def op_canonical_orient(plan: dict, c: Circuit, dr_base=None, prior=None, st=Non
             orient[dname] = new_od
             fixed.append(dname)
 
-    # 2. Gate wrap-around repair on non-paired single-ended transistors (House Rule H2.2)
+    # 2. Repair inverted vertical 2-terminal passive polarity (`first == 'n'` when `'p'` is upper/supply or tied; 100% on DEV)
+    first_map = dict(plan.get("first") or {})
+    axis_map = dict(plan.get("axis") or {})
+    first_fixed = False
+    for dname, f_role in list(first_map.items()):
+        d = by.get(dname)
+        if d is None or d.kind not in ("res", "cap", "ind") or f_role != "n":
+            continue
+        ax_d = axis_map.get(dname)
+        if ax_d == "H":
+            continue
+        p_net, n_net = d.pins.get("p", ""), d.pins.get("n", "")
+        if (is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net)):
+            continue
+        vp, vn = v_net.get(p_net, 0.5), v_net.get(n_net, 0.5)
+        if vp <= vn + 0.08:
+            first_map[dname] = "p"
+            fixed.append(dname)
+            first_fixed = True
+    if first_fixed:
+        plan["first"] = first_map
+
+    # 3. Gate wrap-around repair on non-paired single-ended transistors (unlocked on lifted drafts as well; House Rule H2.2)
     paired_devs = {x for ab in st.sym_pairs for x in ab} | {x for t in st.cross_coupled for x in t}
     for m in st.mirrors:
         devs = m[0] if isinstance(m, (list, tuple)) and m and isinstance(m[0], (list, tuple, set)) else m
@@ -255,42 +278,21 @@ def _crossing_and_overlap_nets(dr, c: Circuit) -> tuple[Counter, Counter, dict[s
 
 def op_legality_and_ratnest_escape(plan: dict, dr_cur, c: Circuit, max_label_share: float = 0.32) -> list[str]:
     """Strictly preserve continuous analog stage wires (House Rule H6.1/H6.2):
-      1. Eliminate any illegal `wire_through_device` body overlaps (`R_overlap > 0`);
-      2. Only promote a named global multi-fanout trunk if it causes extreme rat's-nest congestion
-         (`cross_cnt[n] >= 6` and `fanout >= 4` and NOT an anonymous internal node `netXX`).
+      Eliminate ONLY illegal `wire_through_device` body overlaps (`R_overlap > 0`). Never chop legitimate multi-crossing
+      copper stage wires into disconnected net labels!
     """
-    cross_cnt, ov_cnt, spans = _crossing_and_overlap_nets(dr_cur, c)
-    if not ov_cnt and not any(v >= 6 for v in cross_cnt.values()):
+    cross_cnt, ov_cnt, _spans = _crossing_and_overlap_nets(dr_cur, c)
+    if not ov_cnt:
         return []
     cur_labels = set(plan.get("label_nets") or [])
     nonrail = [n for n in c.nets() if not (is_ground(n) or is_supply(n))]
-    budget = max(1 if ov_cnt else 0, int(max_label_share * len(nonrail)) - len(cur_labels))
-    if budget <= 0:
-        return []
-
-    fanout: Counter = Counter()
-    for d in c.devices:
-        for n in set(d.pins.values()):
-            if n and not (is_ground(n) or is_supply(n)):
-                fanout[n] += 1
-    max_span = max(list(spans.values()) + [1.0])
+    budget = max(1, int(max_label_share * len(nonrail)) - len(cur_labels))
 
     added: list[str] = []
-    # 1. Eliminate illegal wire-through-device overlaps (`R_overlap > 0`)
     for n, _k in sorted(ov_cnt.items(), key=lambda kv: (-kv[1], -cross_cnt[kv[0]], kv[0])):
         if len(added) >= budget:
             break
         if n not in cur_labels:
-            cur_labels.add(n)
-            added.append(n)
-
-    # 2. Escape only extreme multi-stage rat's-nest trunks (never chop normal 1-5 crossing analog wires!)
-    for n, k_cr in sorted(cross_cnt.items(), key=lambda kv: (-kv[1], -fanout[kv[0]], kv[0])):
-        if len(added) >= budget:
-            break
-        if n in cur_labels or is_internal_auto_net(n):
-            continue
-        if k_cr >= 6 and fanout[n] >= 4 and spans.get(n, 0.0) >= 0.45 * max_span:
             cur_labels.add(n)
             added.append(n)
 
@@ -304,16 +306,79 @@ def _measure(session, v_idx: int) -> dict:
 
     v = session.versions[v_idx]
     dr = session.drawing(v_idx)
+    c = session.circuit
+    st = session.st
     cx = len(crossing_points(dr))
     cb = len(bend_points(dr))
     ov = r_overlap(dr)
     lnets = {n for n in dr_label_nets(dr) if n and not (is_ground(n) or is_supply(n))}
     int_lbls = sum(1 for n in lnets if is_internal_auto_net(n))
     try:
-        sr = sym_report(dr, session.circuit)
+        sr = sym_report(dr, c)
         sym_bad = len(sr.get("findings") or [])
     except Exception:  # noqa: BLE001
         sym_bad = 0
+
+    orient_bad = 0
+    try:
+        v_net, *_ = compute_potentials(c)
+        by = {d.name: d for d in c.devices}
+        paired_devs = {x for ab in st.sym_pairs for x in ab} | {x for t in st.cross_coupled for x in t}
+        for m_grp in st.mirrors:
+            devs = m_grp[0] if isinstance(m_grp, (list, tuple)) and m_grp and isinstance(m_grp[0], (list, tuple, set)) else m_grp
+            if isinstance(devs, (list, tuple, set)):
+                paired_devs.update(devs)
+
+        by_net_x: dict[str, list[tuple[str, float]]] = {}
+        for nm, dev in dr.devices.items():
+            cx_d = dev.center()[0]
+            cd = by.get(nm)
+            if cd is not None:
+                for r, net in cd.pins.items():
+                    if net and r != "b" and not (is_ground(net) or is_supply(net)):
+                        by_net_x.setdefault(net, []).append((nm, cx_d))
+        for lab in dr.labels:
+            if lab.kind == "port" and lab.net and not (is_ground(lab.net) or is_supply(lab.net)):
+                by_net_x.setdefault(lab.net, []).append((f"port:{lab.net}", lab.x))
+
+        for dname, dev in dr.devices.items():
+            cd = by.get(dname)
+            if cd is None:
+                continue
+            if cd.kind in ("nmos", "pmos", "npn", "pnp") and len(dev.pins) >= 2:
+                hi_r, lo_r = ("s", "d") if cd.kind == "pmos" else ("e", "c") if cd.kind == "pnp" else (
+                    ("c", "e") if cd.kind == "npn" else ("d", "s")
+                )
+                p_hi, p_lo = dev.pins.get(hi_r), dev.pins.get(lo_r)
+                if p_hi is not None and p_lo is not None:
+                    v_hi = v_net.get(cd.pins.get(hi_r), 0.3)
+                    v_lo = v_net.get(cd.pins.get(lo_r), 0.7)
+                    if (v_hi <= v_lo + 0.12) != (p_hi.y < p_lo.y):
+                        orient_bad += 1
+                if dname not in paired_devs:
+                    g_role = CTRL_ROLE.get(cd.kind, "g")
+                    gnet = cd.pins.get(g_role)
+                    if gnet and not (is_ground(gnet) or is_supply(gnet)) and gnet not in (
+                        cd.pins.get("d"), cd.pins.get("c"), cd.pins.get("s"), cd.pins.get("e")
+                    ):
+                        peers_x = [px for pnm, px in by_net_x.get(gnet, ()) if pnm != dname]
+                        if peers_x:
+                            cx_self = dev.center()[0]
+                            g_cur = orientation_descriptor(dev).get("gate")
+                            if (g_cur == "L" and all(px > cx_self + 35.0 for px in peers_x)) or (
+                                g_cur == "R" and all(px < cx_self - 35.0 for px in peers_x)
+                            ):
+                                orient_bad += 1
+            elif cd.kind in ("res", "cap", "ind"):
+                pp, pn = dev.pins.get("p"), dev.pins.get("n")
+                if pp is not None and pn is not None and abs(pp.x - pn.x) < abs(pp.y - pn.y) and pp.y > pn.y:
+                    p_net, n_net = cd.pins.get("p", ""), cd.pins.get("n", "")
+                    if not ((is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net))):
+                        if v_net.get(p_net, 0.5) <= v_net.get(n_net, 0.5) + 0.08:
+                            orient_bad += 1
+    except Exception:  # noqa: BLE001
+        orient_bad = 0
+
     return {
         "version": v_idx,
         "deliverable": bool(v.deliverable),
@@ -322,28 +387,40 @@ def _measure(session, v_idx: int) -> dict:
         "crossings": cx,
         "bends": cb,
         "sym_bad": sym_bad,
+        "orient_bad": orient_bad,
         "internal_labels": int_lbls,
         "n_labels": len(lnets),
     }
 
 
-def _reg_cost(m: dict, n_dev: int) -> tuple:
+def _reg_cost(m: dict, c: Circuit, st=None, prior=None, b_hat: float | None = None) -> tuple:
     """Convention-faithful lexicographic objective:
       1. Certified deliverable & zero device-body overlap (`R_overlap == 0`);
-      2. Zero neighbor Z2 mirror/differential facing violations (`sym_bad`);
+      2. Zero neighbor Z2 mirror/differential facing & canonical orientation violations (`sym_bad + orient_bad`);
       3. Fewest H6.2 internal auto-label violations (`internal_labels`);
-      4. Smooth routing detour cost `bends + 2.0 * excess_crossings` (where normal 1..max(2, 0.2*n_dev) analog
-         crossings incur minimal weight while excess rat's-nest detours and redundant bends are eliminated!).
+      4. When `SpectralPrior` (`C1`) is available, maximize Bayes-expected AMSchem routing utility
+         `E[S_cross(C, C_ref) | N] + S_bend(B, b_hat)`; otherwise minimize uncalibrated detour cost.
     """
-    nat_cx = max(2, int(round(0.18 * n_dev)))
-    excess_cx = max(0, m["crossings"] - nat_cx)
-    route_score = m["bends"] + 2.5 * excess_cx + 0.35 * m["crossings"]
+    from .spectral_prior import s_count_float
+
+    n_dev = max(1, len(c.devices))
+    if prior is not None and b_hat is not None:
+        exp_sc = prior.expected_s_cross(c, m["crossings"], st)
+        exp_sb = s_count_float(m["bends"], b_hat, smooth=0.5)
+        route_score = -(exp_sc + exp_sb) + 0.002 * m["bends"]
+    else:
+        nat_cx = max(2, int(round(0.18 * n_dev)))
+        excess_cx = max(0, m["crossings"] - nat_cx)
+        route_score = m["bends"] + 2.5 * excess_cx + 0.35 * m["crossings"]
+    p_zero = prior.expected_s_cross(c, 0, st) if prior is not None else 0.0
+    planar_break = (m["crossings"] > 0) if p_zero >= 0.50 else False
     return (
         not m["valid"],
         m["R_overlap"],
-        m["sym_bad"],
         m["internal_labels"],
-        round(route_score, 3),
+        planar_break,
+        m["sym_bad"] + m.get("orient_bad", 0),
+        round(route_score, 4),
     )
 
 
@@ -359,10 +436,14 @@ def surgical_pareto_refine(
     enable_sym: bool = True,
     enable_ports: bool = True,
     enable_crossing_promote: bool = True,
+    enable_tree_search: bool = True,
     pin_align: bool = True,
     text_clear: bool = True,
 ) -> dict:
     """Realize `base_plan` with `PinRealize` (`pin_align`, `text_clear`) and apply wire-preserving `SurgPareto`."""
+    from .spectral_prior import s_count_float
+    from .studio.draft import plan_from_drawing
+
     plan = copy.deepcopy(base_plan or {})
     if pin_align:
         plan["pin_align"] = True
@@ -382,11 +463,14 @@ def surgical_pareto_refine(
         "mirrored": [],
         "ports_aligned": [],
         "labels_promoted": [],
-        "route_tree_selected": "centroid",
+        "route_tree_selected": str(plan.get("route_tree") or "centroid"),
     }
 
-    # Round 0: realize unmodified `base_plan` first so C3 satisfies strict verifier-gated monotonicity!
     n_dev = max(1, len(session.circuit.devices))
+    prior_counts = prior.predict_counts(session.circuit, session.st) if prior is not None else None
+    b_hat_val = prior_counts[1] if prior_counts is not None else max(2.0, 0.85 * n_dev)
+
+    # Round 0: realize unmodified `base_plan` first so C3 satisfies strict verifier-gated monotonicity!
     v0 = session.from_plan(plan, tag=f"{tag_prefix}0", parent=base_version)
     m_cur = _measure(session, v0.idx)
     m_init = dict(m_cur)
@@ -397,8 +481,6 @@ def surgical_pareto_refine(
     rounds_log = [{"round": 0, "metrics": m_init}]
 
     # Round 1..max_rounds: apply verifier-guided sym/orient/port/overlap operators and accept strictly iff _reg_cost improves
-    from .studio.draft import plan_from_drawing
-
     for r in range(1, max_rounds + 1):
         dr_cur = session.drawing(best_v)
         cand_plan = copy.deepcopy(best_plan)
@@ -427,7 +509,7 @@ def surgical_pareto_refine(
                 ops_summary["ports_aligned"].extend(pfix)
                 changed = True
 
-        if enable_crossing_promote and (m_cur["R_overlap"] > 0 or m_cur["crossings"] >= 6):
+        if enable_crossing_promote and m_cur["R_overlap"] > 0:
             added = op_legality_and_ratnest_escape(cand_plan, dr_cur, session.circuit)
             if added:
                 ops_summary["labels_promoted"].extend(added)
@@ -445,7 +527,7 @@ def surgical_pareto_refine(
 
         vr = session.from_plan(cand_plan, tag=f"{tag_prefix}{r}", parent=best_v)
         mr = _measure(session, vr.idx)
-        kept = _reg_cost(mr, n_dev) < _reg_cost(m_cur, n_dev)
+        kept = _reg_cost(mr, session.circuit, session.st, prior, b_hat_val) < _reg_cost(m_cur, session.circuit, session.st, prior, b_hat_val)
         rounds_log.append({"round": r, "metrics": mr, "kept": kept})
         if kept:
             best_v = vr.idx
@@ -453,6 +535,41 @@ def surgical_pareto_refine(
             best_plan = cand_plan
         else:
             break
+
+    # Wire-preserving Steiner tree topology search (`"cheapest"`, `"mst"`) on fast rung<=1 slots when routing deviates
+    if enable_tree_search and max_rounds >= 1 and n_dev <= 24 and m_cur["valid"] and (v0.rung is not None and v0.rung <= 1):
+        sc_cur = prior.expected_s_cross(session.circuit, m_cur["crossings"], session.st) if prior is not None else (1.0 / (1.0 + m_cur["crossings"]))
+        sb_cur = s_count_float(m_cur["bends"], b_hat_val, smooth=0.5)
+        need_tree = sb_cur < 0.78 or sc_cur < 0.68
+        if need_tree:
+            dr_slot = session.drawing(best_v)
+            base_tree_plan = copy.deepcopy(best_plan)
+            if "rows" not in base_tree_plan:
+                cur_slots = plan_from_drawing(dr_slot, session.circuit, pin=False)
+                if cur_slots.get("rows") and cur_slots.get("cols"):
+                    base_tree_plan["rows"] = cur_slots["rows"]
+                    base_tree_plan["cols"] = cur_slots["cols"]
+                    base_tree_plan["axis_policy"] = "none"
+                    if cur_slots.get("axis"):
+                        base_tree_plan["axis"] = cur_slots["axis"]
+                    if cur_slots.get("first"):
+                        base_tree_plan["first"] = cur_slots["first"]
+            cur_tree = str(base_tree_plan.get("route_tree") or "centroid")
+            tree_cands = ("cheapest", "mst") if (v0.rung == 0 and n_dev <= 18) else ("cheapest",)
+            for tm in tree_cands:
+                if tm == cur_tree:
+                    continue
+                t_plan = copy.deepcopy(base_tree_plan)
+                t_plan["route_tree"] = tm
+                vt = session.from_plan(t_plan, tag=f"{tag_prefix}_tree_{tm[:3]}", parent=best_v)
+                mt = _measure(session, vt.idx)
+                kept_t = _reg_cost(mt, session.circuit, session.st, prior, b_hat_val) < _reg_cost(m_cur, session.circuit, session.st, prior, b_hat_val)
+                rounds_log.append({"round": f"tree_{tm}", "metrics": mt, "kept": kept_t})
+                if kept_t:
+                    best_v = vt.idx
+                    m_cur = mt
+                    best_plan = t_plan
+                    ops_summary["route_tree_selected"] = tm
 
     return {
         "best_version": best_v,
@@ -462,3 +579,4 @@ def surgical_pareto_refine(
         "ops_summary": ops_summary,
         "final_plan": best_plan,
     }
+

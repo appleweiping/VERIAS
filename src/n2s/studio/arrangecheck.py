@@ -134,10 +134,14 @@ def relation(da, db, ca=None, cb=None, rails: set = frozenset()) -> tuple[str, d
 
 
 def style(gl: str | None, gr: str | None) -> str | None:
-    """Facing of a left / right pair from their gate sides: 'inward' (R, L), 'outward' (L, R), 'same', or None."""
+    """Facing of a left / right pair from their gate sides: 'inward' (R, L), 'outward' (L, R), 'same_L', 'same_R', or None."""
     if gl not in ("L", "R") or gr not in ("L", "R"):
         return None
-    return "inward" if (gl, gr) == ("R", "L") else "outward" if (gl, gr) == ("L", "R") else "same"
+    if (gl, gr) == ("R", "L"):
+        return "inward"
+    if (gl, gr) == ("L", "R"):
+        return "outward"
+    return "same_L" if gl == "L" else "same_R"
 
 
 def neighbour_pairs(dr: Drawing, circuit=None) -> list[dict]:
@@ -164,21 +168,43 @@ def neighbour_pairs(dr: Drawing, circuit=None) -> list[dict]:
             byrow.setdefault(rows[n], []).append(n)
         for _r, ns in sorted(byrow.items()):
             ns.sort(key=lambda n: (cen[n][0], n))
+            by_gate_row: dict[str, list[str]] = {}
+            for n in ns:
+                gn, _ = _nets(devs[n], cdev.get(n))
+                if gn and gn not in rails and not (is_ground(gn) or is_supply(gn)):
+                    by_gate_row.setdefault(gn, []).append(n)
             for a, b in zip(ns, ns[1:]):
                 dx = cen[b][0] - cen[a][0]
                 if dx <= TIE * p:
                     continue
                 rel, sh = relation(devs[a], devs[b], cdev.get(a), cdev.get(b), rails)
                 ga, gb = gate_side(devs[a]), gate_side(devs[b])
+                want_rule = RULE[rel]
+                if rel in ("gate+channel", "gate") and sh.get("gate"):
+                    ns_g = by_gate_row.get(sh["gate"], [])
+                    if len(ns_g) >= 3:
+                        diodes = [n for n in ns_g if _nets(devs[n], cdev.get(n))[1].get("hi") == sh["gate"]]
+                        if len(diodes) == 1 and diodes[0] == ns_g[0]:
+                            want_rule = "inward" if a == ns_g[0] else "same_L"
+                        elif len(diodes) == 1 and diodes[0] == ns_g[-1]:
+                            want_rule = "inward" if b == ns_g[-1] else "same_R"
+                        else:
+                            want_rule = None
                 out.append({"a": a, "b": b, "kind": kind, "row": int(min(allrows[a], allrows[b])), "relation": rel,
-                            "shared": sh, "gates": [ga, gb], "drawn": style(ga, gb), "want": RULE[rel],
+                            "shared": sh, "gates": [ga, gb], "drawn": style(ga, gb), "want": want_rule,
                             "dx": round(dx / p, 3)})
     out.sort(key=lambda e: (e["row"], cen[e["a"]][0], e["a"], e["b"]))
     return out
 
 
 def _sides(want: str) -> tuple:
-    return ("R", "L") if want == "inward" else ("L", "R")
+    if want == "inward":
+        return ("R", "L")
+    if want == "same_L":
+        return ("L", "L")
+    if want == "same_R":
+        return ("R", "R")
+    return ("L", "R")
 
 
 def sym_report(dr: Drawing, circuit=None, relations=RULE_ORDER) -> dict:
@@ -240,7 +266,9 @@ _SAY = {"gate+channel": "share gate net {g} and {ch} net {c}", "gate": "share ga
         "cross_coupled": "are cross-coupled (each gate on the other's {d})",
         "channel": "share {ch} net {c} (not a rail)"}
 _WHAT = {"inward": "as mirror images with the gates facing each other",
-         "outward": "as mirror images with the gates facing outward"}
+         "outward": "as mirror images with the gates facing outward",
+         "same_L": "with follower gates facing the left diode reference",
+         "same_R": "with follower gates facing the right diode reference"}
 
 
 # review r7-llm: a facing is claimed only where its dev-wide rate is at least FACING_MIN_RATE (as brief2's

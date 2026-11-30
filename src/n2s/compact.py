@@ -578,7 +578,7 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
         s.parameters.num_search_workers = 1          # one worker: deterministic whatever N2S_CPSAT_WORKERS says
         s.parameters.random_seed = seed
         s.parameters.max_deterministic_time = float(P["time_limit"])
-        s.parameters.max_time_in_seconds = min(3.0 * float(P["time_limit"]), 2.5)
+        s.parameters.max_time_in_seconds = min(1.5 * float(P["time_limit"]), 0.85)
         return s
     mdl.Minimize(main)
     s1 = solver()

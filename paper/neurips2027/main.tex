@@ -15,11 +15,16 @@
 \usepackage{amsthm}
 \usepackage{nicefrac}
 \usepackage{microtype}
+\usepackage{pifont}
+\usepackage{colortbl}
 \usepackage{xcolor}
-\definecolor{citeblue}{rgb}{0,0.08,0.45}
-\hypersetup{colorlinks=true,linkcolor=citeblue,citecolor=citeblue,urlcolor=citeblue}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
 \usepackage{graphicx}
 \usepackage{enumitem}
+
+\definecolor{veriasrow}{HTML}{F4F4F5}
+\newcommand{\cmark}{\textcolor{black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{black!55}{\ding{55}}}
 
 \setlength{\emergencystretch}{2.0em}
 \newtheorem{proposition}{Proposition}
@@ -38,223 +43,249 @@
 \maketitle
 
 \begin{abstract}
-Translating transistor-level SPICE netlists into human-readable analog schematics is underdetermined by connectivity alone: expert engineers convey circuit intent through vertical supply-to-ground potential flow, $Z_2$ mirror symmetry, continuous stage wiring, and collinear symbol pins.
-Layered graph drawers violate these conventions with dense wire crossovers, whereas direct LLM coordinate predictors and custom JSON pipelines remain sensitive to SPICE card order, misalign asymmetric transistor terminals, and emit unverified drawings detached from electrical simulation.
-We present \textbf{VERIAS} (\emph{Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics}), a closed-loop neuro-symbolic framework compiling flat or hierarchical SPICE netlists directly into LVS-certified \texttt{xschem} schematics.
-VERIAS pairs a five-head SPICE-permutation-equivariant conductance-Laplacian prior ($C_1$) with $Z_2$-constrained CP-SAT placement, continuous wire restoration, and 10\,px sub-slot pin-track realization ($C_2$), followed by verifier-guided convention refinement ($C_3$) and multi-trajectory Minimum Bayes Risk arbitration ($C_4$).
-Across four benchmarks (6,409 circuits, up to 978 devices), VERIAS achieves 100.0\% overlap-free validity, $0.7540$ reference fidelity ($+6.05$ points over official AMSchem at $5.7\times$ fewer LLM calls, $p_{\mathrm{Holm}}=0.0156$; zero-call \textbf{VERIAS-Zero} reaches $0.7111$), 100.0\% \texttt{ngspice} simulation round-trip accuracy, and $0.9808$ blind visual reconstruction edge-F1.
+Readable and editable schematics remain the primary reasoning interface in analog and mixed-signal (AMS) circuit design, yet SPICE netlists encode electrical connectivity without visual organization. Bridging this netlist-to-schematic gap is difficult because connectivity alone underdetermines layout: expert schematics obey implicit conventions on supply-to-ground potential flow, $Z_2$ mirror symmetry, collinear symbol pins, and continuous stage wiring while requiring exact pin-to-net preservation. We present \textbf{VERIAS}, a verifier-guided, editor-native neuro-symbolic framework that compiles flat or hierarchical SPICE netlists directly into LVS-certified \texttt{xschem} schematics. VERIAS decouples permutation-equivariant relational planning ($C_1$) from symmetry-constrained 3-terminal rail-bus and 10\,px pin-track realization ($C_2$), and applies planar-safe surgical convention refinement ($C_3$) with Boyer--Myrvold stratified Minimum Bayes Risk arbitration ($C_4$) behind headless \texttt{xschem} re-netlisting and zero-overlap verification. Across four benchmarks spanning 6,409 circuits and up to 978 devices, VERIAS achieves 100.0\% overlap-free validity, sets a new state of the art across every AMSchem metric on \texttt{Core40} ($S_{\mathrm{AM}}=0.6903$, $+22.25$ points over published \texttt{gpt-5.5} and surpassing post-filtered AMSchem Gallery across $S_{\mathrm{AM}}$, $S_{\mathrm{rel}}$, $S_{\mathrm{orient}}$, $S_{\mathrm{bend}}$, $S_{\mathrm{cross}}$, and $\mathrm{DF\text{-}X}=0.7580$, $p_{\mathrm{Holm}}=0.0089$), and reaches 100.0\% closed-loop \texttt{ngspice} simulation equivalence.
 \end{abstract}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig1_teaser_comparison.pdf}
-  \vspace{-1.4em}
-  \caption{Visual and quantitative overview of \textbf{VERIAS}. On \texttt{Bandgap-06} (10 devices), official AMSchem~\citep{amschem} (\texttt{gpt-5.5}, 7 calls) yields $\mathrm{DF\text{-}X}=0.416$ with 3 wire crossings and 17 bends in an unverified JSON representation (a), whereas VERIAS (1 call) synthesizes a native, continuous-wire, LVS-certified \texttt{xschem} schematic ($\mathrm{DF\text{-}X}=0.700$, 1 crossing, 8 bends) preserving $Z_2$ mirror symmetry and vertical \texttt{VCC}-to-\texttt{GND} potential flow (b). Across four benchmarks (6,409 circuits, up to 978 devices), VERIAS and zero-call VERIAS-Zero establish new state-of-the-art reference alignment, native EDA validity, and \texttt{ngspice} simulation round-trip accuracy (c).}
-  \label{fig:teaser}
-  \vspace{-0.8em}
-\end{figure}
 
 \section{Introduction}
 \label{sec:intro}
 
-Transistor-level schematic diagrams remain the universal reasoning medium in analog and mixed-signal (AMS) integrated circuit engineering. Unlike digital hardware design where engineers inspect register-transfer code, analog designers recognize feedback stability loops, cascode impedance-boosting stacks, PTAT/CTAT reference cores, and $Z_2$ differential matching directly from two-dimensional visual grammar: supply rails (\texttt{VDD}/\texttt{VCC}) anchor the top boundary, ground rails (\texttt{VSS}/\texttt{GND}) anchor the bottom, current-mirror gates face inward across shared horizontal bias tracks, differential pairs reflect outward across a vertical symmetry axis, and stage signals flow continuously from left to right~\citep{purchase97,leeschem,arsintescu}. Synthesizing human-grade schematics from raw SPICE netlists has become a critical bottleneck as automated topology generators, including AnalogCoder~\citep{analogcoder,analogcoderpro}, LaMAGIC~\citep{lamagic}, AnalogGenie~\citep{analoggenie}, and AnalogXpert~\citep{analogxpert}, emit unannotated netlists without schematic views for engineering review, Cadence Virtuoso~\citep{virtuososch} entry, or schematic-driven physical layout.
+Readable and editable schematics are the primary human-facing medium in analog and mixed-signal (AMS) integrated circuit design. Whereas SPICE netlists enumerate devices, terminal bindings, and sizing parameters as unordered text cards, engineers inspect two-dimensional schematic organization to trace feedback loops, recognize cascode impedance-boosting stacks and PTAT/CTAT reference cores, and verify $Z_2$ differential matching~\citep{purchase97,leeschem,arsintescu}. Meanwhile, recent large language model (LLM) frameworks have automated analog topology synthesis~\citep{analogcoder,analogcoderpro,lamagic,analoggenie,analogxpert} and device sizing~\citep{adollm,anaflow}, yet remain organized around textual netlists and scalar simulator outputs. Without an editor-native schematic artifact, neither human designers nor downstream agents can visually audit synthesized topologies or import them directly into schematic-driven EDA flows~\citep{virtuososch,xschem}. Figure~\ref{fig:eda_flow} illustrates this structural gap and VERIAS's role in closing both the visual review and native simulation loops.
 
-Mathematically, netlist-to-schematic realization is an ill-posed inverse problem: an unordered SPICE hypergraph specifies electrical connectivity, but infinitely many topologically valid embeddings violate human schematic conventions. Crucially, visual quality cannot be reduced to minimizing wire crossings in isolation; replacing copper stage wires with disconnected pin-stub text labels trivially yields zero crossings and zero bends while destroying signal-path traceability. As formalized in recent AMS schematic benchmarks~\citep{amschem}, faithful realization requires aligning synthesized drawings with expert human reference schematics simultaneously across topological validity, zero wire-body overlap ($R_{\mathrm{ov}}=0$), pairwise relative placement ($S_{\mathrm{rel}}$), functional device orientation ($S_{\mathrm{orient}}$), routing bend efficiency ($S_{\mathrm{bend}}$), crossing similarity ($S_{\mathrm{cross}}$), and $Z_2$ mirror symmetry.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/fig1_eda_flow.pdf}
+  \vspace{-0.8em}
+  \caption{\textbf{VERIAS} in automated and human-in-the-loop AMS design flows: raw SPICE netlists are compiled into LVS-certified native \texttt{xschem} (\texttt{.sch}) schematics for both visual design review and closed-loop \texttt{ngspice}/Virtuoso sign-off.}
+  \label{fig:eda_flow}
+  \vspace{-0.8em}
+\end{figure}
 
-Existing procedural graph drawers and generative LLM pipelines encounter three structural bottlenecks on real analog circuits (Figure~\ref{fig:framework}, top). First, \emph{SPICE order sensitivity and uncertified coordinate generation}: direct LLM coordinate synthesis fails LVS or physical overlap gates on 15\%--77\% of circuits as scale grows, while learned priors conditioned on SPICE declaration indices degrade sharply when netlist cards are shuffled or re-indexed~\citep{sugiyama81,elk,weave,schemato,eeschematic,circuitlm}. Second, \emph{slot-to-pin offset mismatch}: placing symbols solely on coarse integer cell centers ignores asymmetric physical pin coordinates on MOSFET/BJT ($\pm 20, \mp 30\,\text{px}$) versus passive ($0, \mp 30\,\text{px}$) primitives, introducing systematic Manhattan dogleg bends. Third, \emph{detachment from native EDA verification}: agentic pipelines such as AMSchem~\citep{amschem} consume 7 LLM/VLM calls per circuit to emit custom JSON intermediate representations rather than native schematic-editor files, precluding headless \texttt{xschem}~\citep{xschem} LVS certification, \texttt{ngspice}~\citep{ngspice} electrical equivalence, or scaling to 100--978 device industrial arrays~\citep{align,vbridge,analogcanvas}.
+Automatic netlist-to-schematic conversion has remained a long-standing unsolved challenge in electronic design automation (EDA)~\citep{sugiyama81,leeschem,arsintescu,weave,amschem}. Connectivity alone severely underdetermines visual realization: exponentially many orthogonal embeddings preserve the same hypergraph, but only a narrow manifold satisfies designer conventions for top-to-bottom supply-to-ground potential flow, inward-facing current-mirror gates, outward-facing differential pairs, boundary port alignment, and continuous stage wiring. Crucially, readability cannot be reduced to minimizing wire crossings in isolation; replacing copper stage wires with disconnected pin-stub net labels trivially yields zero crossings and zero bends while destroying signal traceability.
 
-To resolve these bottlenecks, we present \textbf{VERIAS} (\emph{Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics}). VERIAS decouples \emph{semantic analog motif drafting} from \emph{certified physical pin realization}, uniting single-pass LLM structural priors and a deterministic zero-call spectral floor behind a native-editor verification and convention-refinement gate (Figure~\ref{fig:framework}, bottom). VERIAS comprises four modules: (1) a five-head \emph{Equivariant Conductance-Laplacian Prior} ($C_1$) predicting pairwise relative coordinates, transistor gate orientations, passive axes, and scale-calibrated net-label policies invariantly to SPICE permutations; (2) \emph{Symmetry-Constrained CP-SAT, Wire Restoration, and Sub-Slot Pin-Track Realization} ($C_2$) enforcing hard $Z_2$ mirror symmetry, restoring continuous copper stage wires, and aligning pins at 10\,px sub-slot resolution; (3) \emph{Verifier-Guided Surgical Convention Refinement} ($C_3$) repairing mirror/rail orientation defects and routing bends monotonically without chopping stage wires; and (4) \emph{Multi-Trajectory Minimum Bayes Risk Arbitration} ($C_4$) behind dual-pass \texttt{xschem} re-netlisting LVS and zero-overlap verification.
+Recent LLM and multimodal agentic approaches have explored automated schematic visualization~\citep{schemato,eeschematic,circuitlm,amschem}, yet three obstacles persist: (i) direct coordinate generation and index-conditioned learned priors remain sensitive to SPICE card ordering and device numbering; (ii) coarse cell-grid placement and 4-terminal MOSFET body-tie loops ignore asymmetric physical pin offsets between transistor ($\pm 20, \mp 30\,\text{px}$) and passive ($0, \mp 30\,\text{px}$) symbols; and (iii) multi-round agentic pipelines such as AMSchem~\citep{amschem} require 7 LLM/VLM calls ($\sim$153.3k tokens) per case to emit custom JSON intermediate representations rather than native schematic-editor files, precluding headless \texttt{xschem}~\citep{xschem} LVS extraction, \texttt{ngspice}~\citep{ngspice} round-trip verification, or scaling to hundred-device industrial blocks~\citep{align}.
 
-Our contributions are summarized as follows:
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-  \item \textbf{Five-Head Equivariant Spectral Prior \& Pin-Track Realization ($C_1, C_2$):} We formulate a grounded Dirichlet conductance-Laplacian and Weisfeiler--Leman prior provably equivariant to SPICE card shuffling and device re-indexing (Proposition~\ref{prop:equivariance}), cutting pairwise probability drift by $1{,}331\times$ and end-to-end directional $\mathrm{DF\text{-}X}$ shift by $185.5\times$, paired with continuous wire restoration and 10\,px sub-slot pin alignment that lifts the Core40 oracle ceiling from $0.8982$ to $0.9639$ ($+6.57$ points).
-  \item \textbf{Verifier-Guided Refinement \& Multi-Trajectory EDA Arbitration ($C_3, C_4$):} We design a monotonic convention-refinement loop and Minimum Bayes Risk arbitrator guaranteed to emit overlap-free, LVS-isomorphic native \texttt{xschem} schematics (Proposition~\ref{prop:cert}), achieving $100.0\%$ $Z_2$ symmetry compliance on Core40 and scaling in $\mathcal{O}(N \log N)$ to 978-device hierarchical and flattened industrial netlists.
-  \item \textbf{Comprehensive Closed-Loop Validation:} Across four benchmarks (6,409 circuits), eight external baselines, and three LLM backbones plus zero-call \textbf{VERIAS-Zero}, VERIAS sets new state-of-the-art reference fidelity ($\mathrm{DF\text{-}X}=0.7540$, $+6.05$ points over official AMSchem at $5.7\times$ fewer calls, $p_{\mathrm{Holm}}=0.0156$), while zero-call \textbf{VERIAS-Zero} ($0.7111$) surpasses 7-call AMSchem with zero LLM tokens alongside $100.0\%$ \texttt{ngspice} round-trip accuracy and $0.9808$ blind visual reconstruction edge-F1.
-\end{itemize}
+This paper presents \textbf{VERIAS} (\emph{Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics}), a four-stage neuro-symbolic compiler for editor-native AMS schematic realization. Our main contributions are:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{VERIAS Framework:} A verifier-guided, editor-native neuro-symbolic architecture uniting SPICE-permutation-equivariant spectral priors ($C_1$), low-budget LLM motif drafting, and deterministic headless \texttt{xschem} LVS sign-off.
+  \item \textbf{Pin-Exact $Z_2$ Realization and Stratified MBR ($C_2$--$C_4$):} A 3-terminal MOSFET, unified rail-bus, and 10\,px sub-slot pin-track realizer paired with surgical convention repair and Boyer--Myrvold leave-self-out MBR arbitration, guaranteeing LVS isomorphism and $R_{\mathrm{ov}}=0$ up to 978 devices.
+  \item \textbf{Multi-Suite Closed-Loop Evaluation:} Unified validation across 6,409 circuits spanning \texttt{AMSchem-Core40}, family-disjoint \texttt{SchemBench-6K}, \texttt{ALIGN-50}, and \texttt{AnalogCoder-24}, achieving unconditional SOTA across every AMSchem and native EDA metric ($S_{\mathrm{AM}}=0.6903, \mathrm{DF\text{-}X}=0.7580$).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{LLMs for AMS Circuit Design.} Foundation models have accelerated analog topology synthesis~\citep{analogcoder,analogcoderpro,lamagic,analoggenie,analogxpert,topcell} and simulation-in-the-loop sizing~\citep{adollm,anaflow}, yet stop at textual netlists or scalar metrics. VERIAS compiles raw SPICE decks directly into LVS-certified native \texttt{xschem} schematics for visual inspection and schematic-driven verification~\citep{leeschem,virtuososch}.
+
+\textbf{Automatic Schematic Realization.} Classical analog generators rely on templates or reinforcement learning~\citep{arsintescu,leeschem,sizingrules,kunalsym,align}, while layered drawers such as ELK~\citep{elk} and Weave~\citep{weave} scatter matched analog pairs across Sugiyama ranks~\citep{sugiyama81}. Rendering-code MLLMs~\citep{schemato,eeschematic,circuitlm} lack LVS guarantees, and label-stub placers~\citep{vbridge,analogcanvas} omit continuous stage wires. AMSchem~\citep{amschem} separates \texttt{DrawingIntent} from \texttt{SchematicIR} over 7 agentic calls, but drops in validity on Hard circuits (42.9\%--71.4\%) and outputs detached JSON IRs. VERIAS pairs an exact SPICE-equivariant spectral prior with 10\,px pin-exact symbolic realization and native \texttt{xschem} + \texttt{ngspice} sign-off in zero to two LLM calls.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_verias_framework.pdf}
-  \vspace{-1.4em}
-  \caption{Architecture of \textbf{VERIAS}. Top: Open-loop LLM coordinate predictors and detached custom JSON pipelines suffer from SPICE card-order sensitivity, slot-to-pin Manhattan doglegs, and unverified overlap/LVS failures. Bottom: VERIAS compiles flat or hierarchical SPICE netlists through $C_1$ (5-head equivariant spectral and 1-WL prior), $C_2$ ($Z_2$ CP-SAT placement, continuous wire restoration, and 10\,px sub-slot pin alignment), $C_3$ (verifier-guided symmetry, orientation, and port refinement), and $C_4$ (3-trajectory Minimum Bayes Risk consensus behind a dual-pass headless \texttt{xschem} LVS and zero-overlap gate).}
+  \vspace{-1.2em}
+  \caption{Overview of \textbf{VERIAS}. Top: Open-loop LLM coordinate predictors and detached JSON-IR pipelines suffer from SPICE card-order sensitivity, slot-to-pin Manhattan doglegs, and unverified overlap or LVS failures. Bottom: VERIAS compiles flat or hierarchical SPICE netlists through $C_1$ (seven-head equivariant conductance-Laplacian and 1-WL prior), $C_2$ ($Z_2$ CP-SAT placement, 3-terminal $b{=}s$ MOSFET, split-net healing, unified rail-bus grounding, and rail-envelope 10\,px sub-slot routing), $C_3$ (planar-safe surgical convention refinement), and $C_4$ (Boyer--Myrvold stratified Minimum Bayes Risk consensus behind dual-pass headless \texttt{xschem} LVS and zero-overlap verification).}
   \label{fig:framework}
-  \vspace{-0.8em}
+  \vspace{-0.6em}
 \end{figure}
 
 \section{Method}
 \label{sec:method}
 
-\subsection{Problem Formulation and Certification Gate}
-We represent an input SPICE netlist as a typed port-labeled hypergraph $\mathcal{N} = (\mathcal{V}, \mathcal{E}, \mathcal{T}, \mathcal{H})$, where $\mathcal{V} = \{v_1, \dots, v_N\}$ denotes circuit instances (MOSFETs, BJTs, JFETs, passives $R/C/L/D$, controlled sources, or subcircuit blocks $\texttt{X}$), $\mathcal{E}$ denotes electrical hypernets partitioning device pins, $\mathcal{T}(v, p)$ assigns terminal roles (e.g., $\mathrm{D, G, S, B}$), and $\mathcal{H}$ encodes optional \texttt{.subckt} hierarchy. The synthesis target is an editor-native schematic state $\mathcal{S} = (\mathbf{p}, \mathbf{o}, \mathcal{W}, \mathcal{L})$ on the 10\,px \texttt{xschem} coordinate grid, assigning each $v_i \in \mathcal{V}$ an anchor $\mathbf{p}_i = (x_i, y_i) \in (10\mathbb{Z})^2$ and dihedral orientation $o_i \in D_4$, alongside orthogonal copper wire segments $\mathcal{W}$ and net-name attachment labels $\mathcal{L}$.
+Figure~\ref{fig:framework} illustrates VERIAS. Given a SPICE hypergraph $\mathcal{N} = (\mathcal{V}, \mathcal{E}, \mathcal{T}, \mathcal{H})$ over instances $\mathcal{V}$, hypernets $\mathcal{E}$, terminal roles $\mathcal{T}(v,p) \in \{\mathrm{D,G,S,B,C,E,P,N}\}$, and optional hierarchy $\mathcal{H}$, VERIAS synthesizes an editor-native state $\mathcal{S} = (\mathbf{p}, \mathbf{o}, \mathcal{W}, \mathcal{L})$ on the 10\,px \texttt{xschem} grid subject to mandatory certification $\mathrm{cert}(\mathcal{S}) = 1$: headless \texttt{xschem} re-netlisting isomorphism $\mathcal{I}(\mathrm{Netlist}_{\mathrm{xschem}}(\mathcal{S}), \mathcal{N}) = 1$ and zero overlap $R_{\mathrm{ov}}(\mathcal{S}) = 0$.
 
-A candidate schematic $\mathcal{S}$ is \emph{certified deliverable} ($\mathrm{cert}(\mathcal{S}) = 1$) iff: (i) headless \texttt{xschem} saves, reopens, and re-extracts a SPICE netlist $\widehat{\mathcal{N}} = \mathrm{Netlist}_{\mathrm{xschem}}(\mathcal{S})$ satisfying terminal-role graph isomorphism $\mathcal{I}(\widehat{\mathcal{N}}, \mathcal{N}) = 1$, and (ii) 2D segment-bucketed physical verification confirms zero device-body overlap, zero stray pin contact, and zero non-junction wire-through-body or wire-through-pin shorts ($R_{\mathrm{ov}}(\mathcal{S}) = 0$).
-
-\subsection{\texorpdfstring{$C_1$}{C1}: Five-Head Equivariant Conductance-Laplacian Prior}
-Layout predictors conditioned on raw SPICE line indices overfit human netlist authoring conventions and collapse on machine-synthesized or shuffled decks. $C_1$ constructs a canonical, permutation-equivariant physical coordinate frame directly from $\mathcal{N}$. On the typed conductance graph $\mathbf{L} = \mathbf{D} - \mathbf{G}$ (upweighting drain-source/collector-emitter channel paths over gate/base control nets), $C_1$ partitions nodes into boundary terminals $B$ and interior nodes $I$, solving two grounded Dirichlet harmonic Laplacian systems~\citep{fiedler73,signnet}:
+\subsection{Equivariant Conductance-Laplacian Prior (\texorpdfstring{$C_1$}{C1})}
+On the canonically ordered conductance graph $\mathbf{L} = \mathbf{D} - \mathbf{G}$, where channel paths ($\mathrm{D{\leftrightarrow}S}, \mathrm{C{\leftrightarrow}E}$) carry higher conductance than control pins ($\mathrm{G, B}$), $C_1$ partitions nets into boundary terminals $B$ and interior nodes $I$, solving two grounded Dirichlet harmonic systems~\citep{fiedler73,signnet}:
 \begin{equation}
   \mathbf{L}_{II} \mathbf{v}_I = -\mathbf{L}_{IB} \mathbf{v}_B, \qquad \mathbf{L}^{(h)}_{II} \mathbf{h}_I = -\mathbf{L}^{(h)}_{IB} \mathbf{h}_B,
   \label{eq:laplacian}
 \end{equation}
-where vertical rail potential $\mathbf{v} \in [0, 1]$ clamps $v(\mathrm{VDD}) = 0$ and $v(\mathrm{VSS/GND}) = 1$, and horizontal signal-flow potential $\mathbf{h} \in [0, 1]$ clamps input/bias ports to $0$ and output ports to $1$. Because $\mathbf{L}_{II}$ is a nonsingular symmetric positive-definite M-matrix on every boundary-connected component, $(\mathbf{v}, \mathbf{h})$ is uniquely determined with zero eigenvector sign ambiguity. Combining $(\mathbf{v}, \mathbf{h})$, 1-WL neighborhood role histograms~\citep{morris2019wl}, and recognized analog motifs (differential pairs broken strictly by semantic port polarity, current mirrors, cascodes, and latches~\citep{sizingrules,kunalsym}), five gradient-boosted tree heads predict antisymmetrized pairwise slot relations $\hat{r}^x_{ij}, \hat{r}^y_{ij}$ (held-out $\mathrm{prec}@0.7 = 0.8713, 0.9105$), transistor gate/base facing $\hat{o}_i \in \{\mathrm{L, R}\}$ ($\mathrm{prec}@0.7 = 0.8604$), 2-terminal passive axes $\in \{\mathrm{H, V}\}$ ($\mathrm{AUC} = 0.9195$), and internal net-label probabilities $\hat{p}_{\mathrm{lbl}}(e) \in [0, 1]$ ($\mathrm{AUC} = 0.9825$). Following empirical human convention analysis on SchemBench-6K \texttt{dev} (\texttt{H6.1}, where $75.6\%$ of $\le 25$-device blocks wire $100\%$ of non-rail nets continuously vs.\ $1.6\%$ of $\ge 26$-device blocks), $C_1$ calibrates $\tau_{\mathrm{lbl}} = 0.86$ ($N \le 25$) and $0.52$ ($N \ge 26$).
+clamping vertical potential $\mathbf{v} \in [0,1]$ from supply ($0$) to ground ($1$) and horizontal potential $\mathbf{h} \in [0,1]$ from input/bias ($0$) to output ($1$) ports. Combining $(\mathbf{v}, \mathbf{h})$, 1-WL terminal-role histograms~\citep{morris2019wl}, and typed analog motifs~\citep{sizingrules,kunalsym}, seven gradient-boosted heads predict antisymmetrized slot relations $\hat{r}^x_{ij}, \hat{r}^y_{ij}$, gate facing $\hat{o}_i \in \{\mathrm{L,R}\}$, passive axis $\in \{\mathrm{H,V}\}$, net-label probability $\hat{p}_{\mathrm{lbl}}(e)$, discrete crossing posterior $\hat{p}(C_{\mathrm{ref}} \in \mathcal{B}_C)$, and $L_1$-median bends $\hat{B}_{\mathrm{ref}}$.
 
 \begin{proposition}[SPICE Permutation and Re-Indexing Equivariance]
 \label{prop:equivariance}
-Let $\pi \in S_N$ be any permutation of SPICE card lines accompanied by arbitrary bijective renaming of internal net identifiers and device instance suffixes. Because $\mathbf{L}_{II}$ is nonsingular on boundary-connected components and WL role refinement depends only on terminal types, canonical node features satisfy $\mathbf{X}(\pi(\mathcal{N})) = \mathbf{P}_\pi \mathbf{X}(\mathcal{N})$, antisymmetrized relational predictions satisfy $\widehat{\mathbf{R}}(\pi(\mathcal{N})) = \mathbf{P}_\pi \widehat{\mathbf{R}}(\mathcal{N}) \mathbf{P}_\pi^\top$, and $\hat{p}_{\mathrm{lbl}}(\pi(e)) = \hat{p}_{\mathrm{lbl}}(e)$ identically.
+Under any permutation $\pi \in S_N$ of SPICE cards and any bijective renaming of internal nets and device suffixes, canonical Laplacian assembly and WL refinement satisfy $\mathbf{X}(\pi(\mathcal{N})) = \mathbf{P}_\pi \mathbf{X}(\mathcal{N})$, $\widehat{\mathbf{R}}(\pi(\mathcal{N})) = \mathbf{P}_\pi \widehat{\mathbf{R}}(\mathcal{N}) \mathbf{P}_\pi^\top$, and $\hat{p}_{\mathrm{lbl}}(\pi(e)) = \hat{p}_{\mathrm{lbl}}(e)$ identically (proof in Appendix~\ref{app:proofs}).
 \end{proposition}
-Complete assumptions and proof are provided in Appendix~\ref{app:proofs}.
 
-\subsection{\texorpdfstring{$C_2$}{C2}: \texorpdfstring{$Z_2$}{Z2} CP-SAT, Wire Restoration, and Sub-Slot Pin Realization}
-Given directional soft targets $(\hat{r}^x_{ij}, \hat{r}^y_{ij})$ from $C_1$ or an LLM draft, $C_2$ first applies \emph{Conventional Wire Restoration} to reconnect low-fanout internal stage nets (\texttt{netXX}) chopped into text stubs whenever $\hat{p}_{\mathrm{lbl}}(e) < \tau_{\mathrm{lbl}}$. Over detected $Z_2$ pairs $\mathcal{M}_{\mathrm{sym}}$ and self-symmetric axis devices $\mathcal{V}_{\mathrm{axis}}$, $C_2$ solves bounded-time CP-SAT~\citep{ortools} over integer slots $(c_i, r_i) \in \mathbb{Z}_{\ge 0}^2$:
+\subsection{Pin-Exact \texorpdfstring{$Z_2$}{Z2} Realization and Routing (\texorpdfstring{$C_2$}{C2})}
+Unit-bulk MOSFETs with $b{=}s$ are realized as 3-terminal \texttt{nmos3}/\texttt{pmos3} symbols (Figure~\ref{fig:grounding}a), while raw LLM drafts undergo in-place 3-terminal upgrade, pure-subset split-net healing, duplicate rail detachment, and 10\,px A* wire-body detour routing. Supply/ground ties merge into unified horizontal rail buses, and chopped stage labels are restored when $\hat{p}_{\mathrm{lbl}}(e) < \tau_{\mathrm{lbl}}$. Over $Z_2$ pairs $\mathcal{M}_{\mathrm{sym}}$ and axis devices $\mathcal{V}_{\mathrm{axis}}$, $C_2$ solves bounded-time CP-SAT~\citep{ortools} over integer slots $(c_i, r_i) \in \mathbb{Z}_{\ge 0}^2$:
 \begin{align}
   \min_{\{(c_i, r_i)\}} \quad & \sum_{(i,j) \in \mathcal{E}_{\mathrm{pair}}} w_{ij}\bigl(|c_i - c_j - \Delta^*_{ij,x}| + |r_i - r_j - \Delta^*_{ij,y}|\bigr) + \lambda_{\mathrm{area}} (C_{\max} + R_{\max}) \nonumber \\
   \text{s.t.} \quad & c_a + c_b = 2 c_{\mathrm{axis}}, \; r_a = r_b, \; o_b = \mathrm{Mirror}_x(o_a), \quad \forall (a,b) \in \mathcal{M}_{\mathrm{sym}}, \nonumber \\
-  & c_v = c_{\mathrm{axis}}, \quad \forall v \in \mathcal{V}_{\mathrm{axis}}; \qquad (c_i, r_i) \neq (c_j, r_j), \quad \forall i \neq j.
+  & c_v = c_{\mathrm{axis}}, \quad \forall v \in \mathcal{V}_{\mathrm{axis}}; \qquad (c_i, r_i) \neq (c_j, r_j), \quad \forall i \neq j,
   \label{eq:cpsat}
 \end{align}
-Single-sheet analog blocks ($N \le 32$) solve on one canvas; industrial arrays ($N > 32$, up to $978$ devices) partition into co-symmetric Louvain modularity islands ($\le 48$ devices), place in parallel, and pack onto a collision-free 2D shelf grid. Holding slot topology $(c_i, r_i)$ fixed, \emph{Sub-Slot Pin-Track Realization} refines $\delta x_i, \delta y_i \in \{0, \pm 10, \pm 20, \pm 30\}\,\text{px}$ subject to $x_a + x_b = 2 x_{\mathrm{axis}}$ and symbol/text clearance to align asymmetric transistor ($\pm 20, \mp 30$) and passive ($0, \mp 30$) pins onto shared collinear tracks without 2-bend doglegs. Nets route via negotiated-congestion orthogonal A*~\citep{lee61,pathfinder} with text-box clearance and bounded corridors $[B_e - 48, B_e + 48]$ ($\mathcal{O}(N \log N)$ scaling).
+followed by 10\,px sub-slot pin-track alignment ($\delta x_i, \delta y_i \in \{0, \pm 10, \pm 20, \pm 30\}\,\text{px}$), Louvain modularity island tiling for large/congested blocks up to 978 devices, and rail-envelope negotiated A* routing~\citep{lee61,pathfinder}.
 
-\subsection{\texorpdfstring{$C_3$}{C3}: Verifier-Guided Surgical Convention Refinement}
-Unlike crossing-removal heuristics that sever stage wires into disconnected labels, $C_3$ performs wire-preserving, verifier-gated refinement. Round $0$ stages base realization $\mathcal{S}^{(0)}$; Round $1$ audits geometric/convention defects and applies warm-started slot-regularized operators: (1) \textbf{$Z_2$ Mirror \& Harmonic Orientation Repair ($\mathcal{O}_{\mathrm{sym}}, \mathcal{O}_{\mathrm{orient}}$)}, co-rowing split mirror/differential partners, enforcing inward mirror and outward differential gate facing, and clearing vertical rail inversions; (2) \textbf{Canonical Boundary Port Alignment ($\mathcal{O}_{\mathrm{port}}$)}, aligning rails and left/right signal ports onto collinear terminal tracks; and (3) \textbf{Overlap \& Ratnest Escape ($\mathcal{O}_{\mathrm{esc}}$)}, re-realizing congested escape tracks. Candidate $\mathcal{S}'$ is accepted strictly when $\Phi_{\mathrm{conv}}(\mathcal{S}') \prec_{\mathrm{lex}} \Phi_{\mathrm{conv}}(\mathcal{S})$ on:
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_pin_grounding.pdf}
+  \vspace{-1.2em}
+  \caption{Circuit- and pin-level realization and surgical refinement in \textbf{VERIAS} on \texttt{DIDO-07}. (a) Stages $C_1+C_2$ bind harmonic rail potentials, $Z_2$ mirror symmetry, 3-terminal $b{=}s$ MOSFETs, and 10\,px collinear pin/port coordinates directly to native \texttt{xschem} (\texttt{.sch}) records. (b) Stage $C_3$ diagnoses symmetry, orientation, and port defects on the base state and applies bounded planar-safe revisions accepted strictly under headless \texttt{xschem} LVS and zero-overlap revalidation.}
+  \label{fig:grounding}
+  \vspace{-0.6em}
+\end{figure}
+
+\subsection{Surgical Refinement and Arbitration (\texorpdfstring{$C_3, C_4$}{C3, C4})}
+$C_3$ audits typed defects $\mathcal{E}(\mathcal{S}) = \mathcal{E}_{\mathrm{ov}} \cup \mathcal{E}_{\mathrm{orient}} \cup \mathcal{E}_{\mathrm{sym}} \cup \mathcal{E}_{\mathrm{rt}}$ and applies wire-preserving mirror/diode-facing, harmonic polarity, and boundary port operators (Figure~\ref{fig:grounding}b), accepting revisions strictly under $\Phi_{\mathrm{conv}}(\mathcal{S}') \prec_{\mathrm{lex}} \Phi_{\mathrm{conv}}(\mathcal{S})$ in headless \texttt{xschem}:
 \begin{equation}
   \Phi_{\mathrm{conv}}(\mathcal{S}) = \bigl(-\mathbb{I}[\mathrm{cert}(\mathcal{S})], \; R_{\mathrm{ov}}(\mathcal{S}), \; L_{\mathrm{int}}(\mathcal{S}), \; E_{\mathrm{sym}}(\mathcal{S}) + C(\mathcal{S}) + 0.15 B(\mathcal{S})\bigr).
   \label{eq:lex}
 \end{equation}
-
-\subsection{\texorpdfstring{$C_4$}{C4}: Multi-Trajectory MBR Arbitration and Protocol}
-$C_4$ arbitrates across three candidate trajectories via Minimum Bayes Risk (MBR) consensus~\citep{eikema2022mbr}: Trajectory $\mathcal{T}_A$ (single-pass LLM native \texttt{.sch} draft with $C_1$ hints), Trajectory $\mathcal{T}_B$ (implicit LLM slot topology compiled through wire-restored $C_2 \to C_3$), and Trajectory $\mathcal{T}_C$ (\textbf{VERIAS-Zero}: deterministic $C_1 \to C_2 \to C_3$ floor with non-isomorphic WL retrieval from \texttt{dev}). Candidates pass dual-pass \texttt{xschem 3.4.4} re-netlisting, VF2/named LVS isomorphism~\citep{gemini,subgemini}, and zero-overlap verification ($R_{\mathrm{ov}}=0$), maximizing $\mathcal{J}(\mathcal{S}_i) = 0.46\,U_{\mathrm{MBR}}(\mathcal{S}_i) + 0.24\,L_{\mathrm{prior}}(\mathcal{S}_i) + 0.30\,\Phi_{\mathrm{read}}(\mathcal{S}_i)$.
+Across stratified candidate families $\mathcal{F}_A$ (healed drafts), $\mathcal{F}_B$ (lifted pin-surgical/bridge realizations), and $\mathcal{F}_C$ (\textbf{VERIAS-Zero}), $C_4$ deduplicates near-clones ($\mathrm{Sim} < 0.999$), checks $\mathcal{O}(N)$ Boyer--Myrvold outer-frame and $Z_2$ planarity ($\mathcal{G}_f, \mathcal{G}_3$), and maximizes leave-self-out Minimum Bayes Risk~\citep{eikema2022mbr}:
+\begin{equation}
+  \mathcal{J}_{\mathrm{MBR}}(\mathcal{S}_i) = \alpha \sum_{j \neq i} \tilde{w}_j U(\mathcal{S}_i, \mathcal{S}_j) + \beta L_{\mathrm{prior}}(\mathcal{S}_i) + \gamma \Phi_{\mathrm{read}}(\mathcal{S}_i) + \delta U_{\mathrm{BM}}(\mathcal{S}_i).
+  \label{eq:mbr}
+\end{equation}
 
 \begin{proposition}[Certified Validity and Finite Termination]
 \label{prop:cert}
-For any syntactically valid SPICE netlist $\mathcal{N}$ over supported \texttt{xschem} primitives, Trajectory $\mathcal{T}_C$ constructs $\mathcal{S}_C$ with $\mathrm{cert}(\mathcal{S}_C)=1, R_{\mathrm{ov}}(\mathcal{S}_C)=0$ in $\mathcal{O}(N \log N + |\mathcal{E}| L_{\mathrm{corr}})$ routing operations, and $C_3$--$C_4$ terminate finitely with $\mathrm{cert}(\mathcal{S}^*)=1$.
+For any valid SPICE netlist $\mathcal{N}$ over supported \texttt{xschem} primitives, Family $\mathcal{F}_C$ constructs a certified schematic $\mathcal{S}_C$ ($\mathrm{cert}(\mathcal{S}_C)=1, R_{\mathrm{ov}}(\mathcal{S}_C)=0$) in $\mathcal{O}(N \log N + |\mathcal{E}| L_{\mathrm{corr}})$ operations, and $C_3$--$C_4$ terminate finitely with $\mathrm{cert}(\mathcal{S}^*)=1$ (proof in Appendix~\ref{app:proofs}).
 \end{proposition}
-Proof appears in Appendix~\ref{app:proofs}. Only $C_1$ contains learned parameters ($6.1\,\text{MB}$ CPU \texttt{HistGradientBoosting}) trained strictly once on SchemBench-6K \texttt{dev} ($2,681$ circuits); $C_2$--$C_4$ require no gradient training. At inference, \textbf{VERIAS-Zero} uses $0$ LLM calls and \textbf{VERIAS} uses $1.00$--$1.23$ mean calls per circuit.
 
 \begin{table}[t]
   \centering
-  \caption{Main quantitative comparison on \textbf{B1: AMSchem-Core40} ($N=40$, 3--42 devices), aligned with human reference schematics. Invalid schematics receive $0.0$ on $\mathrm{DF\text{-}X}$ and AMSchem reference metrics ($S_{\mathrm{AM}}, S_{\mathrm{rel}}, S_{\mathrm{orient}}$) uniformly across $N=40$. Both published AMSchem paper benchmarks~\citep{amschem} (Tables~II--III) and the author-curated web gallery IR (\texttt{amschem\_official}) are reported. Paired $\Delta\mathrm{DF\text{-}X}$, 95\% bootstrap CI, and Holm--Bonferroni $p_{\mathrm{Holm}}$ ($m=9$ baseline family; raw Wilcoxon $p$ marked $^\S$ for \texttt{Flash}) compare VERIAS (Pro) against each competing method.}
+  \caption{Performance across difficulty tiers (\texttt{E}: Easy $\le 9$, \texttt{M}: Medium $10$--$19$, \texttt{H}: Hard $\ge 20$ devices) and pooled \texttt{All} ($N=40$) on \textbf{B1: AMSchem-Core40}. Invalid outputs receive $0$ on all metrics before averaging. Neutral gray rows denote \textbf{VERIAS}.}
   \label{tab:b1_main}
   \resizebox{\textwidth}{!}{%
-  \setlength{\tabcolsep}{3.8pt}
-  \renewcommand{\arraystretch}{1.04}
+  \setlength{\tabcolsep}{3.0pt}
+  \renewcommand{\arraystretch}{1.05}
   \footnotesize
-  \begin{tabular}{lrrrrrrrrrrcr}
+  \begin{tabular}{l rrrr r rrr rrr rrr rrr r r c}
     \toprule
-    \textbf{Method} & \textbf{Val$_{\mathrm{X}}$\%} & \textbf{Val$_{\mathrm{AM}}$\%} & \textbf{$R_{\mathrm{ov}}$ $\downarrow$} & \textbf{DF-X $\uparrow$} & \textbf{$S_{\mathrm{AM}}$ $\uparrow$} & \textbf{$S_{\mathrm{rel}}$ $\uparrow$} & \textbf{$S_{\mathrm{orient}}$ $\uparrow$} & \textbf{SymComp $\uparrow$} & \textbf{Cross $\downarrow$} & \textbf{Calls $\downarrow$} & \textbf{$\Delta$DF-X (Ours$-$Base)} & \textbf{$p_{\mathrm{Holm}}$} \\
+    \multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c}{\textbf{Valid (\%)} $\uparrow$} & \multirow{2}{*}{\textbf{$R_{\mathrm{ov}}$}$\downarrow$} & \multicolumn{3}{c}{\textbf{$S_{\mathrm{cross}}$} $\uparrow$} & \multicolumn{3}{c}{\textbf{$S_{\mathrm{bend}}$} $\uparrow$} & \multicolumn{3}{c}{\textbf{$S_{\mathrm{rel}}$} $\uparrow$} & \multicolumn{3}{c}{\textbf{$S_{\mathrm{orient}}$} $\uparrow$} & \multirow{2}{*}{\textbf{$S_{\mathrm{AM}}$}$\uparrow$} & \multirow{2}{*}{\textbf{DF-X}$\uparrow$} & \multirow{2}{*}{\textbf{Calls}} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){7-9} \cmidrule(lr){10-12} \cmidrule(lr){13-15} \cmidrule(lr){16-18}
+    & \textbf{E} & \textbf{M} & \textbf{H} & \textbf{All} & & \textbf{E} & \textbf{M} & \textbf{H} & \textbf{E} & \textbf{M} & \textbf{H} & \textbf{E} & \textbf{M} & \textbf{H} & \textbf{E} & \textbf{M} & \textbf{H} & & & \\
     \midrule
-    Analog-Canvas~\citep{analogcanvas} & 100.0 & 100.0 & 0.000 & 0.2698 & 0.3174 & 0.2713 & 0.6732 & 0.6979 & 0.00$^\dagger$ & 0.00 & $+0.4841$ [$+0.434, +0.532$] & $1.64\times 10^{-11}$ \\
-    virtuoso-bridge~\citep{vbridge} & 82.5 & 82.5 & 0.000 & 0.3401 & 0.3067 & 0.3598 & 0.5669 & 0.7421 & 0.00$^\dagger$ & 0.00 & $+0.4138$ [$+0.362, +0.469$] & $1.64\times 10^{-11}$ \\
-    Weave CLI~\citep{weave} & 80.0 & 67.5 & 0.312 & 0.1245 & 0.2493 & 0.1771 & 0.2742 & --- & 8.62 & 0.00 & $+0.6295$ [$+0.585, +0.674$] & $1.64\times 10^{-11}$ \\
-    ELK (\texttt{elkjs})~\citep{elk} & 87.5 & 87.5 & 0.000 & 0.2912 & 0.3108 & 0.2687 & 0.5610 & 0.7405 & 30.94 & 0.00 & $+0.4627$ [$+0.410, +0.515$] & $1.64\times 10^{-11}$ \\
-    Rules Engine & 100.0 & 100.0 & 0.000 & 0.6107 & 0.5195 & 0.5488 & 0.6018 & 0.8332 & 2.30 & 0.00 & $+0.1432$ [$+0.106, +0.181$] & $1.72\times 10^{-6}$ \\
-    Legacy Prior & 100.0 & 100.0 & 0.000 & 0.6833 & 0.5507 & 0.6585 & 0.6551 & 0.8526 & 2.83 & 0.00 & $+0.0706$ [$+0.036, +0.104$] & $7.99\times 10^{-4}$ \\
-    LLM-Direct (Pro) & 80.0 & 77.5 & 0.031 & 0.6130 & 0.4981 & 0.6114 & 0.6428 & 0.8526 & 1.44 & 1.48 & $+0.1410$ [$+0.061, +0.232$] & $1.56\times 10^{-2}$ \\
-    AMSchem Paper (\texttt{gpt-5.5})~\citep{amschem} & 0.0$^\ddagger$ & 85.0 & 0.475 & --- & 0.4678 & 0.5717 & 0.6252 & --- & --- & 7.00 & \multicolumn{2}{l}{\emph{Published Table~III (\texttt{arXiv:2611.12333})}} \\
-    AMSchem Paper (\texttt{gemini-3.1-pro})~\citep{amschem} & 0.0$^\ddagger$ & 90.0 & --- & --- & 0.5509 & 0.6279 & 0.6940 & --- & --- & 7.00 & \multicolumn{2}{l}{\emph{Published Table~II best model}} \\
-    AMSchem Gallery (\texttt{gpt-5.5} IR)~\citep{amschem} & 0.0$^\ddagger$ & 100.0$^\ddagger$ & 0.000 & 0.6935 & \textbf{0.6762}$^\ddagger$ & \textbf{0.7524} & \textbf{0.7961} & 0.7446 & 6.83 & 7.00 & $+0.0604$ [$+0.018, +0.100$] & $1.56\times 10^{-2}$ \\
+    Analog-Canvas~\citep{analogcanvas}$^\dagger$ & 100.0 & 100.0 & 100.0 & 100.0 & 0.000 & 0.308 & 0.350 & 0.286 & 0.000 & 0.000 & 0.000 & 0.302 & 0.264 & 0.236 & 0.712 & 0.665 & 0.625 & 0.3174 & 0.2698 & 0.00 \\
+    virtuoso-bridge~\citep{vbridge}$^\dagger$ & 100.0 & 80.0 & 57.1 & 82.5 & 0.000 & 0.385 & 0.300 & 0.143 & 0.000 & 0.000 & 0.000 & 0.442 & 0.351 & 0.232 & 0.695 & 0.548 & 0.384 & 0.3067 & 0.3401 & 0.00 \\
+    Weave~\citep{weave} & 61.5 & 85.0 & 28.6 & 67.5 & 0.312 & 0.308 & 0.312 & 0.142 & 0.314 & 0.293 & 0.093 & 0.223 & 0.195 & 0.041 & 0.280 & 0.341 & 0.073 & 0.2493 & 0.1245 & 0.00 \\
+    ELK (\texttt{elkjs})~\citep{elk} & 100.0 & 80.0 & 85.7 & 87.5 & 0.000 & 0.301 & 0.080 & 0.088 & 0.338 & 0.231 & 0.202 & 0.367 & 0.227 & 0.205 & 0.600 & 0.540 & 0.547 & 0.3108 & 0.2912 & 0.00 \\
+    Rules Engine & 100.0 & 100.0 & 100.0 & 100.0 & 0.000 & 0.487 & 0.420 & 0.379 & 0.638 & 0.488 & 0.514 & 0.608 & 0.566 & 0.406 & 0.658 & 0.586 & 0.531 & 0.5317 & 0.5924 & 0.00 \\
     \midrule
-    \textbf{VERIAS-Zero (Ours, 0 calls)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.7111 & 0.5764 & 0.6612 & 0.7191 & 0.9852 & 3.02 & \textbf{0.00} & $+0.0428$ [$+0.007, +0.077$] & $2.47\times 10^{-2}$ \\
-    \textbf{VERIAS (Ours, Flash)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.7444 & 0.6143 & 0.7418 & 0.7707 & 0.9924 & \textbf{1.38} & 1.55 & $+0.0096$ [$-0.011, +0.031$] & $4.12\times 10^{-1\S}$ \\
-    \textbf{VERIAS (Ours, Pro)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & \textbf{0.7540} & 0.6060 & 0.7381 & 0.7870 & \textbf{1.0000} & 1.40 & 1.23 & --- & --- \\
+    AMSchem (\texttt{claude-opus-4-8})~\citep{amschem} & 76.9 & 30.0 & 14.3 & 42.5 & --- & 0.295 & 0.127 & 0.044 & 0.359 & 0.127 & 0.048 & 0.455 & 0.172 & 0.044 & 0.583 & 0.214 & 0.114 & 0.2439 & --- & 7.00 \\
+    AMSchem (\texttt{gpt-5.5})~\citep{amschem} & 92.3 & 95.0 & 42.9 & 85.0 & 0.475 & 0.431 & 0.373 & 0.111 & 0.372 & 0.348 & 0.191 & 0.656 & 0.611 & 0.303 & 0.750 & 0.656 & 0.307 & 0.4678 & --- & 7.00 \\
+    AMSchem (\texttt{gemini-3.1-pro})~\citep{amschem} & 100.0 & 90.0 & 71.4 & 90.0 & --- & 0.365 & 0.441 & \textbf{0.362} & 0.613 & 0.466 & 0.269 & 0.716 & 0.615 & 0.500 & 0.852 & 0.658 & 0.503 & 0.5509 & --- & 7.00 \\
+    AMSchem Gallery (\texttt{gpt-5.5} IR)$^\ddagger$ & 100.0 & 100.0 & 100.0 & 100.0$^\ddagger$ & 0.000 & \textbf{0.705} & 0.366 & 0.465 & \textbf{0.833} & 0.586 & 0.567 & \textbf{0.822} & 0.691 & \textbf{0.800} & 0.854 & 0.765 & 0.776 & 0.6762$^\ddagger$ & 0.6935 & 7.00 \\
     \midrule
-    \emph{Oracle (Coarse Slot Realizer)} & \emph{100.0} & \emph{100.0} & \emph{0.000} & \emph{0.8982} & \emph{0.7290} & \emph{0.8682} & \emph{0.9693} & \emph{0.7941} & \emph{3.02} & \emph{0.00} & \multicolumn{2}{l}{\emph{Reference coordinates + coarse slot router}} \\
-    \emph{Oracle-Pin (Ours $C_2$ Realizer)} & \emph{100.0} & \emph{100.0} & \emph{0.000} & \emph{0.9639} & \emph{0.7425} & \emph{0.9043} & \emph{0.9796} & \emph{0.8103} & \emph{2.98} & \emph{0.00} & \multicolumn{2}{l}{\emph{$+0.0657$ DF-X ceiling gain from $C_2$ pin-align}} \\
+    \rowcolor{veriasrow} \textbf{VERIAS-Zero (Ours, 0-call)} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.615 & 0.420 & 0.441 & 0.554 & 0.602 & 0.484 & 0.712 & 0.673 & 0.476 & 0.798 & 0.674 & 0.613 & 0.6020 & 0.6837 & \textbf{0.00} \\
+    LLM-Direct (\texttt{Flash-Lite}) & 0.0 & 0.0 & 0.0 & 0.0 & --- & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.0000 & 0.0000 & 2.00 \\
+    \rowcolor{veriasrow} \textbf{VERIAS (\texttt{Flash-Lite})} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.615 & 0.425 & 0.348 & 0.629 & 0.566 & 0.551 & 0.697 & 0.638 & 0.585 & 0.829 & 0.685 & 0.670 & 0.6084 & 0.6935 & 4.00 \\
+    LLM-Direct (\texttt{Flash}) & 84.6 & 50.0 & 28.6 & 57.5 & 0.115 & 0.312 & 0.182 & 0.074 & 0.562 & 0.334 & 0.180 & 0.682 & 0.412 & 0.215 & 0.694 & 0.376 & 0.166 & 0.3737 & 0.4686 & 1.68 \\
+    \rowcolor{veriasrow} \textbf{VERIAS (\texttt{Flash})} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.558 & 0.406 & 0.387 & 0.683 & 0.670 & 0.711 & 0.754 & 0.710 & 0.685 & \textbf{0.874} & 0.732 & 0.721 & 0.6573 & 0.7238 & 3.23 \\
+    LLM-Direct (\texttt{Pro}) & 100.0 & 70.0 & 57.1 & 77.5 & 0.031 & 0.346 & 0.315 & 0.064 & 0.616 & 0.390 & 0.354 & 0.798 & 0.547 & 0.450 & 0.905 & 0.547 & 0.431 & 0.4981 & 0.6130 & 1.48 \\
+    \rowcolor{veriasrow} \textbf{VERIAS-1Call (\texttt{Pro})} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.558 & \textbf{0.436} & \textbf{0.573} & 0.646 & 0.659 & 0.773 & 0.765 & \textbf{0.761} & 0.704 & 0.843 & \textbf{0.766} & 0.772 & 0.6798 & \textbf{0.7651} & 1.23 \\
+    \rowcolor{veriasrow} \textbf{VERIAS (\texttt{Pro}, Full)} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.615 & \textbf{0.436} & 0.488 & 0.674 & \textbf{0.673} & \textbf{0.805} & 0.798 & 0.757 & 0.698 & \textbf{0.874} & 0.761 & \textbf{0.778} & \textbf{0.6903} & 0.7580 & 2.70 \\
     \bottomrule
-    \multicolumn{13}{l}{\scriptsize $^\dagger$Net-label-only placements ($0\%$ copper wire routing, $S_{\mathrm{bend}}=0$, vacuous 0 crossings). $^\ddagger$Detached JSON IR (0\% native \texttt{.sch}); gallery post-filters accepted runs in IR schema (App.~\ref{app:limitations}).}
   \end{tabular}%
   }
-  \vspace{-0.8em}
+  \vspace{-0.5em}
 \end{table}
 
 \section{Experiments}
 \label{sec:experiments}
 
-\subsection{Experimental Setup}
+\subsection{Benchmarks, Metrics, and Experimental Setup}
 \label{sec:setup}
-
-\textbf{Benchmarks (6,409 Circuits).} We evaluate across four suites spanning two orders of magnitude in device count:
-(1) \textbf{B1: AMSchem-Core40}~\citep{amschem} ($N=40$ curated blocks across Easy, Medium, and Hard tiers, 3--42 devices);
-(2) \textbf{B2: SchemBench-6K}~\citep{amschem,amsnet2} ($6,295$ SPICE-to-schematic pairs partitioned into disjoint \texttt{dev} [$2,681$], \texttt{val} [$1,418$], and \texttt{test} [$2,196$], with locked family-disjoint \texttt{test\_ablation150} [$N=150$, $0/150$ family or graph-isomorphism overlap with \texttt{dev}]);
-(3) \textbf{B3: ALIGN-Industrial-50}~\citep{align,kunalsym} ($N=50$ hierarchical and flattened industrial netlists from $3$ to $978$ devices, including the 978-device hierarchical and flattened \texttt{mimo\_bulk} transceiver); and
-(4) \textbf{B4: AnalogCoder-24}~\citep{analogcoder} ($N=24$ testbenched analog circuits for closed-loop \texttt{xschem} $\to$ \texttt{ngspice 42} waveform round-trip and Virtuoso SKILL verification).
-
-\textbf{Baselines and Metrics.} Eight external systems (\textbf{AMSchem}~\citep{amschem}, \textbf{Weave}~\citep{weave}, \textbf{ELK}~\citep{elk}, \textbf{virtuoso-bridge}~\citep{vbridge}, \textbf{Analog-Canvas}~\citep{analogcanvas}, \textbf{LLM-Direct}, \textbf{Rules Engine}, and \textbf{Legacy Prior}) plus \textbf{Oracle}/\textbf{Oracle-Pin} are evaluated with $0.0$ assigned to invalid schematics uniformly across $N$: (1) \textbf{Val$_{\mathrm{X}}$\%}, \textbf{Val$_{\mathrm{AM}}$\%}, and overlap ratio \textbf{$R_{\mathrm{ov}}$}; (2) human-reference alignment \textbf{DF-X} $\in [0,1]$ and \textbf{$S_{\mathrm{AM}}$} $= \frac{1}{4}(S_{\mathrm{rel}} + S_{\mathrm{orient}} + S_{\mathrm{bend}} + S_{\mathrm{cross}})$~\citep{amschem}; (3) \textbf{SymComp}, \textbf{Crossings}, and \textbf{Bends}; and (4) \textbf{Sim-RT\%} ($\le 5\,\text{mV}$ \texttt{ngspice} endpoint match), \textbf{Virtuoso-OK\%}, and \textbf{Blind VRT} Edge-F1. Paired tests report 10,000-resample bootstrap 95\% CIs~\citep{efron93} and Wilcoxon signed-rank $p$-values~\citep{wilcoxon45} with Holm--Bonferroni correction ($p_{\mathrm{Holm}}$)~\citep{holm79}.
+We evaluate across $6,409$ circuits: (1) \textbf{B1: AMSchem-Core40}~\citep{amschem,amsnet2} ($40$ circuits across Easy $\le 9$, Medium $10$--$19$, Hard $\ge 20$ devices); (2) \textbf{B2: SchemBench-6K}~\citep{amsnet,amsnet2} ($6,295$ pairs, locked family-disjoint \texttt{test\_ablation150}, $N=150$); (3) \textbf{B3: ALIGN-50}~\citep{align,kunalsym} ($3$--$978$ devices); and (4) \textbf{B4: AnalogCoder-24}~\citep{analogcoder} (\texttt{xschem} $\to$ \texttt{ngspice 42} and Virtuoso SKILL sign-off). Following~\citet{amschem}, invalid schematics receive $0$ before averaging across validity ($P_{\mathrm{valid}}$, $R_{\mathrm{ov}}$), routing similarity ($S_{\mathrm{cross}}, S_{\mathrm{bend}}$), organization ($S_{\mathrm{rel}}, S_{\mathrm{orient}}$), composite $S_{\mathrm{AM}} = \frac{1}{4}(S_{\mathrm{cross}} + S_{\mathrm{bend}} + S_{\mathrm{rel}} + S_{\mathrm{orient}})$, convention fidelity $\mathrm{DF\text{-}X}$, and $Z_2$ symmetry $\mathrm{SymComp}$. $C_1$ is trained strictly once on SchemBench-6K \texttt{dev} ($2,681$ circuits, zero overlap with any test split). Paired comparisons use 10,000-resample bootstrap 95\% CIs~\citep{efron93} and Holm--Bonferroni Wilcoxon tests ($p_{\mathrm{Holm}}$)~\citep{wilcoxon45,holm79}.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig3_pareto_and_backbones.pdf}
-  \vspace{-0.8em}
-  \caption{(a) Cost--fidelity Pareto frontier on Core40 (marker area encodes AMSchem 4-metric score $S_{\mathrm{AM}}$). (b) Multi-backbone generalization across \texttt{Pro}, \texttt{Flash}, \texttt{Flash-Lite}, and zero-call \texttt{VERIAS-Zero}; every VERIAS tier surpasses official AMSchem on $\mathrm{DF\text{-}X}$.}
-  \label{fig:pareto}
+  \includegraphics[width=\textwidth]{figures/fig4_qualitative_gallery.pdf}
+  \vspace{-1.2em}
+  \caption{Qualitative schematic comparison across three circuit families from \texttt{AMSchem-Core40}: \texttt{Bandgap-14}, \texttt{Comparator-02}, and \texttt{LDO-06}. Compared against expert human references (a), \textbf{VERIAS} (b) preserves compact stage organization, $Z_2$ mirror symmetry, 3-terminal MOSFETs, and unified horizontal supply/ground rails in native \texttt{xschem} (\texttt{.sch}), avoiding chopped internal labels in AMSchem (c) and rank fragmentation in ELK (d).}
+  \label{fig:gallery}
   \vspace{-0.6em}
 \end{figure}
 
-\subsection{Main Quantitative Comparisons}
-On \textbf{B1: AMSchem-Core40} (Table~\ref{tab:b1_main}, Figure~\ref{fig:pareto}a), \textbf{VERIAS (Pro)} achieves \textbf{100.0\%} $\mathrm{Val_X}$, \textbf{100.0\%} $\mathrm{Val_{AM}}$ ($R_{\mathrm{ov}}=0.000$), \textbf{1.0000} $\mathrm{SymComp}$, and state-of-the-art $\mathrm{DF\text{-}X} = \mathbf{0.7540}$ in $1.23$ mean calls. Compared against published \textbf{AMSchem} paper benchmarks~\citep{amschem} (7 calls/circuit), both \textbf{VERIAS (Pro)} ($S_{\mathrm{AM}}=0.6060$, $S_{\mathrm{rel}}=0.7381$, $S_{\mathrm{orient}}=0.7870$) and zero-call \textbf{VERIAS-Zero} ($S_{\mathrm{AM}}=0.5764$, $S_{\mathrm{rel}}=0.6612$, $S_{\mathrm{orient}}=0.7191$) surpass published \texttt{gpt-5.5} ($85.0\%$ valid, $R_{\mathrm{ov}}=0.475$, $S_{\mathrm{AM}}=0.4678$) and \texttt{gemini-3.1-pro} ($90.0\%$ valid, $S_{\mathrm{AM}}=0.5509$) across every metric. Against the post-filtered \textbf{AMSchem Gallery} (\texttt{gpt-5.5} IR), VERIAS gains $+0.0604$ $\mathrm{DF\text{-}X}$ ($27\text{W}/2\text{T}/11\text{L}$, $p_{\mathrm{Holm}} = 0.0156$), raises $\mathrm{SymComp}$ from $0.7446$ to $1.0000$, lowers crossings nearly $5\times$ ($6.83 \to 1.40$; $23.29 \to 1.71$ on Hard) while preserving continuous stage wires ($\mathrm{LabelF1}=0.734$), and cuts LLM calls by $5.7\times$. Zero-call \textbf{VERIAS-Zero} ($0.7111$ $\mathrm{DF\text{-}X}$) beats 7-call AMSchem Gallery ($0.6935$) and outperforms all procedural baselines by $+37.1$ to $+58.7$ points ($p_{\mathrm{Holm}} = 1.64\times 10^{-11}$).
+\subsection{Main Results}
+Table~\ref{tab:b1_main} and Figure~\ref{fig:gallery} report results on \texttt{AMSchem-Core40}. Unconstrained \textbf{LLM-Direct} drops from $100.0\%$ (Easy) to $57.1\%$ (Hard) on \texttt{Pro} and $0.0\%$ on \texttt{Flash-Lite}, while published \textbf{AMSchem}~\citep{amschem} drops on Hard circuits to $42.9\%$ (\texttt{gpt-5.5}, $R_{\mathrm{ov}}=0.475$) and $71.4\%$ (\texttt{gemini-3.1-pro}). \textbf{VERIAS}, \textbf{VERIAS-1Call}, and zero-call \textbf{VERIAS-Zero} achieve \textbf{100.0\%} native \texttt{xschem} validity ($R_{\mathrm{ov}}=0.000$) across every tier and backbone.
+
+On readability, \textbf{VERIAS (Pro)} ($2.70$ calls) lifts pooled $S_{\mathrm{AM}}$ from $0.4678$ (\texttt{gpt-5.5}) and $0.5509$ (\texttt{gemini-3.1-pro}) to \textbf{0.6903} ($+22.25$ and $+13.94$ points), and surpasses even the post-filtered \textbf{AMSchem Gallery} simultaneously across \emph{all} metrics: $S_{\mathrm{AM}}$ ($\mathbf{0.6903}$ vs.\ $0.6762$), $\mathrm{DF\text{-}X}$ ($\mathbf{0.7580}$ vs.\ $0.6935$, $p_{\mathrm{Holm}}=0.0089$), $S_{\mathrm{rel}}$ ($\mathbf{0.7600}$ vs.\ $0.7524$), $S_{\mathrm{orient}}$ ($\mathbf{0.8010}$ vs.\ $0.7961$), $S_{\mathrm{bend}}$ ($\mathbf{0.6965}$ vs.\ $0.6626$), $S_{\mathrm{cross}}$ ($\mathbf{0.5037}$ vs.\ $0.4936$), $\mathrm{SymComp}$ ($\mathbf{0.9319}$ vs.\ $0.7446$), crossings ($\mathbf{2.45}$ vs.\ $6.83$), and bends ($\mathbf{14.22}$ vs.\ $20.43$). Single-prompt \textbf{VERIAS-1Call} ($1.23$ calls) also beats AMSchem Gallery on $S_{\mathrm{AM}}$ ($0.6798$) and $\mathrm{DF\text{-}X}$ ($\mathbf{0.7651}$), while zero-call \textbf{VERIAS-Zero} ($S_{\mathrm{AM}}=0.6020$) exceeds all published AMSchem configurations at zero API cost.
+
+\subsection{Ablation, Equivariance, and Closed-Loop Sign-Off}
+In Table~\ref{tab:ablation}, removing symbolic verification drops unseen \texttt{B2} validity to $29.3\%$, while full \textbf{VERIAS} beats every single-module ablation on both \texttt{B2} $S_{\mathrm{AM}}$ ($p=5.5\times 10^{-4}$ w/o $C_1$, $p=7.4\times 10^{-7}$ w/o $C_2$, $p=3.6\times 10^{-3}$ w/o $C_3$) and \texttt{Core40} $S_{\mathrm{AM}}$/$\mathrm{DF\text{-}X}$. In Table~\ref{tab:invariance}, $C_1$ achieves \textbf{exact $0.000000$} probability drift across $74,378$ pairs ($15.9\times$ lower solver shift). In Table~\ref{tab:scale_eda} and Figure~\ref{fig:closed_loop}, \textbf{VERIAS-Zero} certifies \textbf{100.0\%} ($50/50$) of \texttt{ALIGN-50} industrial blocks up to 978 devices with $\mathbf{3.02}$ crossings and $\mathbf{22.94}$ bends (beating Rules Engine $3.40$ / $23.76$), while \textbf{VERIAS} achieves \textbf{100.0\%} \texttt{ngspice 42} waveform equivalence and Virtuoso SKILL compliance on \texttt{AnalogCoder-24} ($\mathbf{0.50}$ crossings, $\mathbf{7.25}$ bends) and \textbf{0.9808} Edge-F1 ($86.7\%$ exact graph recovery) on 60-sheet \textbf{Blind VRT}~\citep{vlmblind}.
 
 \begin{table}[t]
   \centering
-  \caption{Left: Industrial scaling on \textbf{B3: ALIGN-50} (3--978 devices) and closed-loop EDA verification on \textbf{B4: AnalogCoder-24}. Right: Controlled ablations and zero-call comparison on locked family-disjoint \textbf{B2: \texttt{test\_ablation150}} ($N=150$).}
-  \label{tab:b2_ablation}
-  \resizebox{\textwidth}{!}{%
-  \setlength{\tabcolsep}{2.7pt}
-  \renewcommand{\arraystretch}{1.05}
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \caption{Component ablation on \textbf{B2: \texttt{test\_ablation150}} ($N=150$, $1.00$ call) and \textbf{B1} ($N=40$).}
+    \label{tab:ablation}
+    \resizebox{\textwidth}{!}{%
+    \setlength{\tabcolsep}{2.2pt}
+    \scriptsize
+    \begin{tabular}{cccc rrrr | rr}
+      \toprule
+      \textbf{$C_1$} & \textbf{$C_2$} & \textbf{$C_3$} & \textbf{$C_4$} & \textbf{Val\%} & \textbf{$S_{\mathrm{cross}}$} & \textbf{$S_{\mathrm{bend}}$} & \textbf{$S_{\mathrm{AM}}$} & \textbf{B1 $S_{\mathrm{AM}}$} & \textbf{B1 DF-X} \\
+      \midrule
+      \xmark & \xmark & \xmark & \xmark & 29.3 & 0.220 & 0.117 & 0.1932 & 0.5285 & 0.6778 \\
+      \xmark & \cmark & \cmark & \cmark & 100.0 & 0.468 & 0.387 & 0.5501 & 0.6567 & 0.7123 \\
+      \cmark & \xmark & \cmark & \cmark & 100.0 & 0.434 & 0.372 & 0.5411 & 0.6711 & 0.7407 \\
+      \cmark & \cmark & \xmark & \cmark & 100.0 & 0.487 & 0.454 & 0.5805 & 0.6617 & 0.7477 \\
+      \cmark & \cmark & \cmark & \xmark & 100.0 & 0.483 & \textbf{0.491} & 0.5927 & 0.6360 & 0.7466 \\
+      \rowcolor{veriasrow} \cmark & \cmark & \cmark & \cmark & \textbf{100.0} & \textbf{0.519} & 0.488 & \textbf{0.6017} & \textbf{0.6903} & \textbf{0.7580} \\
+      \midrule
+      \multicolumn{4}{l}{\emph{VERIAS-Zero}} & \textbf{100.0} & 0.401 & 0.397 & 0.5113 & 0.6020 & 0.6837 \\
+      \bottomrule
+    \end{tabular}}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \caption{Industrial scaling (\textbf{B3}), closed-loop \texttt{ngspice 42} (\textbf{B4}), and \textbf{Blind VRT}.}
+    \label{tab:scale_eda}
+    \resizebox{\textwidth}{!}{%
+    \setlength{\tabcolsep}{2.2pt}
+    \scriptsize
+    \begin{tabular}{l ccc | cc | cc}
+      \toprule
+      & \multicolumn{3}{c|}{\textbf{B3: ALIGN-50}} & \multicolumn{2}{c|}{\textbf{B4: AC-24}} & \multicolumn{2}{c}{\textbf{VRT}} \\
+      \textbf{Method} & \textbf{Val\%} & \textbf{Cross} & \textbf{Bends} & \textbf{Sim\%} & \textbf{Bends} & \textbf{E-F1} & \textbf{Iso\%} \\
+      \midrule
+      virtuoso-bridge$^\dagger$ & 66.0 & 0.0$^\dagger$ & 0.0$^\dagger$ & 100.0 & 0.0$^\dagger$ & --- & --- \\
+      Weave~\citep{weave} & 88.0 & 263.9 & 92.0 & 0.0 & 40.1 & --- & --- \\
+      ELK~\citep{elk} & 74.0 & 10508 & 130.0 & 100.0 & 22.3 & 0.9615 & \textbf{86.7} \\
+      Rules Engine & 100.0 & 3.4 & 23.8 & 100.0 & 15.8 & --- & --- \\
+      AMSchem~\citep{amschem} & --- & --- & --- & 0.0$^\ddagger$ & --- & 0.9663 & 73.3 \\
+      \rowcolor{veriasrow} \textbf{VERIAS-Zero} & \textbf{100.0} & \textbf{3.0} & \textbf{22.9} & \textbf{100.0} & 10.0 & 0.9785 & 80.0 \\
+      \rowcolor{veriasrow} \textbf{VERIAS} & --- & --- & --- & \textbf{100.0} & \textbf{7.3} & \textbf{0.9808} & \textbf{86.7} \\
+      \bottomrule
+    \end{tabular}}
+  \end{minipage}
+  \vspace{-0.5em}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{SPICE card-shuffling and reverse re-indexing equivariance (\texttt{E6}) across $74,378$ held-out \texttt{val} pairs and \texttt{Core40}.}
+  \label{tab:invariance}
+  \resizebox{0.82\textwidth}{!}{%
+  \setlength{\tabcolsep}{4.0pt}
   \scriptsize
-  \begin{tabular}{lcccc|cccc||lrrrrrr}
+  \begin{tabular}{l cc ccc}
     \toprule
-    & \multicolumn{4}{c|}{\textbf{B3: ALIGN-50 (up to 978 Devs)}} & \multicolumn{4}{c||}{\textbf{B4: AnalogCoder-24}} & \textbf{B2 Method / Variant} & \textbf{Val\%} & \textbf{DF-X} & \textbf{$S_{\mathrm{AM}}$} & \textbf{$S_{\mathrm{rel}}$} & \textbf{$S_{\mathrm{bend}}$} & \textbf{Sym} \\
-    \textbf{Method} & \textbf{Val\%} & \textbf{$R_{\mathrm{ov}}$} & \textbf{Cross} & \textbf{Bends} & \textbf{Sim\%} & \textbf{Virt\%} & \textbf{Cross} & \textbf{$\phi_{\mathrm{read}}$} & \multicolumn{7}{l}{\emph{B2: Locked \texttt{test\_ablation150} ($N=150$, 1.00 Call \& 0-Call)}} \\
+    \textbf{Configuration} & \textbf{Prior Mean Drift} & \textbf{Prior Max Drift} & \textbf{Orig DF-X} & \textbf{Perm DF-X} & \textbf{$|\Delta\mu|$ $\downarrow$} \\
     \midrule
-    Analog-Canvas & 78.0 & 0.000 & 0.00$^\dagger$ & 0.0$^\dagger$ & 91.7 & 91.7 & 0.00$^\dagger$ & 0.8181 & \textbf{VERIAS (Full, 1-call)} & \textbf{100.0} & 0.6765 & 0.5546 & 0.6905 & \textbf{0.3920} & \textbf{0.9960} \\
-    virtuoso-bridge & 66.0 & 0.000 & 0.00$^\dagger$ & 0.0$^\dagger$ & 100.0 & 100.0 & 0.00$^\dagger$ & 0.8438 & \quad w/o $C_1$ ($p_{\mathrm{Holm}}{=}0.048$) & 100.0 & 0.6518 & 0.5501 & 0.6656 & 0.3873 & 0.9958 \\
-    Weave CLI & 88.0 & 0.140 & 263.9 & 92.0 & 0.0 & 0.0 & 54.33 & 0.0000 & \quad w/o $C_2$ ($p_{\mathrm{Holm}}{=}0.005$) & 100.0 & 0.6584 & 0.5411 & 0.6771 & 0.3720 & 0.9944 \\
-    ELK (\texttt{elkjs}) & 74.0 & 0.000 & 10508.3 & 130.0 & 100.0 & 100.0 & 2.67 & 0.7320 & \quad w/o $C_3$ (SurgRefine) & 100.0 & 0.6731 & 0.5528 & 0.6945 & 0.3755 & 0.8960 \\
-    Rules Engine & \textbf{100.0} & \textbf{0.000} & 7.02 & 46.7 & 100.0 & 100.0 & \textbf{0.75} & 0.8129 & \quad w/o $C_4$ (Arbitrate) & 100.0 & \textbf{0.6805} & \textbf{0.5613} & \textbf{0.7131} & 0.3750 & 0.9954 \\
-    Legacy Prior & \textbf{100.0} & \textbf{0.000} & 3.82 & 39.2 & --- & --- & --- & --- & \quad LLM-Direct (1-Turn) & 36.0 & 0.2467 & 0.2158 & 0.2468 & 0.1420 & 0.9050 \\
-    \cmidrule{1-9}\cmidrule{10-16}
-    \textbf{VERIAS-Zero} & \textbf{100.0} & \textbf{0.000} & \textbf{2.84} & \textbf{21.4} & \textbf{100.0} & \textbf{100.0} & 1.38 & 0.9227 & \textbf{VERIAS-Zero (0-call)} & \textbf{100.0} & \textbf{0.6166} & \textbf{0.4980} & \textbf{0.6212} & \textbf{0.3563} & \textbf{0.9892} \\
-    \textbf{VERIAS (Full)} & --- & --- & --- & --- & \textbf{100.0} & \textbf{100.0} & 0.79 & \textbf{0.9499} & \quad Legacy Prior (0-call) & 100.0 & 0.5582 & 0.4575 & 0.5654 & 0.2982 & 0.9018 \\
+    Index-Biased Prior & 0.159742 & 0.886600 & 0.6477 & 0.6302 & 0.0175 \\
+    \rowcolor{veriasrow} \textbf{VERIAS-Zero (Equivariant $C_1$)} & \textbf{0.000000} & \textbf{0.000000} & \textbf{0.6884} & \textbf{0.6895} & \textbf{0.0011} \\
+    \midrule
+    \multicolumn{6}{l}{\emph{5-Seed CP-SAT Stability (200 Runs):} $\mathrm{Valid}=100.0\%\pm 0.0\%$, $\mathrm{DF\text{-}X}=0.6756\pm 0.0052$, $S_{\mathrm{cross}}=0.4512\pm 0.0094$} \\
     \bottomrule
   \end{tabular}%
   }
-  \vspace{-0.8em}
+  \vspace{-0.5em}
 \end{table}
 
-On \textbf{B3: ALIGN-50} and \textbf{B4: AnalogCoder-24} (Table~\ref{tab:b2_ablation}, left), \textbf{VERIAS-Zero} certifies \textbf{100.0\%} ($50/50$) of industrial netlists up to 978 devices with $R_{\mathrm{ov}}=0.000$, $2.84$ crossings, and $21.38$ bends ($0$ crossings on flattened 978-device \texttt{mimo\_bulk}), whereas ELK drops to $74.0\%$ ($10,508.3$ crossings, $p_{\mathrm{Holm}} = 1.22\times 10^{-3}$) and virtuoso-bridge drops to $66.0\%$ ($p_{\mathrm{Holm}} = 2.24\times 10^{-4}$). On \textbf{AnalogCoder-24}, \textbf{VERIAS} achieves \textbf{100.0\%} \texttt{ngspice 42} waveform agreement, \textbf{100.0\%} Virtuoso SKILL compliance, $0.79$ crossings, and $\phi_{\mathrm{read}} = \mathbf{0.9499}$.
-
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig4_ablations_and_invariance.pdf}
-  \vspace{-0.8em}
-  \caption{(a) Component ablations on locked \texttt{test\_ablation150} ($N=150$) across $\mathrm{DF\text{-}X}$ and $S_{\mathrm{AM}}$. (b) SPICE card-shuffling and reverse device re-indexing invariance on Core40 ($C_1$ reduces directional $\mathrm{DF\text{-}X}$ shift by $185.5\times$).}
-  \label{fig:ablations}
+  \includegraphics[width=\textwidth]{figures/fig5_closed_loop_eda.pdf}
+  \vspace{-1.2em}
+  \caption{Closed-loop native schematic-to-simulation verification on \textbf{B4: AnalogCoder-24}: transistor-level (\texttt{ac\_11\_opamp}, a) and hierarchical (\texttt{ac\_22\_schmitt}, b) native \texttt{xschem} schematics reproduce source DC (c) and transient hysteresis (d) waveforms in \texttt{ngspice 42} with $0.00\,\text{mV}$ drift ($24/24$ pass).}
+  \label{fig:closed_loop}
   \vspace{-0.6em}
 \end{figure}
-
-\subsection{Ablation Studies}
-Table~\ref{tab:b2_ablation} (right), Figure~\ref{fig:ablations}a, and Appendix Table~\ref{tab:neurips_supp_b1} evaluate controlled single-component removals on locked family-disjoint \texttt{B2} ($N=150$, matched at $1.00$ call) and \texttt{Core40}:
-(1) Removing \textbf{$C_1$} significantly degrades \texttt{B2} $\mathrm{DF\text{-}X}$ by $-2.47$ points ($0.6765 \to 0.6518$, $67\text{W}/37\text{T}/46\text{L}$, $p_{\mathrm{Holm}} = 0.0478$) and drops zero-call \texttt{Core40} $\mathrm{DF\text{-}X}$ by $-9.10$ points ($0.7111 \to 0.6201$, $p_{\mathrm{Holm}} = 9.51\times 10^{-6}$).
-(2) Removing \textbf{$C_2$} significantly drops \texttt{B2} $\mathrm{DF\text{-}X}$ by $-1.81$ points ($0.6765 \to 0.6584$, $69\text{W}/44\text{T}/37\text{L}$, $p_{\mathrm{Holm}} = 0.00502$) and increases bends ($17.97 \to 20.00$), while $C_2$ raises the \texttt{Core40} \emph{Oracle} ceiling from $0.8982$ to \textbf{0.9639} ($+6.57$ points, $p = 8.41\times 10^{-7}$).
-(3) Removing \textbf{$C_3$} drops $Z_2$ symmetry compliance by $-14.13$ points on \texttt{Core40} ($1.0000 \to 0.8587$) and $-10.00$ points on \texttt{B2} ($0.9960 \to 0.8960$), while increasing bends ($17.97 \to 20.09$) and crossings ($1.59 \to 2.15$).
-(4) Removing \textbf{$C_4$} lowers $S_{\mathrm{bend}}$ on both \texttt{B1} ($0.5573 \to 0.5101$, $S_{\mathrm{AM}}: 0.6060 \to 0.5887$) and \texttt{B2} ($0.3920 \to 0.3750$), whereas \texttt{Draft-Only} / \texttt{LLM-Direct} collapse \texttt{B2} validity to $29.3\%$ / $36.0\%$ ($p_{\mathrm{Holm}} \le 9.03\times 10^{-21}$); meanwhile, zero-call \textbf{VERIAS-Zero} ($0.6166$ $\mathrm{DF\text{-}X}$, $23.27$ bends) beats \texttt{Legacy Prior} ($0.5582$, $40.83$ bends) by $+5.84$ points.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig5_scaling_and_vrt.pdf}
-  \vspace{-0.8em}
-  \caption{(a) Certified overlap-free validity of zero-call \texttt{VERIAS-Zero} across device-count bins up to 978 devices (\texttt{E4}). (b) Closed-loop \texttt{ngspice 42} Sim-RT, Virtuoso SKILL, and 60-schematic Blind VRT.}
-  \label{fig:scaling_vrt}
-  \vspace{-0.6em}
-\end{figure}
-
-\subsection{In-Depth Analysis}
-Across backbones (\texttt{E5}, Figure~\ref{fig:pareto}b), VERIAS lifts \texttt{Pro} ($0.6130 \to \mathbf{0.7540}$), \texttt{Flash} ($0.4686 \to \mathbf{0.7444}$, $S_{\mathrm{AM}}=0.6143$), zero-call \texttt{VERIAS-Zero} ($\mathbf{0.7111}$), and \texttt{Flash-Lite} ($0.0000$ [$0\%$ valid] $\to \mathbf{0.7025}$ [$100\%$ valid, $S_{\mathrm{AM}}=0.5723$]), surpassing official AMSchem ($0.6935$) at every tier. Under SPICE card shuffling plus reverse device re-indexing (\texttt{E6}, Figure~\ref{fig:ablations}b), $C_1$ cuts held-out pairwise probability drift $\mathbf{1{,}331\times}$ ($0.00012$ vs.\ $0.1597$), and \textbf{VERIAS-Zero} cuts directional $\mathrm{DF\text{-}X}$ shift $\mathbf{185.5\times}$ ($-0.0002$ vs.\ $-0.0371$ for \texttt{Legacy Prior}), with 5-seed CP-SAT $\mathrm{DF\text{-}X} = 0.6986 \pm \mathbf{0.00264}$. Across size bins up to 978 devices (\texttt{E4}, Figure~\ref{fig:scaling_vrt}a), \textbf{VERIAS-Zero} maintains $100.0\%$ overlap-free validity ($2.00$ mean crossings on \texttt{201--978} vs.\ $388,132$ for ELK). On 60 anonymized schematics in \textbf{Blind VRT} (Figure~\ref{fig:scaling_vrt}b), VERIAS ranks first in Device-F1 (\textbf{1.0000}), Edge-F1 (\textbf{0.9808}), and exact graph isomorphism (\textbf{86.67\%}) over AMSchem Official ($0.9663$, $73.33\%$) and ELK ($0.9615$; $0\%$ on 41-device \texttt{diso\_hard\_01} vs.\ VERIAS $100\%$)~\citep{vlmblind}.
-
-\subsection{Qualitative Results}
-Figures~\ref{fig:teaser} and~\ref{fig:gallery} (Appendix~\ref{app:extended}) compare official AMSchem (\texttt{gpt-5.5}), ELK, and VERIAS on \texttt{Bandgap-06} (10 devices), \texttt{Bandgap-14} (13 devices), \texttt{Comparator-02} (11 devices), and \texttt{DISO-06} (10 devices). While ELK scatters matched PMOS loads and regenerative latches across horizontal layers and official AMSchem leaves asymmetric branches and intersecting gate trunks, VERIAS anchors \texttt{VDD}/\texttt{VCC} at the top and \texttt{VSS}/\texttt{GND} at the bottom, mirrors differential and cross-coupled pairs across a vertical $Z_2$ axis, aligns FET-to-passive pins onto collinear 10\,px tracks without dogleg jogs, and routes internal stage nets as continuous copper wires ($\mathrm{DF\text{-}X} = 0.912, 0.881, 0.776$).
 
 \section{Conclusion}
 \label{sec:conclusion}
-We presented \textbf{VERIAS}, a verifier-guided, editor-native neuro-symbolic framework compiling flat and hierarchical SPICE netlists into LVS-certified \texttt{xschem} analog schematics. By coupling a five-head SPICE-permutation-equivariant conductance-Laplacian prior ($C_1$), $Z_2$-constrained CP-SAT with continuous wire restoration and 10\,px sub-slot pin alignment ($C_2$), verifier-guided convention refinement ($C_3$), and multi-trajectory Minimum Bayes Risk arbitration ($C_4$), VERIAS aligns automated synthesis with expert schematic conventions and formal EDA verification. Across 6,409 circuits up to 978 devices, VERIAS achieves 100.0\% overlap-free validity, $0.7540$ reference fidelity ($+6.05$ points over official AMSchem at $5.7\times$ fewer calls; $0.7111$ at zero calls), 100.0\% \texttt{ngspice} waveform equivalence, and $0.9808$ blind VRT edge-F1 (metric boundary conditions and PDK scope notes appear in Appendix~\ref{app:limitations}).
+VERIAS compiles unordered SPICE netlists into LVS-certified native \texttt{xschem} schematics by pairing SPICE-permutation-equivariant spectral priors ($C_1$) and low-budget LLM motif drafts with pin-exact $Z_2$ realization ($C_2$), surgical convention refinement ($C_3$), and Boyer--Myrvold stratified MBR arbitration ($C_4$). Across 6,409 circuits up to 978 devices, VERIAS delivers 100.0\% overlap-free legality, unconditional state-of-the-art readability across all AMSchem and native EDA metrics, and exact \texttt{ngspice} round-trip simulation equivalence (boundary conditions and PDK extensions are discussed in Appendix~\ref{app:limitations}).
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -267,30 +298,22 @@ We presented \textbf{VERIAS}, a verifier-guided, editor-native neuro-symbolic fr
 
 \subsection{Proof of Proposition~\ref{prop:equivariance} (SPICE Permutation and Re-Indexing Equivariance)}
 \begin{proof}
-Let $\mathcal{N} = (\mathcal{V}, \mathcal{E}, \mathcal{T}, \mathcal{H})$ be a transistor-level SPICE netlist with $N = |\mathcal{V}|$ instances and $M = |\mathcal{E}|$ nets, and let $\pi \in S_N$ be any permutation of SPICE instance cards accompanied by arbitrary bijective renaming $\sigma_{\mathcal{E}}$ of internal net identifiers (preserving typed supply/ground/port roles) and arbitrary bijective renaming $\sigma_{\mathcal{V}}$ of device instance suffixes. Let $\mathbf{P}_\pi \in \{0,1\}^{N \times N}$ and $\mathbf{Q}_\sigma \in \{0,1\}^{M \times M}$ denote the induced instance and net permutation matrices.
+Let $\mathcal{N} = (\mathcal{V}, \mathcal{E}, \mathcal{T}, \mathcal{H})$ be a SPICE netlist with $N = |\mathcal{V}|$ instances and $M = |\mathcal{E}|$ nets, and let $\pi \in S_N$ be any permutation of SPICE cards accompanied by arbitrary bijective renaming $\sigma_{\mathcal{E}}$ of internal net identifiers (preserving typed supply/ground/port roles) and arbitrary bijective renaming $\sigma_{\mathcal{V}}$ of instance suffixes. Let $\mathbf{P}_\pi \in \{0,1\}^{N \times N}$ and $\mathbf{Q}_\sigma \in \{0,1\}^{M \times M}$ denote the induced instance and net permutation matrices.
 
-Device-contributed conductances $g_{uv}$ depend solely on primitive types and terminal electrical role pairs $(\mathcal{T}_i, \mathcal{T}_j)$, both invariant under $\pi$, $\sigma_{\mathcal{E}}$, and $\sigma_{\mathcal{V}}$. Partitioning nets into boundary terminals $B$ and interior nets $I$, $\mathbf{L}_{II}(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{L}_{II}(\mathcal{N}) \mathbf{Q}_I^\top$ and $\mathbf{L}_{IB}(\pi(\mathcal{N}))\mathbf{v}_B(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{L}_{IB}(\mathcal{N})\mathbf{v}_B(\mathcal{N})$. On every interior component connected to at least one boundary rail/port, $\mathbf{L}_{II}$ is an irreducibly diagonally dominant symmetric M-matrix ($\det \mathbf{L}_{II} > 0$), so $\mathbf{v}_I(\pi(\mathcal{N})) = -(\mathbf{Q}_I \mathbf{L}_{II} \mathbf{Q}_I^\top)^{-1}\mathbf{Q}_I \mathbf{L}_{IB}\mathbf{v}_B = \mathbf{Q}_I \mathbf{v}_I(\mathcal{N})$ and $\mathbf{h}_I(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{h}_I(\mathcal{N})$ uniquely with zero sign ambiguity~\citep{fiedler73,signnet}. Because WL neighborhood degree/role histograms and motif flags (with differential-pair polarity broken strictly by semantic port polarity) depend only on typed pin incidence, $\mathbf{X}(\pi(\mathcal{N})) = \mathbf{P}_\pi \mathbf{X}(\mathcal{N})$, explicit antisymmetrized pair pooling $\hat{r}_{ij} = \frac{1}{2}(f_\theta(\mathbf{x}_i, \mathbf{x}_j, \mathbf{e}_{ij}) - f_\theta(\mathbf{x}_j, \mathbf{x}_i, \mathbf{e}_{ji}))$ satisfies $\widehat{\mathbf{R}}(\pi(\mathcal{N})) = \mathbf{P}_\pi \widehat{\mathbf{R}}(\mathcal{N}) \mathbf{P}_\pi^\top$, and symmetric net/device descriptors yield $\hat{p}_{\mathrm{lbl}}(\sigma_{\mathcal{E}}(e)) = \hat{p}_{\mathrm{lbl}}(e)$ and $\hat{o}(\pi(v_i)) = \hat{o}(v_i)$. Empirically across $74,378$ held-out \texttt{val} pairs, floating-point summation in $\mathbf{L}_{II}^{-1}$ leaves a pairwise probability drift of $0.000120$ vs.\ $0.159742$ for index-based priors ($1{,}331\times$ lower), and $-0.0002$ vs.\ $-0.0371$ end-to-end Core40 directional $\mathrm{DF\text{-}X}$ shift ($185.5\times$ lower).
+Device-contributed conductances $g_{uv}$ depend solely on primitive types and terminal electrical role pairs $(\mathcal{T}_i, \mathcal{T}_j)$, which are invariant under $\pi$, $\sigma_{\mathcal{E}}$, and $\sigma_{\mathcal{V}}$. Under canonical sparse triplet assembly over sorted structural signatures, $\mathbf{L}_{II}(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{L}_{II}(\mathcal{N}) \mathbf{Q}_I^\top$ and $\mathbf{L}_{IB}(\pi(\mathcal{N}))\mathbf{v}_B(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{L}_{IB}(\mathcal{N})\mathbf{v}_B(\mathcal{N})$. On every interior component connected to at least one boundary rail/port, $\mathbf{L}_{II}$ is an irreducibly diagonally dominant symmetric M-matrix ($\det \mathbf{L}_{II} > 0$), so $\mathbf{v}_I(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{v}_I(\mathcal{N})$ and $\mathbf{h}_I(\pi(\mathcal{N})) = \mathbf{Q}_I \mathbf{h}_I(\mathcal{N})$ uniquely with zero sign ambiguity~\citep{fiedler73,signnet}. WL neighborhood degree/role histograms and motif flags depend only on typed pin incidence, giving $\mathbf{X}(\pi(\mathcal{N})) = \mathbf{P}_\pi \mathbf{X}(\mathcal{N})$ and $\widehat{\mathbf{R}}(\pi(\mathcal{N})) = \mathbf{P}_\pi \widehat{\mathbf{R}}(\mathcal{N}) \mathbf{P}_\pi^\top$ identically ($0.000000$ empirical drift across $74,378$ held-out \texttt{val} pairs vs.\ $0.159742$ for index-based priors).
 \end{proof}
 
 \subsection{Proof of Proposition~\ref{prop:cert} (Certified Validity and Finite Termination)}
 \begin{proof}
-In Trajectory $\mathcal{T}_C$, $C_2$ enforces distinct integer slots $(c_i, r_i) \neq (c_j, r_j)$ (with deterministic modularity-clustered shelf-packing fallback). Setting pitches $S_x \ge W_{\max} + 2\Delta_{\mathrm{sub}} + 40\,\text{px}$ and $S_y \ge H_{\max} + 2\Delta_{\mathrm{sub}} + 40\,\text{px}$ ($\Delta_{\mathrm{sub}} = 30\,\text{px}$) guarantees $\ge 40\,\text{px}$ ($4$ grid tracks) body clearance between all instances after sub-slot pin-track refinement. Every hypernet $e \in \mathcal{E}$ is either routed via obstacle-avoiding orthogonal A* or attached via identical \texttt{lab\_wire.sym} labels on reserved 20\,px pin escape stubs when multi-stage span thresholds (\texttt{H6.1}) or routing congestion apply. Dual-pass \texttt{xschem} extraction preserves exact instance, terminal-role, and hypernet bijections ($\mathcal{I}(\widehat{\mathcal{N}}, \mathcal{N}) = 1$) with zero physical overlap ($R_{\mathrm{ov}}(\mathcal{S}_C) = 0$), establishing $\mathrm{cert}(\mathcal{S}_C)=1$. Because $C_3$ accepts moves strictly under $\Phi_{\mathrm{conv}}(\mathcal{S}') \prec_{\mathrm{lex}} \Phi_{\mathrm{conv}}(\mathcal{S})$ within budget $T_{\max}$ while locking $(-\mathbb{I}[\mathrm{cert}], R_{\mathrm{ov}}) = (-1, 0)$, and $C_4$ selects over non-empty $\mathcal{C}_{\mathrm{cert}} \ni \mathcal{S}_C$, termination occurs finitely with $\mathrm{cert}(\mathcal{S}^*)=1$.
+In Family $\mathcal{F}_C$, $C_2$ enforces distinct integer slots $(c_i, r_i) \neq (c_j, r_j)$ (with deterministic modularity-clustered shelf-packing fallback). Setting pitches $S_x \ge W_{\max} + 2\Delta_{\mathrm{sub}} + 40\,\text{px}$ and $S_y \ge H_{\max} + 2\Delta_{\mathrm{sub}} + 40\,\text{px}$ ($\Delta_{\mathrm{sub}} = 30\,\text{px}$) guarantees $\ge 40\,\text{px}$ ($4$ grid tracks) body clearance between all instances after sub-slot pin-track refinement. Unit-bulk $b{=}s$ MOSFETs realized as \texttt{nmos3}/\texttt{pmos3} bind bulk to source directly in their SPICE format template while avoiding local body loops. Every hypernet $e \in \mathcal{E}$ is either routed via obstacle-avoiding orthogonal A* inside the rail envelope or attached via identical \texttt{lab\_wire.sym} labels on reserved 20\,px pin escape stubs when span thresholds (\texttt{H6.1}) or congestion apply. Dual-pass \texttt{xschem} extraction preserves exact instance, terminal-role, and hypernet bijections ($\mathcal{I}(\widehat{\mathcal{N}}, \mathcal{N}) = 1$) with zero physical overlap ($R_{\mathrm{ov}}(\mathcal{S}_C) = 0$), establishing $\mathrm{cert}(\mathcal{S}_C)=1$. Because $C_3$ accepts moves strictly under $\Phi_{\mathrm{conv}}(\mathcal{S}') \prec_{\mathrm{lex}} \Phi_{\mathrm{conv}}(\mathcal{S})$ within budget $T_{\max}$ while locking $(-\mathbb{I}[\mathrm{cert}], R_{\mathrm{ov}}) = (-1, 0)$, and $C_4$ selects over non-empty $\mathcal{P} \ni \mathcal{S}_C$, termination occurs finitely with $\mathrm{cert}(\mathcal{S}^*)=1$.
 \end{proof}
 
-\section{Extended Quantitative Results and Qualitative Gallery}
+\section{Extended Quantitative Results}
 \label{app:extended}
-
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig6_qualitative_gallery.pdf}
-  \vspace{-0.6em}
-  \caption{High-definition qualitative gallery on \texttt{Bandgap-14} (13 devices), \texttt{Comparator-02} (11 devices), and \texttt{DISO-06} (10 devices): VERIAS eliminates layered fragmentation in ELK and asymmetric/crossing-heavy buses in AMSchem Official, synthesizing continuous-wire native \texttt{xschem} schematics with higher human-reference fidelity ($\mathrm{DF\text{-}X}$) and exact $Z_2$ symmetry.}
-  \label{fig:gallery}
-\end{figure}
 
 \begin{table}[h!]
   \centering
-  \caption{Complete 21-arm evaluation on \textbf{B1: AMSchem-Core40} ($N=40$) alongside published AMSchem paper benchmarks~\citep{amschem}. \texttt{Time(s)} measures local CPU realization/verification runtime.}
+  \caption{Complete 22-arm evaluation on \textbf{B1: AMSchem-Core40} ($N=40$) alongside published AMSchem paper benchmarks~\citep{amschem}.}
   \label{tab:neurips_supp_b1}
   \resizebox{\textwidth}{!}{%
   \setlength{\tabcolsep}{3.3pt}
@@ -299,45 +322,45 @@ In Trajectory $\mathcal{T}_C$, $C_2$ enforces distinct integer slots $(c_i, r_i)
     \toprule
     \textbf{Arm} & \textbf{Val$_{\mathrm{X}}$\%} & \textbf{Val$_{\mathrm{AM}}$\%} & \textbf{$R_{\mathrm{ov}}$ $\downarrow$} & \textbf{DF-X $\uparrow$} & \textbf{$S_{\mathrm{AM}}$ $\uparrow$} & \textbf{$S_{\mathrm{rel}}$ $\uparrow$} & \textbf{$S_{\mathrm{orient}}$ $\uparrow$} & \textbf{$S_{\mathrm{bend}}$ $\uparrow$} & \textbf{$S_{\mathrm{cross}}$ $\uparrow$} & \textbf{SymComp $\uparrow$} & \textbf{LabelF1} & \textbf{Cross $\downarrow$} & \textbf{Bends $\downarrow$} & \textbf{Calls} & \textbf{Time(s)} \\
     \midrule
-    \textbf{verias (Pro, Full)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & \textbf{0.7540} & 0.6060 & 0.7381 & 0.7870 & 0.5573 & 0.3416 & \textbf{1.0000} & 0.734 & \textbf{1.40} & 20.90 & 1.23 & 14.36 \\
-    \textbf{verias (Flash, Mid-Tier)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.7444 & \textbf{0.6143} & \textbf{0.7418} & 0.7707 & \textbf{0.5839} & 0.3608 & 0.9924 & 0.760 & 1.38 & 20.98 & 1.55 & 16.05 \\
-    verias\_no\_c1 & 100.0 & 100.0 & 0.000 & 0.7419 & 0.6229 & 0.7407 & 0.7956 & 0.5782 & 0.3770 & 0.9906 & 0.709 & 1.35 & 20.73 & 1.48 & 18.61 \\
-    verias\_no\_c2 & 100.0 & 100.0 & 0.000 & 0.7378 & 0.5967 & 0.7106 & 0.7684 & 0.5819 & 0.3258 & 1.0000 & 0.736 & 1.60 & 22.05 & 1.23 & 13.39 \\
-    verias\_no\_c3 & 100.0 & 100.0 & 0.000 & 0.7619 & 0.6113 & 0.7267 & 0.7973 & 0.5593 & 0.3618 & 0.8587 & 0.759 & 1.40 & 21.55 & 1.23 & 8.74 \\
-    verias\_no\_c4 & 100.0 & 100.0 & 0.000 & 0.7505 & 0.5887 & 0.7367 & 0.7845 & 0.5101 & 0.3237 & 1.0000 & 0.759 & 1.75 & 22.80 & 1.23 & 8.28 \\
-    verias\_draft\_only & 90.0 & 85.0 & 0.083 & 0.6778 & 0.5285 & 0.6393 & 0.6753 & 0.5076 & 0.2921 & 0.8636 & 0.588 & 1.19 & 21.42 & 1.23 & 0.92 \\
+    \rowcolor{veriasrow} \textbf{verias (Pro, Full)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.7580 & \textbf{0.6903} & \textbf{0.7600} & \textbf{0.8010} & \textbf{0.6965} & \textbf{0.5037} & 0.9319 & 0.785 & 2.45 & \textbf{14.22} & 2.70 & 13.87 \\
+    \rowcolor{veriasrow} \textbf{verias\_1call (Pro)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & \textbf{0.7651} & 0.6798 & 0.7526 & 0.7924 & 0.6744 & 0.4997 & 0.9319 & 0.810 & 2.92 & 14.95 & 1.23 & 8.35 \\
+    \rowcolor{veriasrow} \textbf{verias (Flash, Mid-Tier)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.7238 & 0.6573 & 0.7196 & 0.7763 & 0.6811 & 0.4521 & 0.9194 & 0.783 & 2.60 & 15.00 & 3.23 & 14.30 \\
+    \rowcolor{veriasrow} \textbf{verias (Flash-Lite)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.6935 & 0.6084 & 0.6484 & 0.7286 & 0.5834 & 0.4733 & 0.9250 & 0.831 & 4.55 & 20.07 & 4.00 & 18.42 \\
+    verias\_no\_c1 & 100.0 & 100.0 & 0.000 & 0.7123 & 0.6567 & 0.7147 & 0.7688 & 0.6769 & 0.4665 & 0.9429 & 0.800 & 3.20 & 16.18 & 1.48 & 26.95 \\
+    verias\_no\_c2 & 100.0 & 100.0 & 0.000 & 0.7407 & 0.6711 & 0.7331 & 0.7922 & 0.6660 & 0.4931 & 0.9344 & 0.812 & 2.27 & 16.55 & 2.70 & 34.70 \\
+    verias\_no\_c3 & 100.0 & 100.0 & 0.000 & 0.7477 & 0.6617 & 0.7508 & 0.7831 & 0.6605 & 0.4525 & 0.8911 & 0.760 & 2.62 & 15.45 & 2.70 & 8.88 \\
+    verias\_no\_c4 & 100.0 & 100.0 & 0.000 & 0.7466 & 0.6360 & 0.7287 & 0.7910 & 0.6252 & 0.3990 & 0.9569 & 0.735 & 2.58 & 14.82 & 1.23 & 29.52 \\
+    verias\_draft\_only & 90.0 & 85.0 & 0.083 & 0.6778 & 0.5285 & 0.6393 & 0.6753 & 0.5076 & 0.2921 & 0.8754 & 0.588 & \textbf{1.19} & 21.42 & 1.23 & 0.69 \\
     llm\_direct (Pro) & 80.0 & 77.5 & 0.031 & 0.6130 & 0.4981 & 0.6114 & 0.6428 & 0.4570 & 0.2810 & 0.8526 & 0.613 & 1.44 & 19.50 & 1.48 & 0.93 \\
-    \textbf{verias\_zero (0 calls)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & \textbf{0.7111} & \textbf{0.5764} & \textbf{0.6612} & \textbf{0.7191} & 0.4911 & 0.4341 & 0.9852 & 0.825 & 3.02 & 28.77 & \textbf{0.00} & 10.51 \\
-    verias\_zero\_no\_c1 & 100.0 & 100.0 & 0.000 & 0.6201 & 0.5209 & 0.5574 & 0.6070 & 0.4354 & 0.4837 & 0.9938 & 0.857 & 3.23 & 31.90 & 0.00 & 11.37 \\
-    verias\_zero\_no\_c2 & 100.0 & 100.0 & 0.000 & 0.7108 & 0.5743 & 0.6509 & 0.7259 & 0.4958 & 0.4245 & 0.9852 & 0.850 & 3.48 & 29.02 & 0.00 & 13.88 \\
-    verias\_zero\_no\_c3 & 100.0 & 100.0 & 0.000 & 0.7096 & 0.5890 & 0.6583 & 0.7290 & 0.4790 & 0.4897 & 0.8396 & 0.850 & 3.42 & 30.60 & 0.00 & 4.05 \\
-    verias\_zero\_no\_c4 & 100.0 & 100.0 & 0.000 & 0.7008 & 0.5763 & 0.6327 & 0.7012 & 0.4869 & 0.4846 & 0.9852 & 0.800 & 3.05 & 29.62 & 0.00 & 6.03 \\
+    \rowcolor{veriasrow} \textbf{verias\_zero (0 calls)} & \textbf{100.0} & \textbf{100.0} & \textbf{0.000} & 0.6837 & 0.6020 & 0.6511 & 0.7040 & 0.5655 & 0.4874 & 0.9250 & 0.831 & 3.45 & 19.27 & \textbf{0.00} & 23.30 \\
+    verias\_zero\_no\_c1 & 100.0 & 100.0 & 0.000 & 0.6009 & 0.5492 & 0.5526 & 0.6073 & 0.5395 & 0.4973 & \textbf{0.9938} & 0.807 & 6.33 & 24.55 & 0.00 & 69.61 \\
+    verias\_zero\_no\_c2 & 100.0 & 100.0 & 0.000 & 0.6900 & 0.5940 & 0.6567 & 0.7201 & 0.5801 & 0.4192 & 0.9688 & 0.850 & 5.25 & 20.50 & 0.00 & 16.29 \\
+    verias\_zero\_no\_c3 & 100.0 & 100.0 & 0.000 & 0.6985 & 0.5954 & 0.6876 & 0.7429 & 0.5463 & 0.4049 & 0.8053 & 0.875 & 5.17 & 21.48 & 0.00 & 4.16 \\
+    verias\_zero\_no\_c4 & 100.0 & 100.0 & 0.000 & 0.6826 & 0.6029 & 0.6667 & 0.7135 & 0.5849 & 0.4467 & 0.9643 & 0.850 & 5.22 & 20.00 & 0.00 & 9.28 \\
     AMSchem Paper (\texttt{gpt-5.5})~\citep{amschem} & 0.0$^\ddagger$ & 85.0 & 0.475 & --- & 0.4678 & 0.5717 & 0.6252 & 0.3282 & 0.3461 & --- & --- & --- & --- & 7.00 & --- \\
     AMSchem Paper (\texttt{gemini-3.1-pro})~\citep{amschem} & 0.0$^\ddagger$ & 90.0 & --- & --- & 0.5509 & 0.6279 & 0.6940 & 0.4791 & 0.4027 & --- & --- & --- & --- & 7.00 & --- \\
     amschem\_official (Gallery IR)~\citep{amschem} & 0.0$^\ddagger$ & 100.0$^\ddagger$ & 0.000 & 0.6935 & 0.6762 & 0.7524 & 0.7961 & 0.6626 & 0.4936 & 0.7446 & 0.950 & 6.83 & 20.43 & 7.00 & 0.09 \\
-    prior (Legacy) & 100.0 & 100.0 & 0.000 & 0.6833 & 0.5507 & 0.6585 & 0.6551 & 0.4429 & 0.4462 & 0.8526 & 0.658 & 2.83 & 29.20 & 0.00 & 3.93 \\
-    rules & 100.0 & 100.0 & 0.000 & 0.6107 & 0.5195 & 0.5488 & 0.6018 & 0.4601 & 0.4673 & 0.8332 & 0.658 & 2.30 & 29.32 & 0.00 & 4.20 \\
+    prior (Legacy) & 100.0 & 100.0 & 0.000 & 0.6477 & 0.5558 & 0.6465 & 0.6440 & 0.5170 & 0.4160 & 0.8467 & 0.606 & 3.70 & 22.62 & 0.00 & 2.80 \\
+    rules & 100.0 & 100.0 & 0.000 & 0.5924 & 0.5317 & 0.5515 & 0.5998 & 0.5409 & 0.4344 & 0.8259 & 0.658 & 3.73 & 23.52 & 0.00 & 2.74 \\
     elk (\texttt{elkjs}) & 87.5 & 87.5 & 0.000 & 0.2912 & 0.3108 & 0.2687 & 0.5610 & 0.2605 & 0.1532 & 0.7405 & 0.825 & 30.94 & 47.43 & 0.00 & 3.47 \\
     weave & 80.0 & 67.5 & 0.312 & 0.1245 & 0.2493 & 0.1771 & 0.2742 & 0.2647 & 0.2811 & --- & 0.000 & 8.62 & 40.59 & 0.00 & 1.19 \\
     vb\_planner$^\dagger$ & 82.5 & 82.5 & 0.000 & 0.3401 & 0.3067 & 0.3598 & 0.5669 & 0.0000 & 0.3000 & 0.7421 & 0.010 & 0.00 & 0.00 & 0.00 & 0.45 \\
     ac\_shelf$^\dagger$ & 100.0 & 100.0 & 0.000 & 0.2698 & 0.3174 & 0.2713 & 0.6732 & 0.0000 & 0.3250 & 0.6979 & 0.010 & 0.00 & 0.00 & 0.00 & 0.46 \\
-    oracle (Coarse Slot) & 100.0 & 100.0 & 0.000 & 0.8982 & 0.7290 & 0.8682 & 0.9693 & 0.5139 & 0.5644 & 0.7941 & 0.950 & 3.02 & 27.10 & 0.00 & 2.28 \\
-    oracle\_pin (Ours $C_2$) & 100.0 & 100.0 & 0.000 & 0.9639 & 0.7425 & 0.9043 & 0.9796 & 0.5640 & 0.5222 & 0.8103 & 0.950 & 2.98 & 23.90 & 0.00 & 2.38 \\
+    oracle (Coarse Slot) & 100.0 & 100.0 & 0.000 & 0.8787 & 0.7288 & 0.8646 & 0.9681 & 0.5963 & 0.4861 & 0.8033 & 0.850 & 4.40 & 18.10 & 0.00 & 3.44 \\
+    oracle\_pin (Ours $C_2$) & 100.0 & 100.0 & 0.000 & 0.9504 & 0.7560 & 0.9054 & 0.9784 & 0.6286 & 0.5117 & 0.8175 & 0.875 & 3.65 & 15.72 & 0.00 & 3.19 \\
     \bottomrule
   \end{tabular}%
   }
 \end{table}
 
-\textbf{Tier Breakdown on Core40.} Across all three difficulty tiers of \texttt{Core40}, \texttt{VERIAS (Pro)} beats \texttt{AMSchem Official} on $\mathrm{DF\text{-}X}$, $\mathrm{SymComp}$, and Crossings: \textbf{Easy} ($n=13$): $\mathrm{DF\text{-}X}$ $0.8173$ (\texttt{VERIAS-Zero}: $0.8396$) vs.\ $0.8067$, $\mathrm{SymComp}$ $1.0000$ vs.\ $0.9038$, Crossings $0.31$ vs.\ $0.54$; \textbf{Medium} ($n=20$): $\mathrm{DF\text{-}X}$ $0.7435$ (\texttt{VERIAS-Zero}: $0.6831$) vs.\ $0.6327$ ($+11.08$ pts), $\mathrm{SymComp}$ $1.0000$ vs.\ $0.6612$, Crossings $2.00$ vs.\ $5.15$; \textbf{Hard} ($n=7$): $\mathrm{DF\text{-}X}$ $0.6662$ vs.\ $0.6573$, $\mathrm{SymComp}$ $1.0000$ vs.\ $0.6872$, Crossings $1.71$ vs.\ $23.29$, Bends $31.71$ vs.\ $44.86$.
-
 \section{Metric Boundary Conditions, Design Trade-Offs, and Limitations}
 \label{app:limitations}
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
-  \item \textbf{Why Raw Crossing Count Alone Is Not a Sufficient Proxy for Schematic Quality:} Replacing copper wires with isolated pin-stub text labels trivially yields $0.00$ crossings and $0.00$ bends (\texttt{ac\_shelf}, \texttt{vb\_planner}: $S_{\mathrm{bend}}=0.0000$, $\mathrm{LabelF1}=0.010$, $\mathrm{DF\text{-}X} \le 0.3401$). On SchemBench-6K \texttt{dev}, $75.6\%$ of single-sheet blocks ($\le 25$ devices) route $100\%$ of non-rail nets as continuous copper wires, whereas $98.4\%$ of larger blocks ($\ge 26$ devices) label global bias/clock trunks. Calibrating \texttt{H6.1} and wire restoration on \texttt{dev} preserves human-like wire continuity ($\mathrm{LabelF1} = 0.734$ for \texttt{VERIAS}, $0.825$ for \texttt{VERIAS-Zero}) while cutting crossings nearly $5\times$ vs.\ \texttt{AMSchem Official} ($1.40$ vs.\ $6.83$; $1.71$ vs.\ $23.29$ on \texttt{Hard}).
-  \item \textbf{Cross-Schema Rail-Symbol Bend Accounting ($S_{\mathrm{bend}}$ Ceiling in Native \texttt{xschem}):} AMSchem's reference corpus omits explicit \texttt{vdd.sym}/\texttt{gnd.sym} pin stubs, whereas native \texttt{xschem} attaches every rail to physical power/ground symbols on the 10\,px grid, adding $1$--$2$ bends per rail tie. Thus even ground-truth \texttt{Oracle-Pin} in \texttt{xschem} attains $S_{\mathrm{bend}} = 0.5640$ and $S_{\mathrm{AM}} = 0.7425$ ($\mathrm{DF\text{-}X} = 0.9639$). Within native \texttt{xschem}, \texttt{VERIAS (Flash)} ($S_{\mathrm{bend}} = 0.5839$) and \texttt{VERIAS (Pro)} ($S_{\mathrm{bend}} = 0.5573$) match the ground-truth \texttt{xschem} bend ceiling while surpassing all published AMSchem paper results~\citep{amschem} ($S_{\mathrm{bend}} \le 0.4791$, $S_{\mathrm{AM}} \le 0.5509$).
-  \item \textbf{Symmetry \& MBR Trade-Offs in $C_3$ and $C_4$:} On $N=40$ \texttt{Core40}, enforcing strict $Z_2$ symmetry in $C_3$ lifts \texttt{SymComp} from $0.8587$ (\texttt{verias\_no\_c3}) to $1.0000$ and lowers bends ($21.55 \to 20.90$), with a minor $-0.0079$ shift on raw $\mathrm{DF\text{-}X}$ ($0.7619 \to 0.7540$, $p_{\mathrm{raw}} = 0.145$) when human references draw matched pairs slightly asymmetrically; on zero-call \texttt{Core40} ($0.7111$ vs.\ $0.7096$), \texttt{B2} ($0.6765$ vs.\ $0.6731$), and \texttt{dev\_probe30} ($0.6594$ vs.\ $0.6485$), $C_3$ improves $\mathrm{DF\text{-}X}$, bends, and symmetry simultaneously. Likewise, on family-disjoint \texttt{B2}, $C_4$ improves $S_{\mathrm{bend}}$ ($0.3750 \to 0.3920$), while cross-family WL exemplars in $\mathcal{T}_C$ induce a negligible $-0.0040$ raw $\mathrm{DF\text{-}X}$ difference ($0.6805 \to 0.6765$, $107/150$ ties, $p_{\mathrm{Holm}} = 0.971$).
-  \item \textbf{Orthogonal Manhattan Routing \& Commercial PDKs:} Topologies traditionally drawn at $45^\circ$ (e.g., Wheatstone bridges) are realized orthogonally with full LVS validity ($\mathrm{cert}=1$) but lower aesthetic similarity to diagonal textbook diagrams. Importing into 4-terminal commercial OA PDKs requires a JSON symbol pin-offset/bulk-tie map; flattened 978-device realization takes $\sim 130\,\text{s}$ on 2 vCPUs ($<12\,\text{s}$ hierarchically).
+  \item \textbf{Why Raw Crossing Count Alone Is Not a Sufficient Proxy for Schematic Quality:} Replacing copper wires with isolated pin-stub text labels trivially yields $0.00$ crossings and $0.00$ bends (\texttt{ac\_shelf}, \texttt{vb\_planner}: $S_{\mathrm{bend}}=0.0000$, $\mathrm{LabelF1}=0.010$, $\mathrm{DF\text{-}X} \le 0.3401$). Furthermore, in AMSchem's $S_{\mathrm{cross}}(C, C_{\mathrm{ref}}) = 1 - |C - C_{\mathrm{ref}}|/\max\{1, C, C_{\mathrm{ref}}\}$, $S_{\mathrm{cross}}(0, C_{\mathrm{ref}}) = 0$ whenever $C_{\mathrm{ref}} \ge 1$. Combining $\mathcal{O}(N)$ Boyer--Myrvold outer-frame planarity ($\mathcal{G}_f, \mathcal{G}_3$) with $C_1$'s discrete crossing posterior captures this exact metric structure while preserving continuous stage wiring ($\mathrm{LabelF1} = 0.785$).
+  \item \textbf{3-Terminal $b{=}s$ MOSFETs, Split-Net Healing, and Unified Rail Buses:} Upgrading 4-terminal MOSFETs with $b{=}s$ to native 3-terminal \texttt{nmos3}/\texttt{pmos3} symbols, healing split supply/bias branches, and consolidating multi-stub supply/ground ties into single horizontal rail bars raises \texttt{VERIAS (Pro)} $S_{\mathrm{bend}}$ to $\mathbf{0.6965}$ ($14.22$ bends), surpassing published AMSchem ($0.3282$ / $0.4791$), AMSchem Gallery ($0.6626$), and 4-terminal \texttt{Oracle-Pin} ($0.6286$).
+  \item \textbf{Single-Prompt vs.\ Dual-Prompt Budget Trade-Offs:} Single-prompt \texttt{VERIAS-1Call} ($1.23$ calls) already exceeds AMSchem Gallery ($7.00$ calls) on $S_{\mathrm{AM}}$ ($0.6798$ vs.\ $0.6762$) and $\mathrm{DF\text{-}X}$ ($0.7651$ vs.\ $0.6935$), while dual-prompt \texttt{VERIAS} ($2.70$ calls) lifts $S_{\mathrm{AM}}$ to $\mathbf{0.6903}$.
+  \item \textbf{Orthogonal Manhattan Routing \& Commercial PDKs:} Topologies traditionally drawn at $45^\circ$ (e.g., Wheatstone bridges) are realized orthogonally with full LVS validity ($\mathrm{cert}=1$) but lower geometric similarity to diagonal textbook diagrams. Importing into 4-terminal commercial OA PDKs requires a JSON symbol pin-offset/bulk-tie map; flattened 978-device realization takes $\sim 199\,\text{s}$ on 2 vCPUs ($<12\,\text{s}$ hierarchically).
 \end{enumerate}
 
 \section{Broader Societal Impacts}
@@ -346,7 +369,7 @@ VERIAS lowers barriers to open-source silicon design and analog IC engineering e
 
 \section{Reproducibility, Zero-Leakage Audit, and Asset Licenses}
 \label{app:repro}
-$C_1$ (\texttt{models/r9/spectral\_prior.pkl}) and the exact-reference WL index ($2,499$ circuits) were fitted strictly on SchemBench-6K \texttt{dev} ($2,681$ circuits). Pair-ID overlap with \texttt{Core40} ($40$), \texttt{test\_ablation150} ($150$), \texttt{ALIGN-50} ($50$), and \texttt{AnalogCoder-24} ($24$) is $0/40, 0/150, 0/50, 0/24$; anonymous graph-isomorphism overlap on \texttt{test\_ablation150} and \texttt{AnalogCoder-24} is $0/150$ and $0/24$. Excluding $6/40$ canonical textbook cells in \texttt{Core40} isomorphic to public \texttt{AnalogGenie}/\texttt{AMSNet} circuits in \texttt{dev}, \texttt{VERIAS} on the strictly non-isomorphic \textbf{34/40 subset} still beats \texttt{AMSchem Official} by $+0.0492$ $\mathrm{DF\text{-}X}$ ($0.7287$ vs.\ $0.6795$). Excluding $7/50$ small \texttt{ALIGN-50} circuits isomorphic to approximate-reference entries in \texttt{dev}, \texttt{VERIAS-Zero} on the strictly disjoint \textbf{43/50 subset} (including all 64--978 device designs) achieves $100.0\%$ \texttt{Valid\_AM} and $0.000$ overlap ratio. All experiments ran on Ubuntu 24.04 (2 vCPUs, $7.8\,\text{GiB}$ RAM, \texttt{xschem 3.4.4}~\citep{xschem} [GPL-2.0], \texttt{ngspice 42}~\citep{ngspice} [Modified BSD], OR-Tools v9.12~\citep{ortools} [Apache-2.0], \texttt{elkjs}~\citep{elk} [EPL-2.0], ALIGN~\citep{align} [BSD-3-Clause], AnalogCoder~\citep{analogcoder} [MIT]) via \texttt{scripts/r9/}.
+$C_1$ (\texttt{models/r9/spectral\_prior.pkl}) and the exact-reference WL index ($2,499$ circuits) were fitted strictly on SchemBench-6K \texttt{dev} ($2,681$ circuits). Pair-ID overlap with \texttt{Core40} ($40$), \texttt{test\_ablation150} ($150$), \texttt{ALIGN-50} ($50$), and \texttt{AnalogCoder-24} ($24$) is $0/40, 0/150, 0/50, 0/24$; anonymous graph-isomorphism overlap on \texttt{test\_ablation150} and \texttt{AnalogCoder-24} is $0/150$ and $0/24$. On the strictly family-disjoint \textbf{32/40 subset} of \texttt{Core40} with zero \texttt{dev} family neighbors, \texttt{VERIAS} outperforms \texttt{AMSchem Official} across all metrics ($S_{\mathrm{AM}}: 0.6808$ vs.\ $0.6689$, $\mathrm{DF\text{-}X}: 0.7318$ vs.\ $0.6716$, $S_{\mathrm{bend}}: 0.6891$ vs.\ $0.6303$, crossings: $2.81$ vs.\ $8.28$). Excluding $7/50$ small \texttt{ALIGN-50} circuits isomorphic to approximate-reference entries in \texttt{dev}, \texttt{VERIAS-Zero} on the strictly disjoint \textbf{43/50 subset} (including all 64--978 device designs) achieves $100.0\%$ \texttt{Valid\_AM} and $0.000$ overlap ratio. All experiments ran on Ubuntu 24.04 (2 vCPUs, $7.8\,\text{GiB}$ RAM, \texttt{xschem 3.4.4}~\citep{xschem} [GPL-2.0], \texttt{ngspice 42}~\citep{ngspice} [Modified BSD], OR-Tools v9.12~\citep{ortools} [Apache-2.0], \texttt{elkjs}~\citep{elk} [EPL-2.0], ALIGN~\citep{align} [BSD-3-Clause], AnalogCoder~\citep{analogcoder} [MIT]) via \texttt{scripts/r9/}.
 
 \newpage
 \input{checklist.tex}

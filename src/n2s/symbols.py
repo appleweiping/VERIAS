@@ -106,12 +106,12 @@ def _bjt(kind: str) -> Symbol:
     if kind == "npn":
         pins = {"b": (0, 30), "c": (40, 0), "e": (40, 60)}
         prims += [L((18, 24), (40, 10), (40, 0)), L((18, 36), (40, 50), (40, 60)),
-                  F((38, 49), (29, 47), (33, 41))]
+                  F((38.0, 48.7), (27.8, 47.0), (32.2, 40.3))]
     else:
         pins = {"b": (0, 30), "e": (40, 0), "c": (40, 60)}
         prims += [L((18, 24), (40, 10), (40, 0)), L((18, 36), (40, 50), (40, 60)),
-                  F((20, 23), (29, 25), (25, 31))]
-    return Symbol(kind, 40, 60, pins, prims, label_xy=(-4, 6), label_align="right")
+                  F((20.0, 22.7), (25.8, 14.3), (30.2, 21.0))]
+    return Symbol(kind, 40, 60, pins, prims, label_xy=(-4, 24), label_align="right")
 
 
 def _two_terminal(kind: str, vertical: bool) -> Symbol:

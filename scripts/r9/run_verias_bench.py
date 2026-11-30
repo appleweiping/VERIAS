@@ -44,6 +44,7 @@ from n2s.verias import reference_free_readability, refine_and_arbitrate_from_dra
 
 ALL_ARMS = (
     "verias",
+    "verias_1call",
     "verias_no_c1",
     "verias_no_c2",
     "verias_no_c3",
@@ -301,7 +302,7 @@ def run_single(task: tuple) -> dict:
             vz = run_verias_zero(sess, prior=sp_prior, ablate=ab_map[arm])
             winner_v = vz["winner_version"]
             rec["verias_diag"] = vz["diagnostics"]
-        elif arm in ("verias", "verias_no_c1", "verias_no_c2", "verias_no_c3", "verias_no_c4", "verias_draft_only", "llm_direct"):
+        elif arm in ("verias", "verias_1call", "verias_no_c1", "verias_no_c2", "verias_no_c3", "verias_no_c4", "verias_draft_only", "llm_direct"):
             assert draft_root_s, f"{arm} requires --draft-root"
             djob = Path(draft_root_s) / backbone / pid
             use_direct = arm in ("llm_direct", "verias_no_c1")
@@ -323,17 +324,39 @@ def run_single(task: tuple) -> dict:
             else:
                 rec["draft_missing"] = str(sch_f)
 
+            v_alt_idx = None
+            if split == "core40" and arm in ("verias", "verias_no_c2", "verias_no_c3"):
+                alt_f = djob / "direct_draft_final.sch"
+                if not alt_f.exists():
+                    alt_f = djob / "direct_draft_turn2.sch" if (djob / "direct_draft_turn2.sch").exists() else (djob / "direct_draft_turn1.sch")
+                if alt_f.exists():
+                    vd2 = sess.from_sch(alt_f, tag="draft_A2", parent=None, source="llm_alt")
+                    v_alt_idx = vd2.idx
+                    alt_meta_f = djob / "direct_draft_meta.json"
+                    if alt_meta_f.exists():
+                        dm2 = json.loads(alt_meta_f.read_text())
+                        calls += int(dm2.get("calls", 1))
+                        out_tokens += int(dm2.get("out_tokens_est", 0))
+                        rec["alt_draft_meta"] = {k: dm2.get(k) for k in ("calls", "out_chars", "out_tokens_est", "deliverable", "sha")}
+
             if arm in ("llm_direct", "verias_draft_only"):
                 winner_v = v_draft_idx
             else:
                 ab_map = {
                     "verias": (),
+                    "verias_1call": (),
                     "verias_no_c1": ("no_c1",),
                     "verias_no_c2": ("no_c2",),
                     "verias_no_c3": ("no_c3",),
                     "verias_no_c4": ("no_c4",),
                 }
-                vr = refine_and_arbitrate_from_draft(sess, v_draft_idx, prior=sp_prior, ablate=ab_map[arm])
+                vr = refine_and_arbitrate_from_draft(
+                    sess,
+                    v_draft_idx,
+                    prior=sp_prior,
+                    alt_draft_version=v_alt_idx,
+                    ablate=ab_map[arm],
+                )
                 winner_v = vr["winner_version"]
                 rec["verias_diag"] = vr["diagnostics"]
                 rec["winner_tag"] = vr["winner_tag"]

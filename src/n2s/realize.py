@@ -46,10 +46,12 @@ def choose_symbol(dev, info, rails, block_names=None):
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
-        # the bulk is implied (3-terminal symbol) when it is the drawing's one ground / supply marker net; a rail
-        # drawn with labels instead of markers (realize: rail_label_nets) is no marker net
-        implied = (k == "nmos" and is_ground(b) and rails["gnd"] == [b]) or \
-                  (k == "pmos" and is_supply(b) and rails["vdd"] == [b])
+        # Bulk is implied (3-terminal symbol with @body attribute) when tied to source (b == s) or to the single rail
+        rail_implied = bool(rails) and (
+            (k == "nmos" and is_ground(b) and rails.get("gnd") == [b])
+            or (k == "pmos" and is_supply(b) and rails.get("vdd") == [b])
+        )
+        implied = rail_implied or (b == dev.pins.get("s"))
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
@@ -159,10 +161,16 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     by = {d.name: d for d in c.devices}
     block_names = block_name_widths(c)
 
+    from .spectral_prior import compute_potentials
+    v_pot = compute_potentials(c)[0] if len(c.devices) <= 250 else {}
+    side_fixed_init = set(getattr(pl, "fixed", None) or ())
+
     # ---------------------------------------------------------------- device instances
     for d in c.devices:
         info = pl.info[d.name]
         sym, pm = choose_symbol(d, info, sym_rails, block_names)
+        if d.kind in ("nmos", "pmos") and "b" not in pm and d.pins.get("b") == d.pins.get("s"):
+            sch.meta.setdefault("source_tied_bulk", set()).add(d.name)
         want_v = bool(pl.flipV.get(d.name, False))         # only a plan orient sets it (place.py)
         if want_v and d.kind in ("nmos", "pmos") and pm.get("d") == "d" and d.pins["d"] == d.pins["s"]:
             pm = {**pm, "d": "s", "s": "d"}                 # same net on both ends: swap the drawn roles anyway
@@ -178,7 +186,15 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         elif sym.name.endswith("_v") or sym.name in ("vsrc", "isrc", "cccs", "ccvs"):
             x0, y0 = xc - sym.w // 2, top
             first = list(pm)[0]
-            if info.upper is not None and d.pins[first] != info.upper:
+            if d.kind in ("res", "cap", "ind") and d.name not in side_fixed_init and not bool(pl.flipV.get(d.name, False)):
+                p_net, n_net = d.pins.get("p", ""), d.pins.get("n", "")
+                if (is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net)):
+                    flipV = True
+                elif v_pot and v_pot.get(n_net, 0.5) < v_pot.get(p_net, 0.5) - 0.08:
+                    flipV = True
+                elif info.upper is not None and d.pins[first] != info.upper and v_pot.get(p_net, 0.5) > v_pot.get(n_net, 0.5) + 0.02:
+                    flipV = True
+            elif info.upper is not None and d.pins[first] != info.upper:
                 flipV = True
         elif sym.name.endswith("_h"):
             x0, y0 = xc - sym.w // 2, top + 20
@@ -193,19 +209,49 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     from .ablation import on as abl
     if not abl("noflip"):
-        _optimize_flips(sch, c, st, fixed=getattr(pl, "fixed", None), extra_pairs=getattr(pl, "pairs", None))
+        _optimize_flips(sch, c, st, fixed=getattr(pl, "fixed", None), extra_pairs=getattr(pl, "pairs", None),
+                        port_sides=getattr(pl, "port_sides", None), row_map=getattr(pl, "row", None))
 
     # horizontal passives: put pin 'p' toward the side of its other connections (unless a pinned plan fixed the side),
     # and when `pin_align` is active in plan/meta, align y0 to shared same-row drain/source/gate pin track to eliminate Z-jogs
     side_fixed = set(getattr(pl, "fixed", None) or ())
     pin_align = bool(getattr(pl, "pin_align", False))
+    all_dev_xs = [sch.insts[f"dev_{o.name}"].x + sch.insts[f"dev_{o.name}"].sym.w / 2 for o in c.devices] or [float(OX)]
+    x_port_l, x_port_r = min(all_dev_xs) - 80.0, max(all_dev_xs) + 80.0
+    ps_map = dict(getattr(pl, "port_sides", None) or {})
+    for pn in (c.ports or []):
+        if pn and pn not in ps_map and not (is_ground(pn) or is_supply(pn)):
+            cls_p = classify_port(pn)
+            if cls_p in ("in", "bias", "clk"):
+                ps_map[pn] = "L"
+            elif cls_p == "out":
+                ps_map[pn] = "R"
     for d in c.devices:
         inst = sch.insts[f"dev_{d.name}"]
         if inst.sym.name.endswith("_h"):
             roles = list(inst.pin_map)
-            if d.name not in side_fixed:
-                xs_other = [sch.insts[f"dev_{o.name}"].x for o in c.devices if o.name != d.name and d.pins[roles[0]] in o.pins.values()]
-                if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
+            if d.name not in side_fixed and len(roles) >= 2:
+                def _net_xs(net_nm: str) -> list[float]:
+                    if not net_nm or is_ground(net_nm) or is_supply(net_nm):
+                        return []
+                    xs_l = [
+                        sch.insts[f"dev_{o.name}"].x + sch.insts[f"dev_{o.name}"].sym.w / 2
+                        for o in c.devices if o.name != d.name and net_nm in o.pins.values()
+                    ]
+                    if ps_map.get(net_nm) == "L":
+                        xs_l.append(x_port_l)
+                    elif ps_map.get(net_nm) == "R":
+                        xs_l.append(x_port_r)
+                    return xs_l
+
+                xp_l, xn_l = _net_xs(d.pins[roles[0]]), _net_xs(d.pins[roles[1]])
+                cx_inst = inst.x + inst.sym.w / 2
+                if xp_l and xn_l:
+                    if (sum(xp_l) / len(xp_l)) > (sum(xn_l) / len(xn_l)) + 15.0:
+                        inst.flipH = True
+                elif xp_l and (sum(xp_l) / len(xp_l)) > cx_inst + 25.0:
+                    inst.flipH = True
+                elif xn_l and (sum(xn_l) / len(xn_l)) < cx_inst - 25.0:
                     inst.flipH = True
             if pin_align:
                 row_d = pl.row.get(d.name)
@@ -499,8 +545,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     xs = [c_[0] for c_ in allc]
     ys = [c_[1] for c_ in allc]
     bounds = (min(xs) - 8, min(ys) - 8, max(xs) + 8, max(ys) + 8)
+    pwr_ys = [t.cell[1] for k_, ts_ in terms.items() if "#" in k_ and is_supply(k_.split("#")[0]) for t in ts_]
+    gnd_ys = [t.cell[1] for k_, ts_ in terms.items() if "#" in k_ and is_ground(k_.split("#")[0]) for t in ts_]
     kw = dict(route_kw or {})
     kw["reserved"] = reserved
+    kw.setdefault("rail_envelope", (min(pwr_ys) if pwr_ys else None, max(gnd_ys) if gnd_ys else None))
     res = route_all(terms, blocked, bounds, **kw)
     rt = res.router
 
@@ -1392,14 +1441,52 @@ def label_terminal(lab: Inst, t_from: Terminal, net):
     return Terminal(net, _cell(lab.pin_xy("t")), OPP[t_from.escape], ("pin", lab.id, "t"))
 
 
-def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
-    """Local search over gate/base sides using real pin coordinates (net half-perimeter).
+def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None, port_sides=None, row_map=None):
+    """Local search over gate/base sides using real pin coordinates (net half-perimeter) + boundary port anchors.
     Channel pins stay on the column axis; symmetric pairs flip jointly (mirrored). Devices whose gate side a plan
     fixed (`fixed`) are never toggled, nor are pairs with such a member; `extra_pairs` (a plan's pairs) flip
     jointly and replace recognised pairs that share a device with them."""
     from .netlist import is_ground, is_supply
     insts = {d.name: sch.insts[f"dev_{d.name}"] for d in c.devices}
+    by_dev = {d.name: d for d in c.devices}
     flippable = {n for n, i in insts.items() if i.sym.name.startswith(("nmos", "pmos", "npn", "pnp"))}
+    fixed = set(fixed or ())
+
+    def set_gate_side(name: str, want_side: str):
+        i = insts[name]
+        cur_side = "R" if i.flipH else "L"
+        if cur_side != want_side:
+            xc = i.x + i.sym.w if not i.flipH else i.x
+            i.flipH = not i.flipH
+            i.x = xc if i.flipH else xc - i.sym.w
+
+    # Multi-branch (m >= 3) diode-referenced current mirrors in one row: reference faces inward toward followers,
+    # and all followers face toward the diode reference (97.6% left-ref / 86.5% right-ref on DEV).
+    if row_map:
+        by_row_gate: dict[tuple, list[str]] = {}
+        for nm in flippable:
+            d = by_dev[nm]
+            g_role = "g" if d.kind in ("nmos", "pmos") else "b"
+            gn = d.pins.get(g_role, "")
+            if gn and not (is_ground(gn) or is_supply(gn)):
+                by_row_gate.setdefault((d.kind, row_map.get(nm, 0), gn), []).append(nm)
+        for (kind_m, _rw, gn), ns_g in by_row_gate.items():
+            if len(ns_g) < 3:
+                continue
+            ns_g.sort(key=lambda nm: (insts[nm].x + (0 if insts[nm].flipH else insts[nm].sym.w), nm))
+            d_role = "d" if kind_m in ("nmos", "pmos") else "c"
+            diodes = [nm for nm in ns_g if by_dev[nm].pins.get(d_role) == gn]
+            if len(diodes) == 1 and diodes[0] == ns_g[0]:
+                for idx_m, nm in enumerate(ns_g):
+                    if nm not in fixed:
+                        set_gate_side(nm, "R" if idx_m == 0 else "L")
+                        fixed.add(nm)
+            elif len(diodes) == 1 and diodes[0] == ns_g[-1]:
+                for idx_m, nm in enumerate(ns_g):
+                    if nm not in fixed:
+                        set_gate_side(nm, "L" if idx_m == len(ns_g) - 1 else "R")
+                        fixed.add(nm)
+
     net_pins = {}
     dev_nets = {}
     for d in c.devices:
@@ -1410,6 +1497,29 @@ def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
                 continue
             net_pins.setdefault(net, []).append((inst, srole))
             dev_nets.setdefault(d.name, set()).add(net)
+
+    # Virtual boundary port anchors so port-driven single-ended gates orient toward their boundary port!
+    port_anchors: dict[str, tuple[float, float]] = {}
+    if insts and len(c.devices) <= 120:
+        all_cx = [i.x + i.sym.w / 2.0 for i in insts.values()]
+        all_cy = [i.y + i.sym.h / 2.0 for i in insts.values()]
+        xl_anc, xr_anc = min(all_cx) - 80.0, max(all_cx) + 80.0
+        ym_anc = 0.5 * (min(all_cy) + max(all_cy))
+        ps_eff = dict(port_sides or {})
+        for pn in (c.ports or []):
+            if pn and pn not in ps_eff and not (is_ground(pn) or is_supply(pn)):
+                cls_p = classify_port(pn)
+                if cls_p in ("in", "bias", "clk"):
+                    ps_eff[pn] = "L"
+                elif cls_p == "out":
+                    ps_eff[pn] = "R"
+        for pn, sd in ps_eff.items():
+            if pn in net_pins:
+                if sd == "L":
+                    port_anchors[pn] = (xl_anc, ym_anc)
+                elif sd == "R":
+                    port_anchors[pn] = (xr_anc, ym_anc)
+
     if len(c.devices) > 120:
         cap_deg = 16 if len(c.devices) > 250 else 40
         global_buses = {n for n, ps in net_pins.items() if len(ps) > cap_deg}
@@ -1423,6 +1533,8 @@ def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
 
     def hp(net):
         pts = [i.pin_xy(r) for i, r in net_pins[net]]
+        if net in port_anchors:
+            pts.append(port_anchors[net])
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
         return (max(xs) - min(xs)) + (max(ys) - min(ys))
@@ -1433,7 +1545,6 @@ def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
         i.flipH = not i.flipH
         i.x = xc if i.flipH else xc - i.sym.w
 
-    fixed = set(fixed or ())
     extra = [tuple(p) for p in (extra_pairs or [])]
     pairs = []
     used = set()

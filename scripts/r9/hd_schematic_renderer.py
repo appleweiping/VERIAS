@@ -1,109 +1,203 @@
-"""Shared High-Definition Vector Schematic Renderer for Publication Figures & Interactive Web Assets."""
+"""Shared High-Definition IEEE JSSC Vector Schematic Renderer for Publication Figures & Interactive Web Assets."""
 from __future__ import annotations
 
+import html
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from n2s.io import xschem as XS  # noqa: E402
+from n2s.netlist import is_ground_by_name, is_supply_by_name  # noqa: E402
+
+
+def _strip_redundant_rail_iopins(sch_text: str) -> str:
+    """When a schematic already has `n2s_vdd.sym`/`n2s_gnd.sym` power/ground markers (or off-sheet legend pins),
+    strip redundant `n2s_iopin.sym` / `n2s_ipin.sym` / `n2s_opin.sym` instances for supply/ground nets in a
+    temporary copy used ONLY for visual SVG rendering so rail port legends never clutter the drawing."""
+    lines = sch_text.splitlines()
+    rail_markers = set()
+    wire_pts: set[tuple[int, int]] = set()
+    for ln in lines:
+        if ln.startswith("N "):
+            parts = ln.split()
+            if len(parts) >= 5:
+                try:
+                    x1, y1, x2, y2 = int(float(parts[1])), int(float(parts[2])), int(float(parts[3])), int(float(parts[4]))
+                    wire_pts.add((x1, y1))
+                    wire_pts.add((x2, y2))
+                except ValueError:
+                    pass
+        elif ln.startswith("C {n2s_vdd.sym}") or ln.startswith("C {n2s_gnd.sym}"):
+            m_lab = re.search(r"\blab=([^\s}]+)", ln)
+            if m_lab:
+                rail_markers.add(m_lab.group(1).strip('"'))
+
+    out = []
+    for ln in lines:
+        if ln.startswith(("C {n2s_iopin.sym}", "C {n2s_ipin.sym}", "C {n2s_opin.sym}")):
+            parts = ln.split()
+            m_lab = re.search(r"\blab=([^\s}]+)", ln)
+            lab = m_lab.group(1).strip('"') if m_lab else ""
+            try:
+                px, py = int(float(parts[2])), int(float(parts[3]))
+            except (IndexError, ValueError):
+                px, py = -99999, -99999
+            # Strip detached legend pins (touching zero wires) OR redundant rail pins when rail markers exist
+            if (px, py) not in wire_pts:
+                continue
+            if lab and (lab in rail_markers or is_supply_by_name(lab) or is_ground_by_name(lab)) and rail_markers:
+                continue
+        out.append(ln)
+    return "\n".join(out) + "\n"
 
 
 def render_hd_sch_png(
     sch_path: Path,
     out_png: Path | None = None,
-    zoom: float = 3.2,
+    zoom: float = 3.8,
     crop_detached_rails: bool = True,
-    pad_px: int = 22,
+    pad_px: int = 24,
 ) -> Image.Image:
-    """Export `sch_path` via native `xschem --svg`, thicken strokes & typography to IEEE JSSC
-    publication weight, optionally strip isolated far-left rail-legend pins, and rasterize cleanly."""
+    """Export `sch_path` via native `xschem --svg` with IEEE JSSC textbook styling:
+      * Hides CAD pin grab-boxes (`.l5`), eliminating red/pink squares on terminals;
+      * Separates filled arrowheads (`stroke-width: 0.65; stroke-linejoin: miter`) from stroked symbol leads so BJT/MOS
+        arrows remain razor-sharp;
+      * Uses crisp solder junction dots (`r * 0.88`, `stroke: none`) rather than oversized circles;
+      * Preserves exact `xschem` text anchor calibration (`1.0x` scale) and expands SVG `viewBox` across all paths,
+        circles, polygons, and `<text>` extents so zero port or device names ever drift into wires or clip at edges.
+    """
     sch_path = Path(sch_path).resolve()
     with tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
+        # Stage a render-clean copy of the .sch (plus any local block .sym files in sch_path.parent)
+        for sym_f in sch_path.parent.glob("*.sym"):
+            (tdp / sym_f.name).write_text(sym_f.read_text())
+        raw_sch_txt = sch_path.read_text()
+        clean_sch = tdp / sch_path.name
+        clean_sch.write_text(_strip_redundant_rail_iopins(raw_sch_txt) if crop_detached_rails else raw_sch_txt)
+
         tmp_svg = tdp / "raw.svg"
         XS.run_xschem(
-            ["-r", "--svg", "--plotfile", str(tmp_svg), "-q", str(sch_path)],
-            sch_dir=sch_path.parent,
+            ["-r", "--svg", "--plotfile", str(tmp_svg), "-q", str(clean_sch)],
+            sch_dir=tdp,
             timeout=18,
             xvfb=True,
         )
         svg = tmp_svg.read_text()
 
-        # Detect isolated far-left rail-port legend symbols (zero l1 copper wires attached)
-        l1_xs = [
-            float(m)
-            for p in re.findall(r'<path class="l1" d="([^"]+)"', svg)
-            for m in re.findall(r"[ML]([0-9.]+)\s+[0-9.]+", p)
-        ]
-        min_wire_x = min(l1_xs) if l1_xs else 0.0
-
-        if crop_detached_rails and min_wire_x > 105.0:
-            cutoff_x = min_wire_x - 42.0
-            kept = []
-            for ln in svg.splitlines():
-                m_tr = re.search(r"translate\(([0-9.\-]+),", ln)
-                if m_tr and float(m_tr.group(1)) < cutoff_x:
-                    continue
-                if ('class="l4"' in ln or 'class="l5"' in ln) and 'd="' in ln:
-                    xs_p = [float(x) for x in re.findall(r"[ML]([0-9.\-]+)\s+[0-9.\-]+", ln)]
-                    if xs_p and max(xs_p) < cutoff_x:
-                        continue
-                kept.append(ln)
-            svg = "\n".join(kept)
-
-        # Publication-weight high-contrast IEEE JSSC vector layer styling
+        # IEEE JSSC publication styling: dark charcoal symbols, deep navy-slate wires, hidden pin hit-boxes (.l5)
         svg = re.sub(
             r"\.l1\{\s*fill:\s*#[0-9a-fA-F]+;\s*stroke:\s*#[0-9a-fA-F]+;[^}]*?\}",
-            ".l1{ fill: #08337E; stroke: #08337E; stroke-linecap:round; stroke-linejoin:round; stroke-width: 3.75; }",
+            ".l1{ fill: #111827; stroke: #111827; stroke-linecap:round; stroke-linejoin:round; stroke-width: 2.15; }",
             svg,
         )
         svg = re.sub(
             r"\.l4\{\s*fill:\s*#[0-9a-fA-F]+;\s*stroke:\s*#[0-9a-fA-F]+;[^}]*?\}",
-            ".l4{ fill: #0D1218; stroke: #0D1218; stroke-linecap:round; stroke-linejoin:round; stroke-width: 4.15; }",
+            ".l4{ fill: #0B0F17; stroke: #0B0F17; stroke-linecap:round; stroke-linejoin:round; stroke-width: 2.50; }",
             svg,
         )
         svg = re.sub(
-            r"\.l5\{\s*fill:\s*#[0-9a-fA-F]+;\s*stroke:\s*#[0-9a-fA-F]+;[^}]*?\}",
-            ".l5{ fill: #9E1818; stroke: #9E1818; stroke-linecap:round; stroke-linejoin:round; stroke-width: 3.35; }",
-            svg,
-        )
-        svg = re.sub(
-            r'(<circle class="l1"[^>]*r=")([0-9.]+)(")',
-            lambda m: f'{m.group(1)}{float(m.group(2)) * 1.42:.2f}{m.group(3)}',
+            r"\.l5\{[^}]*?\}",
+            ".l5{ display: none; opacity: 0; stroke-width: 0; }",
             svg,
         )
 
+        # Keep filled polygon arrowheads (MOS/BJT/Diode) razor-sharp with mitered crisp edges instead of round bloat
+        svg = re.sub(
+            r'<polygon class="l4"',
+            '<polygon class="l4" style="stroke-width:0.65;stroke-linejoin:miter;"',
+            svg,
+        )
+        svg = re.sub(
+            r'(<path class="l4"\s+style="fill:#[0-9a-fA-F]+;")',
+            r'\1 stroke-width="0.65" stroke-linejoin="miter"',
+            svg,
+        )
+
+        # Clean, proportional IEEE JSSC solder junction dots (no fat stroke halo; deduplicate near-coincident dots)
+        seen_dots: list[tuple[float, float]] = []
+
+        def _clean_dot(m: re.Match) -> str:
+            tag = m.group(0)
+            mcx = re.search(r'cx="([0-9.\-]+)"', tag)
+            mcy = re.search(r'cy="([0-9.\-]+)"', tag)
+            mr = re.search(r'r="([0-9.\-]+)"', tag)
+            if not (mcx and mcy and mr):
+                return tag
+            cx, cy, r = float(mcx.group(1)), float(mcy.group(1)), float(mr.group(1))
+            if any(abs(cx - ox) + abs(cy - oy) < 4.5 for ox, oy in seen_dots):
+                return ""
+            seen_dots.append((cx, cy))
+            r_new = max(2.4, min(3.4, r * 0.90))
+            return f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r_new:.2f}" fill="#0B0F17" stroke="none"/>'
+
+        svg = re.sub(r'<circle class="l1"[^>]*/>', _clean_dot, svg)
+
+        # Preserve exact xschem 1.0x font metrics (zero rightward drift into wires!) with crisp semi-bold sans-serif
         def _upgrade_text(m: re.Match) -> str:
             tag = m.group(0)
-            tag = tag.replace("#0044ee", "#08337E").replace("#222222", "#0D1218")
+            tag = tag.replace("#0044ee", "#0F294A").replace("#222222", "#0B0F17").replace("#ff0000", "#0B0F17")
             tag = re.sub(
-                r'font-size="([0-9.]+)"',
-                lambda fm: (
-                    f'font-size="{float(fm.group(1)) * 1.22:.2f}" '
-                    f'font-weight="700" font-family="DejaVu Sans, Arial, sans-serif"'
-                ),
+                r'font-family="[^"]*"',
+                'font-family="DejaVu Sans, Arial, Helvetica, sans-serif"',
                 tag,
             )
+            if "font-family=" not in tag:
+                tag = tag[:-1] + ' font-family="DejaVu Sans, Arial, Helvetica, sans-serif">'
+            if "font-weight=" not in tag:
+                tag = tag[:-1] + ' font-weight="600">'
             return tag
 
         svg = re.sub(r"<text [^>]+>", _upgrade_text, svg)
 
-        m_wh = re.search(r'<svg([^>]*?)width="([0-9.]+)"\s+height="([0-9.]+)"', svg)
+        # Compute full geometric + typographic bounding box so zero port/device labels ever clip at any edge
+        xs_all: list[float] = []
+        ys_all: list[float] = []
+        for d_attr in re.findall(r'\bd="([^"]+)"', svg):
+            for mx, my in re.findall(r"[ML]([0-9.\-]+)\s+([0-9.\-]+)", d_attr):
+                xs_all.append(float(mx))
+                ys_all.append(float(my))
+        for pts_attr in re.findall(r'\bpoints="([^"]+)"', svg):
+            for mx, my in re.findall(r"([0-9.\-]+)[,\s]+([0-9.\-]+)", pts_attr):
+                xs_all.append(float(mx))
+                ys_all.append(float(my))
+        for m_c in re.finditer(r'<circle[^>]*cx="([0-9.\-]+)"[^>]*cy="([0-9.\-]+)"[^>]*r="([0-9.\-]+)"', svg):
+            cx, cy, r = float(m_c.group(1)), float(m_c.group(2)), float(m_c.group(3))
+            xs_all.extend([cx - r, cx + r])
+            ys_all.extend([cy - r, cy + r])
+        for m_t in re.finditer(
+            r'<text[^>]*transform="translate\(([0-9.\-]+),([0-9.\-]+)\)"[^>]*font-size="([0-9.\-]+)"[^>]*>(.*?)</text>',
+            svg,
+        ):
+            tx, ty, fs = float(m_t.group(1)), float(m_t.group(2)), float(m_t.group(3))
+            txt = html.unescape(re.sub(r"<[^>]+>", "", m_t.group(4))).strip()
+            if txt:
+                est_w = max(fs * 1.2, len(txt) * fs * 0.72)
+                xs_all.extend([tx - 8.0, tx + est_w + 10.0])
+                ys_all.extend([ty - fs * 1.25, ty + fs * 0.45])
+
+        m_wh = re.search(r'<svg([^>]*?)width="([0-9.\-]+)"\s+height="([0-9.\-]+)"', svg)
         if m_wh:
-            w, h = float(m_wh.group(2)), float(m_wh.group(3))
-            pad = 28.0
+            w0, h0 = float(m_wh.group(2)), float(m_wh.group(3))
+            xmin = min([0.0] + xs_all) - 36.0
+            ymin = min([0.0] + ys_all) - 36.0
+            xmax = max([w0] + xs_all) + 36.0
+            ymax = max([h0] + ys_all) + 36.0
+            vw = max(64.0, xmax - xmin)
+            vh = max(64.0, ymax - ymin)
+            svg = re.sub(r'\s+viewBox="[^"]*"', "", svg, count=1)
             svg = svg.replace(
                 m_wh.group(0),
-                f'<svg{m_wh.group(1)}width="{w + 2 * pad:.0f}" height="{h + 2 * pad:.0f}" '
-                f'viewBox="{-pad:.1f} {-pad:.1f} {w + 2 * pad:.1f} {h + 2 * pad:.1f}"',
+                f'<svg{m_wh.group(1)}width="{vw:.0f}" height="{vh:.0f}" '
+                f'viewBox="{xmin:.1f} {ymin:.1f} {vw:.1f} {vh:.1f}"',
                 1,
             )
 
@@ -145,7 +239,6 @@ def crispen_raster_schematic(png_path: Path, pad_px: int = 14) -> Image.Image:
             min(im.width, bb[2] + pad_px),
             min(im.height, bb[3] + pad_px),
         ))
-    # Gently dilate dark strokes with 3x3 MinFilter blended with original so thin 1px wires survive downsampling
     dilated = im.filter(ImageFilter.MinFilter(3))
     arr_o = np.array(im, dtype=np.float32)
     arr_d = np.array(dilated, dtype=np.float32)
