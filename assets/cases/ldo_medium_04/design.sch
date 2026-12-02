@@ -5,164 +5,148 @@ K {}
 V {}
 S {}
 E {}
-N 690 450 690 460 {lab=NM6}
-N 1270 450 1270 460 {lab=NM6}
-N 490 450 490 460 {lab=NM6}
-N 990 450 990 460 {lab=NM6}
-N 790 450 790 460 {lab=NM6}
-N 370 250 370 260 {lab=NM6}
-N 730 220 740 220 {lab=net26}
-N 1550 450 1550 460 {lab=net26}
-N 1090 410 1100 410 {lab=net26}
-N 1410 430 1420 430 {lab=net26}
-N 490 250 490 260 {lab=net30}
-N 490 380 490 390 {lab=net30}
-N 530 420 540 420 {lab=net30}
-N 830 420 840 420 {lab=net30}
-N 1410 250 1420 250 {lab=net30}
-N 850 230 860 230 {lab=net30}
-N 1220 110 1230 110 {lab=net4}
-N 1500 110 1510 110 {lab=net4}
-N 1390 140 1390 150 {lab=net4}
-N 1340 110 1350 110 {lab=net4}
-N 1270 380 1270 390 {lab=net4}
-N 850 210 860 210 {lab=net4}
-N 1080 430 1100 430 {lab=NM6}
-N 1080 430 1080 440 {lab=NM6}
-N 1500 410 1500 420 {lab=NM6}
-N 1480 410 1500 410 {lab=NM6}
-N 420 220 450 220 {lab=VREF}
-N 420 160 420 220 {lab=VREF}
-N 350 160 420 160 {lab=VREF}
-N 350 160 350 180 {lab=VREF}
-N 340 180 350 180 {lab=VREF}
-N 1550 270 1550 390 {lab=Vour}
-N 1550 270 1570 270 {lab=Vour}
-N 1550 240 1550 270 {lab=Vour}
-N 1480 250 1540 250 {lab=Vour}
-N 1540 240 1540 250 {lab=Vour}
-N 1540 240 1550 240 {lab=Vour}
-N 1550 140 1550 240 {lab=Vour}
-N 370 150 370 190 {lab=net2}
-N 370 150 420 150 {lab=net2}
-N 420 110 420 150 {lab=net2}
-N 370 140 370 150 {lab=net2}
-N 420 110 570 110 {lab=net2}
-N 410 110 420 110 {lab=net2}
-N 1270 140 1270 150 {lab=net10}
-N 1130 150 1270 150 {lab=net10}
-N 1130 140 1130 150 {lab=net10}
-N 1130 150 1130 220 {lab=net10}
-N 1080 220 1130 220 {lab=net10}
-N 610 140 610 170 {lab=net8}
-N 690 180 690 190 {lab=net8}
-N 610 180 690 180 {lab=net8}
-N 610 170 610 180 {lab=net8}
-N 490 170 490 190 {lab=net8}
-N 490 170 610 170 {lab=net8}
-N 1390 410 1420 410 {lab=net40}
-N 1390 350 1390 410 {lab=net40}
-N 1210 350 1390 350 {lab=net40}
-N 1210 350 1210 410 {lab=net40}
-N 1160 410 1210 410 {lab=net40}
-N 830 110 840 110 {lab=net12}
-N 790 150 840 150 {lab=net12}
-N 840 110 840 150 {lab=net12}
-N 790 150 790 390 {lab=net12}
-N 790 140 790 150 {lab=net12}
-N 840 110 950 110 {lab=net12}
-N 930 290 930 420 {lab=net31}
-N 930 420 950 420 {lab=net31}
-N 690 290 930 290 {lab=net31}
-N 930 210 930 290 {lab=net31}
-N 920 210 930 210 {lab=net31}
-N 690 250 690 290 {lab=net31}
-N 690 290 690 380 {lab=net31}
-N 640 420 650 420 {lab=net31}
-N 640 380 640 420 {lab=net31}
-N 640 380 690 380 {lab=net31}
-N 690 380 690 390 {lab=net31}
-N 990 140 990 220 {lab=net6}
-N 1220 420 1230 420 {lab=net6}
-N 1220 240 1220 420 {lab=net6}
-N 1180 240 1220 240 {lab=net6}
-N 990 220 990 390 {lab=net6}
-N 1010 220 1010 240 {lab=net6}
-N 1010 240 1180 240 {lab=net6}
-N 990 220 1010 220 {lab=net6}
-N 1010 220 1020 220 {lab=net6}
-N 1180 110 1180 240 {lab=net6}
-N 1170 110 1180 110 {lab=net6}
-N 1270 70 1270 80 {lab=P1}
-N 1390 60 1390 80 {lab=P1}
-N 990 70 990 80 {lab=P1}
-N 990 60 990 70 {lab=P1}
-N 790 60 990 60 {lab=P1}
-N 790 60 790 70 {lab=P1}
-N 990 70 1130 70 {lab=P1}
-N 1550 40 1550 60 {lab=P1}
-N 1390 60 1550 60 {lab=P1}
-N 1550 60 1550 80 {lab=P1}
-N 610 70 790 70 {lab=P1}
-N 610 70 610 80 {lab=P1}
-N 610 60 610 70 {lab=P1}
-N 370 60 610 60 {lab=P1}
-N 370 60 370 80 {lab=P1}
-N 790 70 790 80 {lab=P1}
-N 1270 60 1390 60 {lab=P1}
-N 1270 60 1270 70 {lab=P1}
-N 1130 70 1270 70 {lab=P1}
-N 1130 70 1130 80 {lab=P1}
-N 480 460 490 460 {lab=NM6}
-N 490 460 690 460 {lab=NM6}
-N 690 460 790 460 {lab=NM6}
-N 790 460 880 460 {lab=NM6}
-N 880 460 990 460 {lab=NM6}
-N 990 460 1270 460 {lab=NM6}
-N 1270 460 1280 460 {lab=NM6}
-C {n2s_iopin.sym} 1550 40 0 0 {name=n2s_p1 lab=P1}
-C {n2s_iopin.sym} 340 180 0 0 {name=n2s_p2 lab=VREF}
-C {n2s_iopin.sym} 1570 270 0 1 {name=n2s_p3 lab=Vour}
-C {n2s_iopin.sym} 310 40 0 0 {name=n2s_p4 lab=NM6}
-C {n2s_pmos3.sym} 410 80 0 1 {name=MPMO disp=MPMO model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 1230 80 0 0 {name=MVG disp=MVG model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 1170 80 0 1 {name=M1 disp=M1 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 450 190 0 0 {name=MPM1 disp=MPM1 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 1510 80 0 0 {name=MP disp=MP model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 950 80 0 0 {name=MVFB disp=MVFB model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 1350 80 0 0 {name=MPM4 disp=MPM4 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 650 390 0 0 {name=MNM8 disp=MNM8 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 730 190 0 1 {name=MPM2 disp=MPM2 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 570 80 0 0 {name=MPM5 disp=MPM5 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 1230 390 0 0 {name=MVA_1 disp=MVA_1 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 830 80 0 1 {name=MPM3 disp=MPM3 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 530 390 0 1 {name=MNM7 disp=MNM7 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 950 390 0 0 {name=MNM9 disp=MNM9 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 830 390 0 1 {name=MVA_2 disp=MVA_2 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_res_v.sym} 1540 390 0 0 {name=RFBI disp=RFBI value=""}
-C {n2s_isrc.sym} 350 190 0 0 {name=IB disp=IB value=""}
-C {n2s_cap_h.sym} 1020 210 0 0 {name=CSRE disp=CSRE value=""}
-C {n2s_cap_h.sym} 1420 240 0 0 {name=CM disp=CM value=""}
-C {n2s_sub3.sym} 1100 390 0 0 {name=XVB disp=XVB model=box}
-C {n2s_sub3.sym} 1420 390 0 0 {name=XRFB2 disp=XRFB2 model=resistor2_}
-C {n2s_sub3.sym} 860 190 0 0 {name=XSRE_block disp=XSRE_block model=box}
-C {n2s_gnd.sym} 370 260 0 0 {name=n2s_g5 lab=NM6}
-C {n2s_gnd.sym} 1080 440 0 0 {name=n2s_g6 lab=NM6}
-C {n2s_gnd.sym} 1500 420 0 0 {name=n2s_g7 lab=NM6}
-C {n2s_lab_pin.sym} 740 220 0 0 {name=n2s_l8 lab=net26}
-C {n2s_lab_pin.sym} 1550 460 0 0 {name=n2s_l9 lab=net26}
-C {n2s_lab_pin.sym} 1090 410 0 1 {name=n2s_l10 lab=net26}
-C {n2s_lab_pin.sym} 1410 430 0 1 {name=n2s_l11 lab=net26}
-C {n2s_lab_pin.sym} 490 260 0 0 {name=n2s_l12 lab=net30}
-C {n2s_lab_pin.sym} 490 380 0 0 {name=n2s_l13 lab=net30}
-C {n2s_lab_pin.sym} 540 420 0 0 {name=n2s_l14 lab=net30}
-C {n2s_lab_pin.sym} 840 420 0 0 {name=n2s_l15 lab=net30}
-C {n2s_lab_pin.sym} 1410 250 0 1 {name=n2s_l16 lab=net30}
-C {n2s_lab_pin.sym} 850 230 0 1 {name=n2s_l17 lab=net30}
-C {n2s_lab_pin.sym} 1220 110 0 1 {name=n2s_l18 lab=net4}
-C {n2s_lab_pin.sym} 1500 110 0 1 {name=n2s_l19 lab=net4}
-C {n2s_lab_pin.sym} 1390 150 0 0 {name=n2s_l20 lab=net4}
-C {n2s_lab_pin.sym} 1340 110 0 1 {name=n2s_l21 lab=net4}
-C {n2s_lab_pin.sym} 1270 380 0 0 {name=n2s_l22 lab=net4}
-C {n2s_lab_pin.sym} 850 210 0 1 {name=n2s_l23 lab=net4}
-C {n2s_gnd.sym} 880 460 0 0 {name=n2s_g24 lab=NM6}
+N 520 230 530 230 {lab=net26}
+N 1450 320 1460 320 {lab=net26}
+N 1580 550 1590 550 {lab=net26}
+N 1580 430 1590 430 {lab=net26}
+N 80 230 290 230 {lab=VREF}
+N 680 110 690 110 {lab=net12}
+N 690 110 710 110 {lab=net12}
+N 690 110 690 160 {lab=net12}
+N 640 160 690 160 {lab=net12}
+N 640 140 640 160 {lab=net12}
+N 640 160 640 530 {lab=net12}
+N 120 160 120 530 {lab=net2}
+N 120 160 170 160 {lab=net2}
+N 170 110 170 160 {lab=net2}
+N 120 140 120 160 {lab=net2}
+N 170 110 190 110 {lab=net2}
+N 160 110 170 110 {lab=net2}
+N 750 420 820 420 {lab=net6}
+N 1090 110 1110 110 {lab=net6}
+N 1090 110 1090 320 {lab=net6}
+N 750 140 750 320 {lab=net6}
+N 750 420 750 530 {lab=net6}
+N 750 320 750 420 {lab=net6}
+N 1090 320 1120 320 {lab=net6}
+N 750 320 1090 320 {lab=net6}
+N 120 590 120 600 {lab=NM6}
+N 120 600 120 630 {lab=NM6}
+N 120 600 330 600 {lab=NM6}
+N 330 590 330 600 {lab=NM6}
+N 330 600 480 600 {lab=NM6}
+N 480 590 480 600 {lab=NM6}
+N 480 600 640 600 {lab=NM6}
+N 640 590 640 600 {lab=NM6}
+N 640 600 750 600 {lab=NM6}
+N 750 590 750 600 {lab=NM6}
+N 750 600 860 600 {lab=NM6}
+N 860 450 860 570 {lab=NM6}
+N 860 570 860 600 {lab=NM6}
+N 860 570 1590 570 {lab=NM6}
+N 1590 570 1680 570 {lab=NM6}
+N 1650 410 1680 410 {lab=NM6}
+N 1680 410 1680 570 {lab=NM6}
+N 120 70 120 80 {lab=P1}
+N 120 70 230 70 {lab=P1}
+N 230 70 230 80 {lab=P1}
+N 230 70 640 70 {lab=P1}
+N 640 70 640 80 {lab=P1}
+N 640 70 750 70 {lab=P1}
+N 750 70 750 80 {lab=P1}
+N 750 70 860 70 {lab=P1}
+N 860 70 860 80 {lab=P1}
+N 860 70 1000 70 {lab=P1}
+N 1000 70 1000 80 {lab=P1}
+N 1000 70 1150 70 {lab=P1}
+N 1150 70 1150 80 {lab=P1}
+N 1150 70 1330 70 {lab=P1}
+N 1330 40 1330 70 {lab=P1}
+N 1330 70 1330 80 {lab=P1}
+N 1000 140 1000 150 {lab=net10}
+N 1000 150 1150 150 {lab=net10}
+N 1150 140 1150 150 {lab=net10}
+N 1150 150 1150 320 {lab=net10}
+N 1150 320 1180 320 {lab=net10}
+N 330 260 330 510 {lab=net30}
+N 330 510 330 530 {lab=net30}
+N 330 510 390 510 {lab=net30}
+N 370 560 390 560 {lab=net30}
+N 390 510 390 560 {lab=net30}
+N 390 560 390 620 {lab=net30}
+N 390 620 590 620 {lab=net30}
+N 590 560 590 620 {lab=net30}
+N 590 560 600 560 {lab=net30}
+N 590 620 900 620 {lab=net30}
+N 900 430 900 620 {lab=net30}
+N 900 430 970 430 {lab=net30}
+N 970 430 1210 430 {lab=net30}
+N 440 510 440 560 {lab=net31}
+N 440 510 480 510 {lab=net31}
+N 480 260 480 500 {lab=net31}
+N 480 500 480 510 {lab=net31}
+N 480 500 800 500 {lab=net31}
+N 480 510 480 530 {lab=net31}
+N 790 560 800 560 {lab=net31}
+N 800 500 800 560 {lab=net31}
+N 800 500 1050 500 {lab=net31}
+N 1030 410 1050 410 {lab=net31}
+N 1050 410 1050 500 {lab=net31}
+N 860 140 860 160 {lab=net4}
+N 860 160 860 380 {lab=net4}
+N 860 160 920 160 {lab=net4}
+N 860 380 860 390 {lab=net4}
+N 860 380 970 380 {lab=net4}
+N 900 110 920 110 {lab=net4}
+N 920 110 920 160 {lab=net4}
+N 920 110 940 110 {lab=net4}
+N 940 50 940 110 {lab=net4}
+N 940 50 1180 50 {lab=net4}
+N 940 110 960 110 {lab=net4}
+N 970 380 970 410 {lab=net4}
+N 1180 50 1180 110 {lab=net4}
+N 1180 110 1290 110 {lab=net4}
+N 1530 410 1530 500 {lab=net40}
+N 1530 410 1590 410 {lab=net40}
+N 1530 500 1650 500 {lab=net40}
+N 1650 500 1650 550 {lab=net40}
+N 230 140 230 190 {lab=net8}
+N 230 190 330 190 {lab=net8}
+N 330 190 330 200 {lab=net8}
+N 330 190 480 190 {lab=net8}
+N 480 190 480 200 {lab=net8}
+N 1270 430 1330 430 {lab=Vour}
+N 1330 140 1330 320 {lab=Vour}
+N 1330 320 1330 430 {lab=Vour}
+N 1330 320 1360 320 {lab=Vour}
+N 1360 320 1390 320 {lab=Vour}
+C {n2s_iopin.sym} 120 630 0 0 {name=n2s_p1 lab=NM6}
+C {n2s_iopin.sym} 1330 40 0 0 {name=n2s_p2 lab=P1}
+C {n2s_iopin.sym} 80 230 0 0 {name=n2s_p3 lab=VREF}
+C {n2s_iopin.sym} 1360 320 0 0 {name=n2s_p4 lab=Vour}
+C {n2s_pmos3.sym} 160 80 0 1 {name=MPMO disp=MPMO model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 960 80 0 0 {name=MVG disp=MVG model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 1110 80 0 0 {name=M1 disp=M1 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 290 200 0 0 {name=MPM1 disp=MPM1 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 1290 80 0 0 {name=MP disp=MP model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 710 80 0 0 {name=MVFB disp=MVFB model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 900 80 0 1 {name=MPM4 disp=MPM4 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 440 530 0 0 {name=MNM8 disp=MNM8 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 520 200 0 1 {name=MPM2 disp=MPM2 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 190 80 0 0 {name=MPM5 disp=MPM5 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 820 390 0 0 {name=MVA_1 disp=MVA_1 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 680 80 0 1 {name=MPM3 disp=MPM3 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 370 530 0 1 {name=MNM7 disp=MNM7 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 790 530 0 1 {name=MNM9 disp=MNM9 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 600 530 0 0 {name=MVA_2 disp=MVA_2 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_res_h.sym} 1390 310 0 0 {name=RFBI disp=RFBI value=""}
+C {n2s_isrc.sym} 100 530 0 0 {name=IB disp=IB value=""}
+C {n2s_cap_h.sym} 1120 310 0 0 {name=CSRE disp=CSRE value=""}
+C {n2s_cap_h.sym} 1210 420 0 0 {name=CM disp=CM value=""}
+C {n2s_sub3.sym} 1590 530 0 0 {name=XVB disp=XVB model=box}
+C {n2s_sub3.sym} 1590 390 0 0 {name=XRFB2 disp=XRFB2 model=resistor2_}
+C {n2s_sub3.sym} 970 390 0 0 {name=XSRE_block disp=XSRE_block model=box}
+C {n2s_lab_pin.sym} 530 230 0 0 {name=n2s_l5 lab=net26}
+C {n2s_lab_pin.sym} 1460 320 0 0 {name=n2s_l6 lab=net26}
+C {n2s_lab_pin.sym} 1580 550 0 1 {name=n2s_l7 lab=net26}
+C {n2s_lab_pin.sym} 1580 430 0 1 {name=n2s_l8 lab=net26}

@@ -59,7 +59,7 @@
         document.getElementById("spec-dfx").textContent = Number(vr.DF_X).toFixed(4);
         if (am) {
           const dPts = ((Number(vr.DF_X) - Number(am.DF_X)) * 100).toFixed(2);
-          document.getElementById("spec-dfx-delta").innerHTML = `+${dPts} pts vs. Gallery (<em>p</em><sub>Holm</sub> = 0.0089)`;
+          document.getElementById("spec-dfx-delta").innerHTML = `+${dPts} pts vs. Gallery (<em>p</em><sub>Holm</sub> = 8.5×10<sup>−4</sup>)`;
         }
         if (vr.S_bend != null && vr.SymComp != null) {
           document.getElementById("spec-orient").textContent =
@@ -911,7 +911,7 @@
      ------------------------------------------------------------------------ */
   const ARM_LABELS = {
     verias: "VERIAS (Pro, Full · Ours, Native .sch)",
-    verias_1call: "VERIAS-1Call (Pro · 1.23 Calls, Ours)",
+    verias_1call: "VERIAS-1Call (Pro · 1.20 Calls, Ours)",
     verias_zero: "VERIAS-Zero (0 LLM Calls · Ours)",
     amschem_official: "AMSchem Curated Gallery (gpt-5.5 JSON IR)",
     verias_no_c1: "VERIAS w/o C1 (Spectral Prior)",
@@ -1073,10 +1073,10 @@
     const vzSummary = (e5.zero_call && e5.zero_call.verias_zero) || B.b1_core40.summary.verias_zero || {};
     const amSummary = e5.amschem_official_gpt55 || B.b1_core40.summary.amschem_official || {};
     const rows = [
-      { id: "verias", name: "VERIAS (Gemini Pro, Full)", ...e5.pro.verias },
-      ...(e5.pro.verias_1call ? [{ id: "verias", name: "VERIAS-1Call (Gemini Pro · 1.23 Calls)", ...e5.pro.verias_1call }] : []),
-      { id: "verias", name: "VERIAS (Gemini Flash)", ...e5.flash.verias },
-      { id: "verias", name: "VERIAS (Flash-Lite · Rescues 0% Draft → 100%)", ...e5.flash_lite.verias },
+      { id: "verias", name: "VERIAS (Pro · gpt-6.2-astra)", ...e5.pro.verias },
+      ...(e5.pro.verias_1call ? [{ id: "verias", name: "VERIAS-1Call (Pro · Single Draft)", ...e5.pro.verias_1call }] : []),
+      { id: "verias", name: "VERIAS (Flash · gpt-6.2-sol)", ...e5.flash.verias },
+      { id: "verias", name: "VERIAS (Flash-Lite · gpt-6.1-terra)", ...e5.flash_lite.verias },
       { id: "verias_zero", name: "VERIAS-Zero (0 LLM Calls · Deterministic)", ...vzSummary },
       { id: "amschem_official", name: "AMSchem Curated Gallery (gpt-5.5 · 7 calls)", ...amSummary },
       { id: "verias_draft_only", name: "Uncertified Draft Only (Pro)", ...e5.pro.verias_draft_only },

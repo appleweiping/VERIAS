@@ -5,35 +5,41 @@ K {}
 V {}
 S {}
 E {}
-N 60 60 350 60 {lab=Vout+}
-N 100 60 100 90 {lab=Vout+}
-N 310 60 310 90 {lab=Vout+}
-N 170 120 190 120 {lab=Vout+}
-N 170 60 170 120 {lab=Vout+}
-N 170 140 190 140 {lab=net11}
-N 170 140 170 180 {lab=net11}
-N 100 180 170 180 {lab=net11}
-N 100 150 100 220 {lab=net11}
-N 50 250 60 250 {lab=net11}
-N 50 200 50 250 {lab=net11}
-N 50 200 100 200 {lab=net11}
-N 250 120 270 120 {lab=net12}
-N 270 120 270 210 {lab=net12}
-N 270 210 310 210 {lab=net12}
-N 310 150 310 230 {lab=net12}
-N 310 290 310 320 {lab=net13}
-N 260 350 270 350 {lab=net13}
-N 260 310 260 350 {lab=net13}
-N 260 310 310 310 {lab=net13}
-N 100 280 100 320 {lab=VSS}
-N 310 380 310 400 {lab=VSS}
-C {n2s_opin.sym} 350 60 0 1 {name=n2s_p1 lab=Vout+}
-C {n2s_iopin.sym} 60 540 0 0 {name=n2s_p2 lab=VSS}
-C {n2s_res_v.sym} 90 90 0 0 {name=R1 disp=R1 value=""}
-C {n2s_npn.sym} 60 220 0 0 {name=Q1 disp=Q1 model=npn}
-C {n2s_sub3.sym} 190 100 0 0 {name=XU1 disp=XU1 model=opamp}
-C {n2s_res_v.sym} 300 90 0 0 {name=R2 disp=R2 value=""}
-C {n2s_res_v.sym} 300 230 0 0 {name=R3 disp=R3 value=""}
-C {n2s_npn.sym} 270 320 0 0 {name=Q2 disp=Q2 model=npn}
-C {n2s_gnd.sym} 100 320 0 0 {name=n2s_g3 lab=VSS}
-C {n2s_gnd.sym} 310 400 0 0 {name=n2s_g4 lab=VSS}
+N 240 360 240 370 {lab=VSS}
+N 120 360 120 370 {lab=VSS}
+N 340 230 350 230 {lab=Vout+}
+N 240 110 240 120 {lab=Vout+}
+N 120 110 120 120 {lab=Vout+}
+N 240 290 240 300 {lab=net13}
+N 240 270 240 290 {lab=net13}
+N 190 290 240 290 {lab=net13}
+N 190 290 190 330 {lab=net13}
+N 190 330 200 330 {lab=net13}
+N 410 230 420 230 {lab=net12}
+N 420 190 420 230 {lab=net12}
+N 240 190 420 190 {lab=net12}
+N 240 180 240 190 {lab=net12}
+N 240 190 240 210 {lab=net12}
+N 110 370 120 370 {lab=VSS}
+N 120 370 180 370 {lab=VSS}
+N 180 370 240 370 {lab=VSS}
+N 240 370 250 370 {lab=VSS}
+N 120 180 120 290 {lab=net11}
+N 120 290 120 300 {lab=net11}
+N 120 290 170 290 {lab=net11}
+N 160 330 170 330 {lab=net11}
+N 170 280 170 290 {lab=net11}
+N 170 280 350 280 {lab=net11}
+N 170 290 170 330 {lab=net11}
+N 350 250 350 280 {lab=net11}
+C {n2s_iopin.sym} 340 230 0 0 {name=n2s_p1 lab=Vout+}
+C {n2s_iopin.sym} 250 410 0 0 {name=n2s_p2 lab=VSS}
+C {n2s_sub3.sym} 350 210 0 0 {name=XU1 disp=XU1 model=opamp}
+C {n2s_npn.sym} 200 300 0 0 {name=Q2 disp=Q2 model=npn}
+C {n2s_npn.sym} 160 300 0 1 {name=Q1 disp=Q1 model=npn}
+C {n2s_res_v.sym} 230 120 0 0 {name=R2 disp=R2 value=""}
+C {n2s_res_v.sym} 230 210 0 0 {name=R3 disp=R3 value=""}
+C {n2s_res_v.sym} 110 120 0 0 {name=R1 disp=R1 value=""}
+C {n2s_lab_pin.sym} 240 110 0 0 {name=n2s_l3 lab=Vout+}
+C {n2s_lab_pin.sym} 120 110 0 0 {name=n2s_l4 lab=Vout+}
+C {n2s_gnd.sym} 180 370 0 0 {name=n2s_g5 lab=VSS}
