@@ -189,15 +189,18 @@ def export_core40_blind_vrt_panel(runs_root: Path, out_dir: Path, sample_ids: li
                 staged_items.append(("sch", fin_sch, pid, arm))
 
     random.Random(2027).shuffle(staged_items)
+    from hd_schematic_renderer import render_hd_sch_png  # type: ignore
+
     key_list = []
     for idx, (kind, src_p, pid, arm) in enumerate(staged_items, start=1):
         fn = f"blind_{idx:03d}.png"
         if kind == "png":
             shutil.copyfile(src_p, img_dir / fn)
-        elif src_p.with_name("design.png").exists():
-            shutil.copyfile(src_p.with_name("design.png"), img_dir / fn)
         else:
-            render_sch(src_p, img_dir / fn, extra_dirs=[src_p.parent])
+            try:
+                render_hd_sch_png(src_p, img_dir / fn, zoom=3.8)
+            except Exception:  # noqa: BLE001
+                render_sch(src_p, img_dir / fn, extra_dirs=[src_p.parent])
         key_list.append({"blind_id": f"blind_{idx:03d}", "image": str(img_dir / fn), "pair": pid, "arm": arm})
 
     key_dir = ROOT / "results/r9"

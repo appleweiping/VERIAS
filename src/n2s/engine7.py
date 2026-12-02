@@ -284,23 +284,45 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         else:
             start_k = (max(0, len(PITCH_LADDER) - 2) if large_ckt else (1 if len(c.devices) >= 32 else 0))
             ladder_rungs = [(k, p) for k, p in enumerate(PITCH_LADDER) if k >= start_k]
+        # Pass 1: strictly wire-preserving rungs (zero non-port selective-fail label fallbacks)
         for k, pitch in ladder_rungs:
-            sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch, allow_selective_fail=(k >= 2 or k == ladder_rungs[-1][0]))
+            sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch, allow_selective_fail=False)
             if not ex_:
                 continue
             rb = sorted(plan_labels & set(sch_.meta.get("label_rollbacks") or []))
             tries.append({"rung": k, "rolled_back": rb})
             if kept is None or len(rb) < len(kept[4]):
-                kept = (sch_, k, True, pl_lab_, rb)
+                kept = (sch_, k, True, pl_lab_, rb, False)
             if not rb or lp_mode != "keep":
                 break
+        # Pass 2: if no pitch routed 100% of non-port nets as wires, pick the rung minimizing fallen-back nets
         if kept is None:
-            return sch_, None, False, []
+            best_fb = None
+            for k, pitch in ladder_rungs:
+                if k == 0 and len(ladder_rungs) > 1:
+                    continue
+                sch_raw = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
+                                  port_tail=port_pol["tail"], side_tail_off=False, text_clear=text_clear, route_kw=rkw)
+                n_fail_np = sum(1 for n in (sch_raw.meta.get("route_failed_nets") or []) if n not in lnets_ and n not in port_nets)
+                sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch, allow_selective_fail=True)
+                if not ex_:
+                    continue
+                rb = sorted(plan_labels & set(sch_.meta.get("label_rollbacks") or []))
+                tries.append({"rung": k, "rolled_back": rb, "nonport_failed": n_fail_np})
+                cand_key = (n_fail_np, len(rb), k)
+                if best_fb is None or cand_key < best_fb[0]:
+                    best_fb = (cand_key, (sch_, k, True, pl_lab_, rb, n_fail_np > 0))
+                if n_fail_np == 0 and (not rb or lp_mode != "keep"):
+                    break
+            if best_fb is not None:
+                kept = best_fb[1]
+        if kept is None:
+            return sch_, None, False, [], False
         lp_rep.update({"tries": tries, "rung_first": tries[0]["rung"], "rung": kept[1],
                        "rolled_back": kept[4], "wider": kept[1] != tries[0]["rung"]})
-        return kept[:4]
+        return kept[0], kept[1], kept[2], kept[3], kept[5]
 
-    sch, rung, exact, port_labelled = pitch_ladder(pl, lnets)
+    sch, rung, exact, port_labelled, sel_np_failed = pitch_ladder(pl, lnets)
     if not exact and pinned:
         # the pinned slots cannot be drawn exactly at any pitch: before the all-label rungs, the soft placer seeded
         # with the pinned slots (rows / cols as targets, the plan's other decisions kept). axis / first are soft keys
@@ -314,14 +336,14 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
             soft["rows"], soft["cols"] = dict(pl.row), dict(pl.col)
             pl_s = place(c, st, plan=soft, time_limit=time_limit, seed=seed)
             lnets_s, pol_rep_s = label_set(pl_s)
-            sch_s, rung_s, exact_s, pl_lab_s = pitch_ladder(pl_s, lnets_s)
+            sch_s, rung_s, exact_s, pl_lab_s, sel_np_s = pitch_ladder(pl_s, lnets_s)
             if exact_s:
                 pin_extra["pin_relaxed"] = {"rung": rung_s, "two_terminal_pose": kept, "why": (
                     "the pinned slots route exactly at no pitch of the ladder; drawn by the soft placer seeded with "
                     "them" + ("" if kept else ", without the plan's two-terminal axis / first (no pitch drew them "
                                               "exactly)"))}
                 pin_extra["pin_report"] = getattr(pl, "pin_report", {}) or {}
-                sch, rung, exact, port_labelled, pl, pinned = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False
+                sch, rung, exact, port_labelled, pl, pinned, sel_np_failed = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False, sel_np_s
                 pol_rep = pol_rep_s
                 break
     if not exact:
@@ -333,11 +355,11 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
                            rail_labels=rail_labels, port_tail=port_pol["tail"], text_clear=text_clear,
                            route_kw=rkw)
             if ok(sch2):
-                sch, rung, exact = sch2, len(PITCH_LADDER) + k, True
+                sch, rung, exact, sel_np_failed = sch2, len(PITCH_LADDER) + k, True, True
                 break
     if rung is None:
         rung = len(PITCH_LADDER) + 2
-    eff_compact = "lines" if (compact_mode == "full" and len(c.devices) >= 120) else compact_mode
+    eff_compact = "lines" if (compact_mode == "full" and (len(c.devices) >= 120 or sel_np_failed)) else compact_mode
     compact_rep = {"mode": eff_compact, "how": compact_how, "applied": False}
     if exact and eff_compact in ("lines", "full"):
         sch_routed = sch
@@ -354,6 +376,15 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
     # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
     # plans to every plan; a labelled port net normally has its glyph at a label stub already, n2s.realize)
     ensure_ports(dr, declared, sides=dict(getattr(pl, "port_sides", None) or {}))
+    if bool(plan.get("pin_align")) and len(c.devices) <= 180:
+        from .wire_straighten import straighten_drawing_wires
+        n_nr_p = len(port_nets)
+        mb_keep = (
+            max(6, len(c.devices) + n_nr_p)
+            if len(c.devices) <= 9
+            else int(round(0.70 * len(c.devices)))
+        )
+        dr = straighten_drawing_wires(dr, c, min_bends_keep=mb_keep)
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     info = {"route_failed": sch.meta.get("route_failed_nets", []),
             "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled,

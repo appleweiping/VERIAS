@@ -5,82 +5,75 @@ K {}
 V {}
 S {}
 E {}
-N 280 80 280 90 {lab=VDD}
-N 440 80 440 90 {lab=VDD}
-N 600 80 600 90 {lab=VDD}
-N 120 80 120 90 {lab=VDD}
-N 120 270 120 290 {lab=net27}
-N 600 350 600 370 {lab=net29}
-N 120 350 120 370 {lab=net30}
-N 280 270 280 370 {lab=net25}
-N 440 270 440 370 {lab=net26}
-N 120 160 120 210 {lab=net19}
-N 120 150 120 160 {lab=net19}
-N 120 160 170 160 {lab=net19}
-N 170 120 170 160 {lab=net19}
-N 170 120 240 120 {lab=net19}
-N 160 120 170 120 {lab=net19}
-N 600 160 650 160 {lab=Vbg}
-N 600 150 600 160 {lab=Vbg}
-N 600 160 600 290 {lab=Vbg}
-N 280 160 490 160 {lab=net21}
-N 490 120 490 160 {lab=net21}
-N 280 150 280 160 {lab=net21}
-N 280 160 280 210 {lab=net21}
-N 480 120 490 120 {lab=net21}
-N 490 120 560 120 {lab=net21}
-N 380 200 380 240 {lab=net23}
-N 380 190 380 200 {lab=net23}
-N 240 190 380 190 {lab=net23}
-N 240 190 240 240 {lab=net23}
-N 160 240 240 240 {lab=net23}
-N 380 200 440 200 {lab=net23}
-N 440 150 440 200 {lab=net23}
-N 440 200 440 210 {lab=net23}
-N 380 240 400 240 {lab=net23}
-N 320 240 380 240 {lab=net23}
-N 600 430 600 440 {lab=net28}
-N 330 440 440 440 {lab=net28}
-N 440 430 440 440 {lab=net28}
-N 440 440 490 440 {lab=net28}
-N 160 400 170 400 {lab=net28}
-N 170 400 170 440 {lab=net28}
-N 280 430 280 440 {lab=net28}
-N 640 400 650 400 {lab=net28}
-N 650 400 650 450 {lab=net28}
-N 600 450 650 450 {lab=net28}
-N 600 440 600 450 {lab=net28}
-N 490 440 600 440 {lab=net28}
-N 320 400 330 400 {lab=net28}
-N 330 400 330 440 {lab=net28}
-N 170 440 280 440 {lab=net28}
-N 170 440 170 450 {lab=net28}
-N 120 450 170 450 {lab=net28}
-N 120 430 120 450 {lab=net28}
-N 490 400 490 440 {lab=net28}
-N 480 400 490 400 {lab=net28}
-N 280 440 280 450 {lab=net28}
-N 280 450 330 450 {lab=net28}
-N 330 440 330 450 {lab=net28}
-N 110 80 120 80 {lab=VDD}
-N 120 80 280 80 {lab=VDD}
-N 280 80 360 80 {lab=VDD}
-N 360 80 440 80 {lab=VDD}
-N 440 80 600 80 {lab=VDD}
-N 600 80 610 80 {lab=VDD}
-C {n2s_iopin.sym} 650 160 0 1 {name=n2s_p1 lab=Vbg}
-C {n2s_iopin.sym} 80 80 0 0 {name=n2s_p2 lab=VDD}
-C {n2s_pmos3.sym} 240 90 0 0 {name=M2 disp=M2 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 480 90 0 1 {name=M5 disp=M5 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_pmos3.sym} 560 90 0 0 {name=M7 disp=M7 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 320 210 0 1 {name=M4 disp=M4 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 400 210 0 0 {name=M6 disp=M6 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_nmos3.sym} 160 210 0 1 {name=M3 disp=M3 model=nmos format="@name @pinlist @@s @model"}
-C {n2s_pnp.sym} 480 370 0 1 {name=Q3 disp=Q3 model=pnp}
-C {n2s_res_v.sym} 590 290 0 0 {name=R2_1 disp=R2_1 value=""}
-C {n2s_pnp.sym} 640 370 0 1 {name=Q4 disp=Q4 model=pnp}
-C {n2s_pnp.sym} 320 370 0 1 {name=Q2 disp=Q2 model=pnp}
-C {n2s_res_v.sym} 110 290 0 0 {name=R2_2 disp=R2_2 value=""}
-C {n2s_pnp.sym} 160 370 0 1 {name=Q1 disp=Q1 model=pnp}
-C {n2s_pmos3.sym} 160 90 0 1 {name=M1 disp=M1 model=pmos format="@name @pinlist @@s @model"}
-C {n2s_vdd.sym} 360 80 0 0 {name=n2s_v3 lab=VDD}
+N 260 100 260 110 {lab=VDD}
+N 390 100 390 110 {lab=VDD}
+N 510 100 510 110 {lab=VDD}
+N 140 100 140 110 {lab=VDD}
+N 140 270 140 290 {lab=net27}
+N 510 350 510 370 {lab=net29}
+N 140 350 140 370 {lab=net30}
+N 260 270 260 370 {lab=net25}
+N 350 270 350 370 {lab=net26}
+N 140 180 140 210 {lab=net19}
+N 140 170 140 180 {lab=net19}
+N 140 180 190 180 {lab=net19}
+N 190 140 190 180 {lab=net19}
+N 190 140 220 140 {lab=net19}
+N 180 140 190 140 {lab=net19}
+N 510 170 510 180 {lab=Vbg}
+N 510 180 530 180 {lab=Vbg}
+N 510 180 510 290 {lab=Vbg}
+N 260 180 440 180 {lab=net21}
+N 440 140 440 180 {lab=net21}
+N 260 170 260 180 {lab=net21}
+N 260 180 260 210 {lab=net21}
+N 430 140 440 140 {lab=net21}
+N 440 140 470 140 {lab=net21}
+N 130 100 140 100 {lab=VDD}
+N 140 100 260 100 {lab=VDD}
+N 260 100 320 100 {lab=VDD}
+N 320 100 390 100 {lab=VDD}
+N 390 100 510 100 {lab=VDD}
+N 510 100 520 100 {lab=VDD}
+N 180 240 220 240 {lab=net23}
+N 220 240 300 240 {lab=net23}
+N 300 200 300 240 {lab=net23}
+N 300 200 350 200 {lab=net23}
+N 300 240 310 240 {lab=net23}
+N 350 200 350 210 {lab=net23}
+N 350 200 390 200 {lab=net23}
+N 390 170 390 200 {lab=net23}
+N 140 430 140 450 {lab=net28}
+N 140 450 200 450 {lab=net28}
+N 180 400 200 400 {lab=net28}
+N 200 400 200 450 {lab=net28}
+N 200 400 220 400 {lab=net28}
+N 200 450 260 450 {lab=net28}
+N 260 430 260 440 {lab=net28}
+N 260 440 260 450 {lab=net28}
+N 260 440 300 440 {lab=net28}
+N 300 400 300 440 {lab=net28}
+N 300 400 310 400 {lab=net28}
+N 300 440 300 450 {lab=net28}
+N 300 450 350 450 {lab=net28}
+N 350 430 350 450 {lab=net28}
+N 350 450 470 450 {lab=net28}
+N 470 400 470 450 {lab=net28}
+N 470 450 510 450 {lab=net28}
+N 510 430 510 450 {lab=net28}
+C {n2s_iopin.sym} 530 180 0 1 {name=n2s_p1 lab=Vbg}
+C {n2s_iopin.sym} 100 100 0 0 {name=n2s_p2 lab=VDD}
+C {n2s_pmos3.sym} 220 110 0 0 {name=M2 disp=M2 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 430 110 0 1 {name=M5 disp=M5 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_pmos3.sym} 470 110 0 0 {name=M7 disp=M7 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 220 210 0 0 {name=M4 disp=M4 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 310 210 0 0 {name=M6 disp=M6 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_nmos3.sym} 180 210 0 1 {name=M3 disp=M3 model=nmos format="@name @pinlist @@s @model"}
+C {n2s_pnp.sym} 310 370 0 0 {name=Q3 disp=Q3 model=pnp}
+C {n2s_res_v.sym} 500 290 0 0 {name=R2_1 disp=R2_1 value=""}
+C {n2s_pnp.sym} 470 370 0 0 {name=Q4 disp=Q4 model=pnp}
+C {n2s_pnp.sym} 220 370 0 0 {name=Q2 disp=Q2 model=pnp}
+C {n2s_res_v.sym} 130 290 0 0 {name=R2_2 disp=R2_2 value=""}
+C {n2s_pnp.sym} 180 370 0 1 {name=Q1 disp=Q1 model=pnp}
+C {n2s_pmos3.sym} 180 110 0 1 {name=M1 disp=M1 model=pmos format="@name @pinlist @@s @model"}
+C {n2s_vdd.sym} 320 100 0 0 {name=n2s_v3 lab=VDD}

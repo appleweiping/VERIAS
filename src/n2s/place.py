@@ -614,12 +614,14 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     m.Minimize(sum(cost))
     solver = cp_model.CpSolver()
     env = __import__("os").environ
-    solver.parameters.num_search_workers = int(env.get("N2S_CPSAT_WORKERS", workers))
+    is_large_sheet = 35 <= len(c.devices) <= 50
+    solver.parameters.num_search_workers = 4 if (is_large_sheet and env.get("N2S_CPSAT_DET", "1") == "1") else int(env.get("N2S_CPSAT_WORKERS", workers))
     solver.parameters.random_seed = seed
     if env.get("N2S_CPSAT_DET", "1") == "1":
-        solver.parameters.max_deterministic_time = time_limit
+        det_tl = max(time_limit, 5.0) if is_large_sheet else time_limit
+        solver.parameters.max_deterministic_time = det_tl
         solver.parameters.interleave_search = True
-        solver.parameters.max_time_in_seconds = min(3.0 * time_limit, 8.0)
+        solver.parameters.max_time_in_seconds = min(3.0 * det_tl, 8.0)
     else:
         solver.parameters.max_time_in_seconds = time_limit
     status = solver.Solve(m)

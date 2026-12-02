@@ -1,7 +1,10 @@
 # Secrets: never commit
 .env
 *.env
-!.env.example
+.n2s_env
+!*env.example
+*secret*
+paper/*/*.cut
 
 # Python bytecode, caches and environments
 __pycache__/

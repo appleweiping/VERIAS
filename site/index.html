@@ -6,7 +6,7 @@
   <title>VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics</title>
   <meta name="description" content="VERIAS synthesizes convention-faithful, Z2-symmetric, LVS-certified native xschem analog schematics directly from flat or hierarchical SPICE netlists across 6,409 circuits up to 978 devices.">
   <meta property="og:title" content="VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics">
-  <meta property="og:description" content="University of Minnesota EDA Research: 100% LVS-certified native xschem analog schematic realization, S_AM = 0.6903 (+22.25 pts vs. AMSchem gpt-5.5), DF-X = 0.7580, scaling to 978 devices.">
+  <meta property="og:description" content="University of Minnesota EDA Research: 100% LVS-certified native xschem analog schematic realization, S_AM = 0.7495 (+28.17 pts vs. AMSchem gpt-5.5), DF-X = 0.7763, scaling to 978 devices.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://appleweiping.github.io/VERIAS/">
   <meta property="og:image" content="https://appleweiping.github.io/VERIAS/assets/figures/fig2_verias_framework.png">
@@ -104,28 +104,28 @@
           </div>
           <div class="spec-cell">
             <div class="spec-label">AMSchem Score (<em>S</em><sub>AM</sub>)</div>
-            <div class="spec-val highlight-maroon" id="spec-sam">0.6903</div>
-            <div class="spec-delta" id="spec-sam-delta">+22.25 pts vs. AMSchem gpt-5.5</div>
+            <div class="spec-val highlight-maroon" id="spec-sam">0.7495</div>
+            <div class="spec-delta" id="spec-sam-delta">+28.17 pts vs. AMSchem gpt-5.5</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">Core40 Fidelity (DF-X)</div>
-            <div class="spec-val highlight-maroon" id="spec-dfx">0.7580</div>
-            <div class="spec-delta" id="spec-dfx-delta">+6.45 pts vs. Gallery (<em>p</em><sub>Holm</sub> = 0.0089)</div>
+            <div class="spec-val highlight-maroon" id="spec-dfx">0.7763</div>
+            <div class="spec-delta" id="spec-dfx-delta">+8.28 pts vs. Gallery (<em>p</em><sub>Holm</sub> = 8.5×10<sup>−4</sup>)</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">Bend Sim &amp; Z₂ Sym</div>
-            <div class="spec-val highlight-green" id="spec-orient">0.697 / 0.93</div>
+            <div class="spec-val highlight-green" id="spec-orient">0.768 / 0.88</div>
             <div class="spec-delta"><em>S</em><sub>bend</sub> (#1 overall) &amp; mirror match</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">Cost &amp; Industrial Scale</div>
-            <div class="spec-val" id="spec-calls">2.70 / 978d</div>
-            <div class="spec-delta">1.23-call mode: 0.6798 · 6,409 circuits</div>
+            <div class="spec-val" id="spec-calls">4.38 / 978d</div>
+            <div class="spec-delta">1.20-call mode: 0.7186 · 6,409 circuits</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">ngspice &amp; Blind VRT</div>
             <div class="spec-val highlight-green">100.0%</div>
-            <div class="spec-delta">24/24 Sim-RT · 0.9808 VRT Edge-F1</div>
+            <div class="spec-delta">24/24 Sim-RT · 1.0000 VRT Edge-F1</div>
           </div>
         </div>
       </div>
@@ -314,7 +314,7 @@
         <span class="sec-eyebrow">§ 03 · Interactive Mathematical Proof (Proposition 1)</span>
         <h2 class="sec-title">Live SPICE Card Permutation &amp; Grounded Spectral Equivariance Sandbox</h2>
         <p class="sec-lead">
-          A SPICE netlist defines an unordered circuit hypergraph, yet sequential LLM prompts and index-based priors depend on card order and lexical names. Click the buttons below to shuffle SPICE card lines, swap transistor indices, or obfuscate internal net names live in your browser: an order-dependent coordinate heuristic scrambles across columns, whereas VERIAS solves the grounded Dirichlet conductance system <strong>L</strong><sub><em>II</em></sub><strong>v</strong><sub><em>I</em></sub> = −<strong>L</strong><sub><em>IB</em></sub><strong>v</strong><sub><em>B</em></sub> and remains strictly equivariant (<code>0.000000</code> exact pairwise probability drift across 74,378 held-out pairs; 15.9× smaller end-to-end <code>|Δμ|</code> across Core40).
+          A SPICE netlist defines an unordered circuit hypergraph, yet sequential LLM prompts and index-based priors depend on card order and lexical names. Click the buttons below to shuffle SPICE card lines, swap transistor indices, or obfuscate internal net names live in your browser: an order-dependent coordinate heuristic scrambles across columns, whereas VERIAS solves the grounded Dirichlet conductance system <strong>L</strong><sub><em>II</em></sub><strong>v</strong><sub><em>I</em></sub> = −<strong>L</strong><sub><em>IB</em></sub><strong>v</strong><sub><em>B</em></sub> and remains strictly equivariant (<code>0.000000</code> exact pairwise probability drift across 74,378 held-out pairs; 2.1× lower per-circuit <code>|ΔDF-X|</code> across Core40).
         </p>
 
         <div class="sandbox-grid">
@@ -473,7 +473,7 @@
                 <div style="font-weight:700;margin-bottom:0.3rem;">✓ Exact Bijective Electrical Equivalence</div>
                 <div id="waveform-delta-readout"></div>
                 <div style="margin-top:0.35rem;color:var(--ink-secondary);font-size:0.73rem;">
-                  Across all 24 AnalogCoder circuits: VERIAS 100.0% Sim-RT &amp; 100.0% Virtuoso SKILL Preflight (0.50 mean crossings, 7.25 bends).
+                  Across all 24 AnalogCoder circuits: VERIAS 100.0% Sim-RT &amp; 100.0% Virtuoso SKILL Preflight (0.67 mean crossings, 6.46 bends).
                 </div>
               </div>
             </div>
@@ -514,7 +514,7 @@
           Industrial Hierarchical &amp; Flattened Scaling (<code>ALIGN-50</code> · Up to 978 Devices)
         </h3>
         <p style="font-size:0.92rem;color:var(--ink-secondary);margin:0 0 1rem;max-width:820px;">
-          Whereas LLM coordinate loops exceed context limits beyond ~50 devices and layered graph drawers suffer quadratic crossing blowup (ELK averages 10,508.3 crossings on ALIGN-50), <strong>VERIAS-Zero</strong> scales in <em>O</em>(<em>N</em> log <em>N</em>) to 978-device arrays with 100.0% certified overlap-free validity (<em>R</em><sub>ov</sub> = 0), 3.02 mean crossings and 22.94 bends across all 50 circuits, and 0.00 crossings on the 201–978 device bin.
+          Whereas LLM coordinate loops exceed context limits beyond ~50 devices and layered graph drawers suffer quadratic crossing blowup (ELK averages 10,508.3 crossings on ALIGN-50), <strong>VERIAS-Zero</strong> scales in <em>O</em>(<em>N</em> log <em>N</em>) to 978-device arrays with 100.0% certified overlap-free validity (<em>R</em><sub>ov</sub> = 0), 3.20 mean crossings and 15.52 bends across all 50 circuits, and 0.00 crossings on the 201–978 device bin.
         </p>
 
         <div class="align-grid">

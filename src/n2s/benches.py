@@ -31,6 +31,8 @@ def _owner() -> dict:
 
 
 def pair_dir(pid: str) -> Path:
+    if pid.startswith("ac_") and (ROOT / "data/r9_analogcoder24" / pid).exists():
+        return ROOT / "data/r9_analogcoder24" / pid
     return BENCHES[_owner().get(pid, "r7")][0] / pid
 
 

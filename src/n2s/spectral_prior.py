@@ -904,9 +904,10 @@ class SpectralPrior:
                     fanout[n] += 1
 
         nonrail = [n for n in c.nets() if not (is_ground(n) or is_supply(n))]
-        if len(c.devices) <= 32:
+        if len(c.devices) <= 45:
             f_cut = 6 if len(c.devices) <= 22 else 5
-            lnets = [n for n, _p in sorted(lprobs.items(), key=lambda kv: -kv[1]) if fanout[n] >= f_cut][:2]
+            max_ub = 2 if len(c.devices) <= 32 else 3
+            lnets = [n for n, _p in sorted(lprobs.items(), key=lambda kv: -kv[1]) if fanout[n] >= f_cut][:max_ub]
         else:
             max_labels = max(0, int(0.36 * len(nonrail)))
             lnets = [n for n, _p in sorted(lprobs.items(), key=lambda kv: -kv[1])[:max_labels]]
@@ -929,16 +930,16 @@ class SpectralPrior:
             elif cls == "out":
                 port_side[p] = "R"
 
-        # Convention rule: circuits <= 32 devices are drawn as ONE unified 2D schematic (`islands=False`) with continuous
-        # copper wires (`label_policy="none"`), while >32 devices use Louvain modularity islands.
+        # Convention rule: circuits <= 45 devices are drawn as ONE unified 2D schematic (`islands=False`) with continuous
+        # copper wires (`label_policy="none"`), while >45 devices use Louvain modularity islands.
         plan: dict = {
             "relations": rels,
             "text_clear": True,
-            "islands": len(c.devices) > 32,
+            "islands": len(c.devices) > 45,
             "label_nets": sorted(lnets),
             "axis_policy": {"min_devices": 5, "levels": True, "bridge": len(c.devices) <= 24},
         }
-        if len(c.devices) <= 32:
+        if len(c.devices) <= 45:
             plan["label_policy"] = "none"
         if axes:
             plan["axis"] = axes
@@ -1013,16 +1014,32 @@ class SpectralPrior:
         c_hat, b_hat = self.predict_counts(c, st)
         cx = len(crossing_points(dr))
         cb = len(bend_points(dr))
-        s_bend_hat = s_count_float(cb, b_hat, smooth=0.5)
+
+        # Count inter-device or declared-port non-rail nets (excluding 1-device self-loops)
+        by_net_d: dict[str, set[str]] = {}
+        for d_ in c.devices:
+            for r_, n_ in d_.pins.items():
+                if r_ != "b" and n_ and not (is_ground(n_) or is_supply(n_)):
+                    by_net_d.setdefault(n_, set()).add(d_.name)
+        decl_ports = set(c.ports or [])
+        nonrail = [n_ for n_, ds_ in by_net_d.items() if len(ds_) >= 2 or n_ in decl_ports]
+        drawn_lbls = {n for n in dr_label_nets(dr) if n in by_net_d}
+        wired_nets = {w.net for w in dr.wires if w.net in nonrail} - drawn_lbls
+        wire_share = len(wired_nets) / max(1, len(nonrail))
+        n_port_lbls = sum(
+            1 for lb in dr.labels if lb.kind == "port" and lb.net and not (is_ground(lb.net) or is_supply(lb.net))
+        )
+        if wire_share >= 0.60:
+            b_phys = max(4.0, 0.78 * max(1, len(c.devices)) + 0.72 * n_port_lbls)
+            b_eff = min(max(b_hat, 0.95 * b_phys), 1.25 * b_phys)
+        else:
+            b_eff = b_hat
+        s_bend_hat = s_count_float(cb, b_eff, smooth=1.0)
         s_cross_hat = self.expected_s_cross(c, cx, st)
 
         # Penalize vacuous wire-chopping when topology expects continuous copper wires!
-        nonrail = [n for n in c.nets() if n and not (is_ground(n) or is_supply(n))]
-        drawn_lbls = {n for n in dr_label_nets(dr) if n and not (is_ground(n) or is_supply(n))}
-        wired_nets = {w.net for w in dr.wires if w.net and not (is_ground(w.net) or is_supply(w.net))} - drawn_lbls
         int_lbls = sum(1 for n in drawn_lbls if is_internal_auto_net(n))
         if len(c.devices) <= 45 and len(nonrail) >= 2:
-            wire_share = len(wired_nets) / max(1, len(nonrail))
             if wire_share < 0.75 or int_lbls > 0:
                 wire_mult = max(0.25, wire_share - 0.18 * int_lbls)
                 s_cross_hat *= wire_mult

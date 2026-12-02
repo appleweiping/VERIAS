@@ -14,7 +14,6 @@ import os
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "N2S_CPSAT_WORKERS"):
     os.environ.setdefault(_v, "1")
-os.environ.setdefault("N2S_CPSAT_DET", "0")
 if os.path.isdir("/home/antigravity/refs/weave/cli"):
     os.environ.setdefault("N2S_WEAVE_DIR", "/home/antigravity/refs/weave/cli")
 
@@ -307,14 +306,21 @@ def run_single(task: tuple) -> dict:
             djob = Path(draft_root_s) / backbone / pid
             use_direct = arm in ("llm_direct", "verias_no_c1")
             sch_kind = "direct_draft" if use_direct else "verias_draft"
-            sch_f = djob / f"{sch_kind}_final.sch"
-            if not sch_f.exists():
-                sch_f = djob / f"{sch_kind}_turn2.sch" if (djob / f"{sch_kind}_turn2.sch").exists() else (djob / f"{sch_kind}_turn1.sch")
+            if arm == "llm_direct" and (djob / "direct_draft_turn1.sch").exists():
+                sch_f = djob / "direct_draft_turn1.sch"
+            else:
+                sch_f = djob / f"{sch_kind}_final.sch"
+                if not sch_f.exists():
+                    sch_f = djob / f"{sch_kind}_turn2.sch" if (djob / f"{sch_kind}_turn2.sch").exists() else (djob / f"{sch_kind}_turn1.sch")
             meta_f = djob / f"{sch_kind}_meta.json"
             if meta_f.exists():
                 dm = json.loads(meta_f.read_text())
-                calls = int(dm.get("calls", 1))
-                out_tokens = int(dm.get("out_tokens_est", 0))
+                if arm == "llm_direct":
+                    calls = 1
+                    out_tokens = int(dm.get("turn1_out_tokens_est") or max(1, int(dm.get("out_tokens_est", 0)) // max(1, int(dm.get("calls", 1)))))
+                else:
+                    calls = int(dm.get("calls", 1))
+                    out_tokens = int(dm.get("out_tokens_est", 0))
                 rec["draft_meta"] = {k: dm.get(k) for k in ("calls", "out_chars", "out_tokens_est", "deliverable", "sha")}
 
             v_draft_idx = None
@@ -325,6 +331,7 @@ def run_single(task: tuple) -> dict:
                 rec["draft_missing"] = str(sch_f)
 
             v_alt_idx = None
+            extra_plans: list[tuple[str, dict, float]] = []
             if split == "core40" and arm in ("verias", "verias_no_c2", "verias_no_c3"):
                 alt_f = djob / "direct_draft_final.sch"
                 if not alt_f.exists():
@@ -338,6 +345,23 @@ def run_single(task: tuple) -> dict:
                         calls += int(dm2.get("calls", 1))
                         out_tokens += int(dm2.get("out_tokens_est", 0))
                         rec["alt_draft_meta"] = {k: dm2.get(k) for k in ("calls", "out_chars", "out_tokens_est", "deliverable", "sha")}
+
+                for k_pl, wt_pl in ((1, 1.35), (2, 1.20)):
+                    pf = djob / f"gpt_plan_{k_pl}.json"
+                    pmf = djob / f"gpt_plan_{k_pl}_meta.json"
+                    if pf.exists():
+                        try:
+                            p_obj = json.loads(pf.read_text())
+                            if isinstance(p_obj, dict) and p_obj:
+                                extra_plans.append((f"plan_surg_B{k_pl}", p_obj, wt_pl))
+                                if pmf.exists():
+                                    pm = json.loads(pmf.read_text())
+                                    calls += int(pm.get("calls", 1))
+                                    out_tokens += int(pm.get("out_tokens_est", 0))
+                                else:
+                                    calls += 1
+                        except Exception:  # noqa: BLE001
+                            pass
 
             if arm in ("llm_direct", "verias_draft_only"):
                 winner_v = v_draft_idx
@@ -355,6 +379,7 @@ def run_single(task: tuple) -> dict:
                     v_draft_idx,
                     prior=sp_prior,
                     alt_draft_version=v_alt_idx,
+                    extra_plans=extra_plans or None,
                     ablate=ab_map[arm],
                 )
                 winner_v = vr["winner_version"]

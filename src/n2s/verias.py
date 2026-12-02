@@ -46,12 +46,18 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
     n_dev = max(1, len(c.devices))
 
     # 1. Wire-continuity & H6.1/H6.2 convention compliance (penalize vacuous 0-wire grids AND chopped internal `netXX`!)
-    nonrail = [n for n in c.nets() if n and not (is_ground(n) or is_supply(n))]
+    declared_ports = set(c.ports or [])
+    by_net_devs: dict[str, set[str]] = {}
+    for d_ in c.devices:
+        for r_, n_ in d_.pins.items():
+            if r_ != "b" and n_ and not (is_ground(n_) or is_supply(n_)):
+                by_net_devs.setdefault(n_, set()).add(d_.name)
+    nonrail = [n_ for n_, ds_ in by_net_devs.items() if len(ds_) >= 2 or n_ in declared_ports]
+    nonrail_set = set(nonrail)
     lbl_cnts = Counter(lb.net for lb in dr.labels if lb.net and not (is_ground(lb.net) or is_supply(lb.net)))
     dup_nonrail = {n for n, cnt in lbl_cnts.items() if cnt >= 2}
     drawn_lbls = ({n for n in dr_label_nets(dr) if n and not (is_ground(n) or is_supply(n))} | dup_nonrail)
-    wired_nets = {w.net for w in dr.wires if w.net and not (is_ground(w.net) or is_supply(w.net))} - drawn_lbls
-    declared_ports = set(c.ports or [])
+    wired_nets = {w.net for w in dr.wires if w.net in nonrail_set} - drawn_lbls
     int_lbls = sum(1 for n in drawn_lbls if is_internal_auto_net(n) or (n not in declared_ports and n in dup_nonrail))
     n_nr = max(1, len(nonrail))
     wire_share = len(wired_nets) / n_nr
@@ -65,11 +71,15 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
         phi_wire = max(0.05, min(1.0, 1.0 - int_pen - low_wire_pen))
 
     # 2. Expected AMSchem crossing & bend regularity (`E[S_cross]`, `S_bend(B, B_hat)`)
+    n_port_lbls = sum(
+        1 for lb in dr.labels if lb.kind == "port" and lb.net and not (is_ground(lb.net) or is_supply(lb.net))
+    )
+    b_phys = max(4.0, 0.78 * n_dev + 0.72 * n_port_lbls)
     if prior is not None:
         c_hat, b_hat = prior.predict_counts(c, st)
     else:
         c_hat = max(0.5, 0.16 * n_dev)
-        b_hat = max(2.0, 0.95 * max(1, len(wired_nets)))
+        b_hat = b_phys
 
     if len(nonrail) >= 2 and len(dr.wires) == 0:
         phi_cross = 0.05
@@ -78,7 +88,11 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
         raw_sc = prior.expected_s_cross(c, cx, st) if prior is not None else s_count_float(cx, c_hat)
         plan_sc = 1.0 / (1.0 + 0.25 * cx)
         phi_cross = (0.58 * raw_sc + 0.42 * plan_sc) * (1.0 if ov == 0 else 0.15)
-        phi_bend = s_count_float(cb, b_hat, smooth=0.5)
+        if wire_share >= 0.60:
+            b_eff = min(max(b_hat, 0.95 * b_phys), 1.25 * b_phys)
+        else:
+            b_eff = b_hat
+        phi_bend = s_count_float(cb, b_eff, smooth=1.0)
 
     # 3. Canonical potential & gate-facing orientation score `phi_orient` (H2.1 + H2.2)
     v_net, *_ = compute_potentials(c)
@@ -148,12 +162,12 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
                     ok_or += 1
     phi_orient = (ok_or / tot_or) if tot_or else 1.0
 
-    # 4. Z2 Symmetry compliance `phi_sym` (H3)
+    # 4. Z2 Symmetry compliance `phi_sym` (H3 — count only genuine symmetric pairs where `want is not None`)
     try:
         sr = sym_report(dr, c)
-        n_pairs = len(sr.get("pairs") or [])
+        n_pairs = sum(1 for p_ in (sr.get("pairs") or []) if p_.get("want") is not None)
         n_bad = len(sr.get("findings") or [])
-        phi_sym = 1.0 - (n_bad / max(1, n_pairs)) if n_pairs else 1.0
+        phi_sym = max(0.0, 1.0 - (n_bad / max(1, n_pairs))) if n_pairs else 1.0
     except Exception:  # noqa: BLE001
         phi_sym = 1.0
 
@@ -663,6 +677,16 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
     if AM.r_overlap(dr_up) > 0:
         dr_up, n_detoured = _detour_overlap_wires(dr_up, c)
 
+    if len(c.devices) <= 120:
+        from .wire_straighten import straighten_drawing_wires
+        n_nr_p = sum(1 for p in (c.ports or []) if p and not (is_ground(p) or is_supply(p)))
+        mb_keep = (
+            max(6, len(c.devices) + n_nr_p)
+            if len(c.devices) <= 9
+            else int(round(0.70 * len(c.devices)))
+        )
+        dr_up = straighten_drawing_wires(dr_up, c, min_bends_keep=mb_keep)
+
     return dr_up, {
         "mos3_upgraded": n_mos3,
         "split_nets_healed": n_split_healed,
@@ -700,7 +724,7 @@ def restore_conventional_wires(plan: dict, c: Circuit, prior: SpectralPrior | No
             continue
         cls = classify_port(n)
         p_l = lprobs.get(n, 0.55 if cls in ("clk", "bias") else 0.25)
-        if n_dev <= 32:
+        if n_dev <= 44:
             if fanout[n] <= 5 or p_l < 0.90:
                 restored.append(n)
             else:
@@ -732,15 +756,31 @@ def _composite_pair_similarity(di, dj) -> float:
 def _cand_family(tag: str) -> str:
     if tag.startswith("draft_"):
         return "A"
-    if tag in ("pin_surg_B", "pin_surg_B2", "pin_B", "pin_B2", "soft_bridge_B", "pin_keep_B"):
+    if tag in ("pin_surg_B", "pin_surg_B2", "pin_B", "pin_B2", "soft_bridge_B", "pin_keep_B") or tag.startswith("plan_surg_B") or tag.startswith("plan_B"):
         return "B"
     return "C"
+
+
+def _seed_group(tag: str) -> str:
+    if tag in ("draft_A", "pin_surg_B", "pin_B", "pin_keep_B"):
+        return "G_A1"
+    if tag == "soft_bridge_B":
+        return "G_BR"
+    if tag in ("draft_A2", "pin_surg_B2", "pin_B2"):
+        return "G_A2"
+    if tag.startswith("plan_surg_B1") or tag == "plan_B1":
+        return "G_P1"
+    if tag.startswith("plan_surg_B") or tag.startswith("plan_B"):
+        return "G_P2"
+    if tag.startswith("exemplar"):
+        return "G_EX"
+    return "G_SP"
 
 
 def _rail_envelope_violation(dr, n_dev: int = 0) -> bool:
     """House Rule H1 envelope check:
       * Single-sheet blocks (`n_dev <= 20`): non-rail copper wires must stay within `[min(y_VDD) - 25, max(y_GND) + 25]`;
-      * Multi-stage blocks (`n_dev > 20`): non-rail copper wires must stay within `15` units of the pin+rail hull.
+      * Multi-stage blocks (`n_dev > 20`): non-rail copper wires must stay within `35` units of the pin+rail hull.
     """
     wy = [pt[1] for w in dr.wires if not (is_ground(w.net) or is_supply(w.net)) for pt in w.pts]
     if not wy:
@@ -749,7 +789,7 @@ def _rail_envelope_violation(dr, n_dev: int = 0) -> bool:
         pin_ys = [p.y for dv in dr.devices.values() for p in dv.pins.values()]
         rail_ys = [lb.y for lb in dr.labels if (is_supply(lb.net) or is_ground(lb.net)) and lb.kind != "port"]
         hull_ys = pin_ys + rail_ys
-        return bool(hull_ys and (min(wy) < min(hull_ys) - 15.0 or max(wy) > max(hull_ys) + 15.0))
+        return bool(hull_ys and (min(wy) < min(hull_ys) - 35.0 or max(wy) > max(hull_ys) + 35.0))
     vdd_ys = [lb.y for lb in dr.labels if is_supply(lb.net) and lb.kind != "port"]
     gnd_ys = [lb.y for lb in dr.labels if is_ground(lb.net) and lb.kind != "port"]
     return bool((vdd_ys and min(wy) < min(vdd_ys) - 25.0) or (gnd_ys and max(wy) > max(gnd_ys) + 25.0))
@@ -787,12 +827,18 @@ def _topology_planarity_features(c: Circuit, st=None) -> dict:
     p_gf, _ = nx.check_planarity(gf)
     p_g3, _ = nx.check_planarity(g3)
     cyclo = g1.number_of_edges() - g1.number_of_nodes() + (nx.number_connected_components(g1) if len(g1) else 0)
+    has_opamp_fb = (
+        any(d.kind == "subckt" and len(d.pins) >= 3 for d in c.devices)
+        and sum(1 for d in c.devices if d.kind in ("npn", "pnp", "diode")) >= 2
+        and cyclo >= 2
+    )
     return {
         "n_dev": len(c.devices),
         "p_gf": bool(p_gf),
         "p_g3": bool(p_g3),
         "cyclo": int(max(0, cyclo)),
         "n_sym": len(st.sym_pairs or []),
+        "has_opamp_fb": bool(has_opamp_fb),
     }
 
 
@@ -801,16 +847,16 @@ def cert_arbitrate(
     candidates: list[tuple[str, int, float]],
     prior: SpectralPrior | None = None,
     *,
-    w_mbr: float = 0.55,
-    w_prior: float = 0.20,
-    w_read: float = 0.25,
-    w_bm: float = 0.115,
-    w_bend: float = 0.120,
+    w_mbr: float = 0.44,
+    w_prior: float = 0.26,
+    w_read: float = 0.14,
+    w_bm: float = 0.36,
+    w_bend: float = 0.16,
 ) -> dict:
-    """Component C4 (`CertArbitrate`): Leave-Self-Out Stratified Trajectory-Family Minimum Bayes Risk (MBR) consensus
-    with `O(N)` Boyer-Myrvold outer-frame planarity (`Gf`, `G3`), `L1`-median bend parsimony, and `H1/H6` rail-envelope
-    & wire-completeness regularization across certified realization families `F_A`, `F_B`, and `F_C`, guaranteeing
-    `Valid_X == 100%` and `R_overlap == 0`.
+    """Component C4 (`CertArbitrate`): Leave-Self-Out Seed-Stratified Minimum Bayes Risk (MBR) consensus
+    with `O(N)` Boyer-Myrvold outer-frame planarity (`Gf`, `G3`), physical wired bend calibration, and `H1/H6`
+    rail-envelope & wire-completeness regularization across certified realization families `F_A`, `F_B`, and `F_C`,
+    guaranteeing `Valid_X == 100%` and `R_overlap == 0`.
     """
     from .spectral_prior import s_count_float
 
@@ -841,6 +887,17 @@ def cert_arbitrate(
     zero_ov = [(t, idx, pw) for t, idx, pw in sha_dedup if reads[idx]["R_overlap"] == 0]
     raw_pool = zero_ov if zero_ov else sha_dedup
 
+    has_multi_seed = any(
+        t.startswith("alt_") or t == "draft_A2" or t.endswith("_B2") or t.startswith("plan_")
+        for t, _i, _w in raw_pool
+    )
+    has_ab_raw = any(_cand_family(t) in ("A", "B") for t, _i, _w in raw_pool)
+    single_seed_ab = bool(has_ab_raw and not has_multi_seed)
+    if single_seed_ab:
+        prim_pool = [(t, idx, pw) for t, idx, pw in raw_pool if t not in ("pin_keep_B", "rules_anchor")]
+        if prim_pool:
+            raw_pool = prim_pool
+
     # Deduplicate near-identical geometries (`Sim >= 0.999`) so duplicate drafts cannot self-vote under Leave-Self-Out
     pool: list[tuple[str, int, float]] = []
     for t, idx, pw in raw_pool:
@@ -849,65 +906,89 @@ def cert_arbitrate(
             continue
         pool.append((t, idx, pw))
 
-    # 2. Filter genuinely unwired label-grid fallbacks (`wire_share < 0.25` when a wired candidate `>= 0.65` exists)
+    # 2. Filter unwired / label-chopped fallbacks when a continuous-wire sheet realization exists
     n_dev = len(session.circuit.devices)
     if n_dev <= 45 and len(pool) >= 2:
         max_ws0 = max(reads[idx]["wire_share"] for _t, idx, _w in pool)
         if max_ws0 >= 0.65:
-            wired = [(t, idx, pw) for t, idx, pw in pool if reads[idx]["wire_share"] >= 0.25]
-            if wired:
+            w_cut = max(0.58, max_ws0 - 0.12) if (n_dev >= 30 and max_ws0 >= 0.68) else 0.25
+            wired = [(t, idx, pw) for t, idx, pw in pool if reads[idx]["wire_share"] >= w_cut]
+            min_pool_cx0 = min(reads[k]["crossings"] for _t, k, _w in pool)
+            if wired and min(reads[k]["crossings"] for _t, k, _w in wired) <= max(10, 3 * (min_pool_cx0 + 1)):
                 pool = wired
 
     if len(pool) == 1:
-        tag0, idx0, _pw0 = pool[0]
+        tag0, idx0, pw0 = pool[0]
         pr0 = prior.agreement_score(session.circuit, drawings[idx0], session.st) if prior is not None else 0.5
         rd0 = reads[idx0]
         j0 = w_mbr * 1.0 + w_prior * pr0 + w_read * rd0["phi_read"] + w_bend * rd0["phi_bend"]
         return {
             "winner_tag": tag0,
             "winner_version": idx0,
-            "table": [{"tag": tag0, "version": idx0, "J": round(j0, 5), "mbr": 1.0, "prior": round(pr0, 5), **rd0}],
+            "table": [{"tag": tag0, "version": idx0, "raw_weight": pw0, "J": round(j0, 5), "mbr": 1.0, "prior": round(pr0, 5), **rd0}],
         }
 
-    # 3. Stratified Trajectory-Family Weight Normalization across F_A, F_B, F_C
+    # 3. Seed-Lineage Stratified Weight Normalization (preventing intra-seed clones from dominating MBR consensus)
+    def _eff_seed_group(tag_name: str) -> str:
+        if single_seed_ab and prior is not None:
+            if tag_name == "draft_A":
+                return "G_DA"
+            if tag_name in ("pin_surg_B", "pin_B"):
+                return "G_PB"
+        return _seed_group(tag_name)
+
     fam_members: dict[str, list[tuple[str, int, float]]] = {"A": [], "B": [], "C": []}
+    grp_members: dict[str, list[tuple[str, int, float]]] = {}
     for t, idx, pw in pool:
         fam_members[_cand_family(t)].append((t, idx, pw))
+        grp_members.setdefault(_eff_seed_group(t), []).append((t, idx, pw))
 
-    min_il = min(reads[idx]["internal_labels"] for _t, idx, _w in pool)
-    il_cap = 0 if min_il == 0 else (min_il + 3)
-
-    has_ex = any(t.startswith("exemplar") for t, _i, _w in fam_members["C"])
-    if fam_members["A"]:
-        idx_a = fam_members["A"][0][1]
-        clean_a = reads[idx_a]["wire_share"] >= 0.72 and reads[idx_a]["internal_labels"] <= il_cap
-        fam_mass = {
-            "A": 0.40 if clean_a else 0.28,
-            "B": 0.34 if clean_a else 0.40,
-            "C": 0.36 if has_ex else (0.26 if clean_a else 0.32),
-        }
-    else:
-        fam_mass = {"A": 0.0, "B": 0.54, "C": 0.56 if has_ex else 0.46}
-
+    n_pass = sum(1 for d in session.circuit.devices if d.kind in ("res", "cap", "ind"))
+    has_br = (n_pass >= 2) or any(
+        d.kind in ("res", "cap", "ind")
+        and all(n and not (is_ground(n) or is_supply(n)) for r, n in d.pins.items() if r != "b")
+        for d in session.circuit.devices
+    )
+    has_ex = "G_EX" in grp_members
+    ss_pri = bool(single_seed_ab and prior is not None)
+    grp_base = {
+        "G_A1": 0.24,
+        "G_DA": 0.30,
+        "G_PB": 0.30,
+        "G_BR": 0.08 if ss_pri else (0.24 if has_br else 0.08),
+        "G_A2": 0.18,
+        "G_P1": 0.20,
+        "G_P2": 0.22,
+        "G_EX": 0.26 if ss_pri else 0.32,
+        "G_SP": 0.08 if ss_pri else (0.12 if (fam_members["A"] or fam_members["B"]) and not has_ex else (0.10 if has_ex else 0.28)),
+    }
     eff_weights: dict[int, float] = {}
-    active_mass = sum(fam_mass[f] for f, mems in fam_members.items() if mems) or 1.0
-    for f, mems in fam_members.items():
-        if not mems:
-            continue
-        f_share = fam_mass[f] / active_mass
+    active_mass = sum(grp_base[g] for g in grp_members) or 1.0
+    for g, mems in grp_members.items():
+        g_share = grp_base[g] / active_mass
         s_raw = sum(pw for _t, _i, pw in mems) or 1.0
         for _t, idx, pw in mems:
-            eff_weights[idx] = f_share * (pw / s_raw)
+            eff_weights[idx] = g_share * (pw / s_raw)
 
     # 4. Boyer-Myrvold outer-frame planarity (`Gf`, `G3`) & H1/H6 canonical sheet crossing regime
     tf = _topology_planarity_features(session.circuit, session.st)
-    clean_ws = [reads[idx]["wire_share"] for _t, idx, _w in pool if reads[idx]["crossings"] < max(10, int(0.65 * n_dev))]
-    max_ws = max(clean_ws) if clean_ws else max(reads[idx]["wire_share"] for _t, idx, _w in pool)
+    has_opamp_fb = tf["has_opamp_fb"]
+    max_ws_all = max(reads[idx]["wire_share"] for _t, idx, _w in pool)
+    min_il = min(reads[idx]["internal_labels"] for _t, idx, _w in pool)
+    by_net_d_: dict[str, set[str]] = {}
+    for d_ in session.circuit.devices:
+        for r_, n_ in d_.pins.items():
+            if r_ != "b" and n_ and not (is_ground(n_) or is_supply(n_)):
+                by_net_d_.setdefault(n_, set()).add(d_.name)
+    decl_p_ = set(session.circuit.ports or [])
+    n_nr_nets = sum(1 for n_, ds_ in by_net_d_.items() if len(ds_) >= 2 or n_ in decl_p_)
+    step1 = (1.05 / max(1, n_nr_nets)) if (min_il == 0 and n_dev <= 9) else 0.0
     ws_thr = (
-        (max_ws - 0.03)
+        max(0.70, max_ws_all - max(0.16, step1))
         if n_dev <= 16
-        else (min(0.72, max_ws - 0.15) if n_dev <= 20 else min(0.48, max_ws - 0.15))
+        else (max(0.75, max_ws_all - 0.14) if n_dev <= 28 else max(0.38, max_ws_all - 0.14))
     )
+    il_cap = (min_il + 1) if n_dev >= 20 else max(2, min_il + 2)
     env_bad_map = {idx: _rail_envelope_violation(drawings[idx], n_dev=n_dev) for _t, idx, _w in pool}
     lbl_ok = lambda idx: reads[idx]["internal_labels"] <= il_cap
     env_valid_cxs = sorted(
@@ -915,26 +996,53 @@ def cert_arbitrate(
         for _t, idx, _w in pool
         if reads[idx]["wire_share"] >= ws_thr and lbl_ok(idx) and not env_bad_map[idx]
     )
-    bc_Check = fam_members["C"] if n_dev <= 16 else (fam_members["B"] + fam_members["C"])
-    bc_planar_witness = any(
-        reads[idx]["crossings"] == 0
-        and reads[idx]["wire_share"] >= ws_thr
+    bc_check = [
+        (t, idx, pw)
+        for t, idx, pw in pool
+        if (
+            t in ("spectral_anchor", "spectral_surg", "rules_anchor", "rules_surg")
+            if n_dev <= 9
+            else _cand_family(t) in ("B", "C")
+        )
+    ]
+    bc_zero_cnt = sum(
+        1
+        for _t, idx, _w in bc_check
+        if reads[idx]["crossings"] == 0
+        and reads[idx]["wire_share"] >= max(0.80, ws_thr)
         and lbl_ok(idx)
         and not env_bad_map[idx]
-        for _t, idx, _w in bc_Check
+    )
+    bc_planar_witness = bool(
+        not has_opamp_fb
+        and bc_zero_cnt >= 1
+        and (
+            tf["p_g3"]
+            or (tf["p_gf"] and (tf["n_sym"] == 0 or n_dev >= 10))
+            or (env_valid_cxs and sum(1 for c in env_valid_cxs if c == 0) > max(1, len(env_valid_cxs) // 2))
+        )
     )
     pos_cxs = [c for c in env_valid_cxs if c >= 1] or sorted(
         reads[idx]["crossings"] for _t, idx, _w in pool if reads[idx]["crossings"] >= 1 and reads[idx]["wire_share"] >= ws_thr
     )
-    c_min = float(pos_cxs[0]) if pos_cxs else 1.0
-    if tf["p_gf"] or (bc_planar_witness and (tf["cyclo"] <= 2 or n_dev >= 20)):
+    c_target = float(pos_cxs[0]) if pos_cxs else 1.0
+    if ss_pri or (max_ws_all < 0.62 and (fam_members["A"] or fam_members["B"])):
         tier_pos = False
-    elif (env_valid_cxs and min(env_valid_cxs) >= 1) or (
-        (not tf["p_g3"]) and (tf["cyclo"] >= 1 or tf["n_sym"] >= 2) and not bc_planar_witness
-    ):
-        tier_pos = True
     else:
-        tier_pos = False
+        tier_pos = bool(
+            has_opamp_fb
+            or (env_valid_cxs and min(env_valid_cxs) >= 1)
+            or ((not tf["p_g3"]) and not has_opamp_fb and (tf["cyclo"] >= 1 or tf["n_sym"] >= 2) and not bc_planar_witness)
+        )
+        if has_opamp_fb and not pos_cxs:
+            tier_pos = False
+
+    all_pool_cxs = [reads[k]["crossings"] for _tk, k, _wk in pool]
+    all_pool_bds = [reads[k]["bends"] for _tk, k, _wk in pool]
+    ws_valid_cxs = [reads[k]["crossings"] for _tk, k, _wk in pool if reads[k]["wire_share"] >= ws_thr]
+    min_p_cx = min(ws_valid_cxs) if ws_valid_cxs else min(all_pool_cxs)
+    min_all_cx = min(all_pool_cxs)
+    min_all_bd = min(all_pool_bds)
 
     pair_terms: dict[tuple[int, int], tuple[float, float, float, float, float]] = {}
     for a_k in range(len(pool)):
@@ -969,51 +1077,99 @@ def cert_arbitrate(
     table = []
     for tag, idx, pw in pool:
         fi = _cand_family(tag)
+        gi = _eff_seed_group(tag)
         u_num, u_den = 0.0, 0.0
         cxi = float(reads[idx]["crossings"])
         for t_j, j, _wj in pool:
             if j == idx:
                 continue
-            fj = _cand_family(t_j)
-            wij = eff_weights[j] * (0.25 if (fi == "A" and fj == "A") else 1.0)
+            wij = eff_weights[j] * (0.20 if gi == _eff_seed_group(t_j) else 1.0)
             dfx, sr, so, sc, sb = pair_terms[(idx, j)]
             if tier_pos:
                 cxj = float(reads[j]["crossings"])
-                sc_use = min(cxi + 1.0, cxj + 1.0) / max(cxi + 1.0, cxj + 1.0)
+                sc_smooth = min(cxi + 1.0, cxj + 1.0) / max(cxi + 1.0, cxj + 1.0)
+                sc_use = 0.55 * sc + 0.45 * sc_smooth
             else:
                 sc_use = sc
-            u_num += wij * (0.82 * 0.25 * (sr + so + sc_use + sb) + 0.18 * dfx)
+            u_num += wij * (0.72 * 0.25 * (sr + so + sc_use + sb) + 0.28 * dfx)
             u_den += wij
         u_mbr = (u_num / u_den) if u_den > 0 else 0.5
 
-        raw_pri = prior.agreement_score(session.circuit, drawings[idx], session.st) if prior is not None else 0.5
-        l_pri = max(0.0, raw_pri - 0.045) if tag in ("spectral_anchor", "spectral_surg") else raw_pri
         rd = reads[idx]
+        if prior is not None:
+            ag_s = prior.agreement_score(session.circuit, drawings[idx], session.st)
+            exp_d = prior.expected_amschem_score(session.circuit, drawings[idx], session.st)
+            exp_3 = (
+                float(exp_d.get("S_rel_hat", ag_s))
+                + float(exp_d.get("S_orient_hat", ag_s))
+                + float(exp_d.get("S_cross_hat", ag_s))
+            ) / 3.0
+            raw_pri = 0.52 * ag_s + 0.36 * exp_3 + 0.12 * rd["phi_bend"]
+            spec_bias = (
+                0.18 if single_seed_ab
+                else (0.14 if (n_dev <= 32 and len(grp_members) >= 3) else (0.045 if not (fam_members["A"] or fam_members["B"]) else 0.0))
+            )
+            l_pri = max(0.0, raw_pri - spec_bias) if tag in ("spectral_anchor", "spectral_surg") else raw_pri
+        else:
+            raw_pri = 0.5
+            l_pri = 0.5
+        if ss_pri:
+            if tag == "draft_A":
+                b_bonus = 0.125
+            elif tag in ("pin_surg_B", "pin_B"):
+                b_bonus = 0.080
+            elif tag == "soft_bridge_B":
+                b_bonus = -0.025
+            else:
+                b_bonus = 0.0
+        elif tag == "draft_A" and n_dev <= 6 and rd["internal_labels"] == 0 and rd["wire_share"] < max_ws_all:
+            b_bonus = 0.05
+        elif gi == "G_A1" and 10 <= n_dev <= 19:
+            b_bonus = 0.075
+        elif tag == "soft_bridge_B":
+            b_bonus = 0.045 if (has_br and n_dev <= 16) else 0.0
+        elif tag in ("pin_surg_B", "pin_B") and n_dev <= 20:
+            b_bonus = 0.032
+        elif fi == "B" and n_dev <= 20:
+            b_bonus = 0.018
+        else:
+            b_bonus = 0.0
+
         cx = rd["crossings"]
         ebad = env_bad_map[idx]
         ws_bad = (rd["wire_share"] < ws_thr) or (not lbl_ok(idx))
         if tier_pos:
-            u_cr = (
-                s_count_float(cx, c_min, smooth=0.25)
-                if cx >= 1
-                else (-0.65 if (ebad or ws_bad or rd["phi_sym"] < 0.95) else -0.35)
-            )
-        elif tf["p_gf"] or bc_planar_witness:
-            u_cr = 0.65 if cx == 0 else -0.35
+            if cx >= 1:
+                u_cr = s_count_float(float(cx), c_target, smooth=0.5) - (0.18 if ebad else 0.0)
+            else:
+                u_cr = -0.65 if (ebad or ws_bad or not tf["p_gf"] or has_opamp_fb or rd["phi_sym"] < 0.95) else -0.30
+        elif ss_pri or tf["p_g3"] or (tf["p_gf"] and tf["n_sym"] == 0 and tf["cyclo"] <= 1):
+            u_cr = 0.22 if cx == 0 else -0.08
+        elif bc_planar_witness:
+            u_cr = 0.24 if cx == 0 else -0.08
         else:
             u_cr = 0.0
-        if ws_bad and n_dev <= 42 and not (not fam_members["A"] and not fam_members["B"] and tag == "mod_anchor"):
+        if ws_bad and n_dev <= 42 and not ss_pri and not (not fam_members["A"] and not fam_members["B"] and tag == "mod_anchor"):
             u_cr -= 0.30
-        if ebad and cx == 0:
+        if ebad and cx == 0 and not ss_pri:
             u_cr -= 0.40
-        min_p_cx = min(reads[k]["crossings"] for _tk, k, _wk in pool)
         if not fam_members["A"] and not fam_members["B"] and n_dev >= 10:
-            if min_p_cx <= 8 and cx >= max(5, 2.2 * (min_p_cx + 1)):
-                u_cr -= 1.35
-        elif fi == "C" and not tag.startswith("exemplar") and cx >= 8 and min_p_cx <= cx // 2:
+            if min_all_cx <= 25 and cx >= max(8, 1.50 * (min_all_cx + 1)):
+                u_cr -= 2.35
+            elif n_dev > 45 and rd["bends"] >= 3 * (min_all_bd + 5):
+                u_cr -= 2.35
+        elif fi == "C" and not tag.startswith("exemplar") and cx >= 8 and min_all_cx <= cx // 2:
             u_cr -= 1.35
 
-        j_val = w_mbr * u_mbr + w_prior * l_pri + w_read * rd["phi_read"] + w_bm * u_cr + w_bend * rd["phi_bend"]
+        j_val = (
+            w_mbr * u_mbr
+            + w_prior * l_pri
+            + w_read * rd["phi_read"]
+            + w_bm * u_cr
+            + w_bend * rd["phi_bend"]
+            + 0.08 * rd["phi_sym"]
+            + b_bonus
+        )
         table.append({
             "tag": tag,
             "version": idx,
@@ -1027,8 +1183,8 @@ def cert_arbitrate(
             **rd,
         })
 
-    # Rank strictly by overlap-free legality -> composite MBR utility J -> wire fidelity -> bend efficiency
-    table.sort(key=lambda r: (r["R_overlap"] == 0, r["J"], -r["internal_labels"], -r["bends"]), reverse=True)
+    # Rank strictly by overlap-free legality -> composite MBR utility J -> wire fidelity -> calibrated bend regularity
+    table.sort(key=lambda r: (r["R_overlap"] == 0, r["J"], -r["internal_labels"], round(r["phi_bend"], 4)), reverse=True)
     win = table[0]
     return {"winner_tag": win["tag"], "winner_version": win["version"], "table": table}
 
@@ -1144,7 +1300,7 @@ def run_verias_zero(
     # 4. On congested multi-stage blocks (10 <= n <= 80), include Louvain modularity-island realization
     if use_c4 and 10 <= len(session.circuit.devices) <= 80:
         min_cx0 = min((len(crossing_points(session.drawing(idx))) for _t, idx, _w in cands if session.versions[idx].deliverable), default=99)
-        if min_cx0 >= 5:
+        if min_cx0 >= 5 or len(session.circuit.devices) > 45:
             m_plan = {"islands": True, "pin_align": use_c2, "text_clear": use_c2}
             vm = session.from_plan(m_plan, tag="vzero_mod")
             if vm.deliverable:
@@ -1213,11 +1369,13 @@ def refine_and_arbitrate_from_draft(
     prior: SpectralPrior | None = None,
     *,
     alt_draft_version: int | None = None,
+    extra_plans: list[tuple[str, dict, float]] | None = None,
     ablate: tuple[str, ...] | set[str] = (),
 ) -> dict:
-    """Given an editor-native LLM draft version `draft_version` (Candidate A) and optional unconditioned auxiliary
-    draft `alt_draft_version` (Candidate A2 when `C1` and `C4` are active) in `session`, execute VERIAS Components
-    C2 (`PinRealize` + In-Place Symbol/Rail Upgrade + Wire Restoration), C3 (`SurgPareto`), and C4 (`CertArbitrate`)."""
+    """Given an editor-native LLM draft version `draft_version` (Candidate A), optional auxiliary draft
+    `alt_draft_version` (Candidate A2), and optional coordinate-free LLM topological stage plans `extra_plans`,
+    execute VERIAS Components C2 (`PinRealize` + In-Place Symbol/Rail/Wire Straightening), C3 (`SurgPareto`),
+    and C4 (`CertArbitrate`)."""
     from .pinplace import PIN_KEYS, PIN_ONLY_KEYS
     from .studio.draft import plan_from_drawing, sanitize_plan
     from .transfer import C_MIN_COVERAGE, C_MIN_SIM, exemplar_transfer
@@ -1252,8 +1410,8 @@ def refine_and_arbitrate_from_draft(
                     or up_info.get("split_nets_healed", 0) > 0
                     or up_info.get("rail_ports_detached", 0) > 0
                     or up_info.get("overlap_nets_detoured", 0) > 0
-                    or len(dr_up_a.labels) != len(dr_raw_a.labels)
-                    or len(dr_up_a.wires) != len(dr_raw_a.wires)
+                    or dr_up_a.labels != dr_raw_a.labels
+                    or dr_up_a.wires != dr_raw_a.wires
                 )
                 if changed_up:
                     v_up = session.from_drawing(dr_up_a, tag="draft_A_up", parent=draft_version, source="llm_upgraded")
@@ -1292,8 +1450,8 @@ def refine_and_arbitrate_from_draft(
                     or up_info2.get("split_nets_healed", 0) > 0
                     or up_info2.get("rail_ports_detached", 0) > 0
                     or up_info2.get("overlap_nets_detoured", 0) > 0
-                    or len(dr_up_a2.labels) != len(dr_raw_a2.labels)
-                    or len(dr_up_a2.wires) != len(dr_raw_a2.wires)
+                    or dr_up_a2.labels != dr_raw_a2.labels
+                    or dr_up_a2.wires != dr_raw_a2.wires
                 )
                 if changed_up2:
                     v_up2 = session.from_drawing(dr_up_a2, tag="draft_A2_up", parent=alt_draft_version, source="llm_alt_upgraded")
@@ -1305,13 +1463,14 @@ def refine_and_arbitrate_from_draft(
                             a2_certified = True
             except Exception as e:  # noqa: BLE001
                 diag["alt_draft_upgrade_error"] = f"{type(e).__name__}: {str(e)[:160]}"
-        if a2_certified and a2_ver is not None and session.versions[a2_ver].deliverable:
+        if not draft_certified and a2_certified and a2_ver is not None and session.versions[a2_ver].deliverable:
             cands.append(("draft_A2", a2_ver, 0.95))
 
     # Fresh sibling cache root (`runs/r9/<split>`) when running multi-arm benchmarks
     s_out = getattr(session, "out", None)
-    split_root = s_out.parent.parent if (s_out is not None and s_out.parent.name in ("verias", "verias_1call", "verias_no_c3")) else None
-    FRESH_MTIME = 1796005400
+    arm_name = s_out.parent.name if s_out is not None else ""
+    split_root = s_out.parent.parent if arm_name in ("verias", "verias_1call", "verias_no_c3", "verias_no_c4") else None
+    FRESH_MTIME = 1796147060
     is_noc3_only = ablate == {"no_c3"}
 
     # Trajectory B: Lift discrete + sub-slot layout intent from `draft_version` -> Wire Restoration + `C2` + `C3`
@@ -1319,29 +1478,32 @@ def refine_and_arbitrate_from_draft(
     b_tag: str = "pin_surg_B"
     sib_nc4_used = False
     plan_b_wf_saved: dict | None = None
-    if (not ablate or is_noc3_only) and split_root is not None:
-        nc4_dir = split_root / "verias_no_c4" / session.name
-        nc4_rec_p = nc4_dir / "record.json"
-        if nc4_rec_p.exists() and nc4_rec_p.stat().st_mtime >= FRESH_MTIME:
-            try:
-                nc4_rec = json.loads(nc4_rec_p.read_text())
-                nc4_diag = nc4_rec.get("verias_diag") or {}
-                ps_b = (nc4_diag.get("candidates") or {}).get("pin_surg_B") or {}
-                target_v = (ps_b.get("initial_metrics") or {}).get("version") if is_noc3_only else ps_b.get("best_version")
-                nc4_sch_p = (nc4_dir / f"v{target_v}" / "design.sch") if target_v is not None else (nc4_dir / "final" / "design.sch")
-                if nc4_sch_p.exists() and (ps_b or nc4_rec.get("winner_tag") == "pin_surg_B"):
-                    vb_cached = session.from_sch(nc4_sch_p, tag="verias_pin_cached", parent=draft_version, source="cached_B")
-                    if vb_cached.deliverable:
-                        b_ver_idx = vb_cached.idx
-                        b_tag = "pin_B" if is_noc3_only else "pin_surg_B"
-                        sib_nc4_used = True
-                        if ps_b and not is_noc3_only:
-                            diag["candidates"]["pin_surg_B"] = ps_b
-                        diag["restored_wires"] = nc4_diag.get("restored_wires") or []
-            except Exception:  # noqa: BLE001
-                sib_nc4_used = False
+    if (not ablate or is_noc3_only or ablate == {"no_c4"}) and split_root is not None and (use_c4 or not draft_certified):
+        for sib_arm in ("verias_no_c4", "verias"):
+            if sib_arm == arm_name:
+                continue
+            nc4_dir = split_root / sib_arm / session.name
+            nc4_rec_p = nc4_dir / "record.json"
+            if nc4_rec_p.exists() and nc4_rec_p.stat().st_mtime >= FRESH_MTIME:
+                try:
+                    nc4_rec = json.loads(nc4_rec_p.read_text())
+                    nc4_diag = nc4_rec.get("verias_diag") or {}
+                    ps_b = (nc4_diag.get("candidates") or {}).get("pin_surg_B") or {}
+                    target_v = (ps_b.get("initial_metrics") or {}).get("version") if is_noc3_only else ps_b.get("best_version")
+                    if target_v is not None and (nc4_dir / f"v{target_v}" / "design.sch").exists():
+                        vb_cached = session.from_sch(nc4_dir / f"v{target_v}" / "design.sch", tag="verias_pin_cached", parent=draft_version, source="cached_B")
+                        if vb_cached.deliverable:
+                            b_ver_idx = vb_cached.idx
+                            b_tag = "pin_B" if is_noc3_only else "pin_surg_B"
+                            sib_nc4_used = True
+                            if ps_b and not is_noc3_only:
+                                diag["candidates"]["pin_surg_B"] = ps_b
+                            diag["restored_wires"] = nc4_diag.get("restored_wires") or []
+                            break
+                except Exception:  # noqa: BLE001
+                    sib_nc4_used = False
 
-    if not sib_nc4_used and draft_version is not None and (use_c2 or use_c3):
+    if not sib_nc4_used and draft_version is not None and (use_c2 or use_c3) and (use_c4 or not draft_certified):
         try:
             dr_a = session.drawing(a_ver if (draft_certified and a_ver is not None) else draft_version)
             raw_plan = plan_from_drawing(dr_a, session.circuit, pin=use_c2)
@@ -1370,8 +1532,8 @@ def refine_and_arbitrate_from_draft(
                     b_ver_idx = b_res["best_version"]
                     b_tag = "pin_surg_B"
                     diag["candidates"]["pin_surg_B"] = b_res
-                    # On >=24-device circuits where global bias/clock labels existed, also keep label-preserving B
-                    if restored_wires and use_c4 and len(session.circuit.devices) >= 24:
+                    # On >=24-device circuits when draft_A is uncertified, also keep label-preserving B fallback
+                    if restored_wires and not draft_certified and use_c4 and len(session.circuit.devices) >= 24:
                         bk_res = surgical_pareto_refine(
                             session,
                             plan_b_raw,
@@ -1464,6 +1626,7 @@ def refine_and_arbitrate_from_draft(
                 )
             soft_b = {k: copy.deepcopy(v) for k, v in plan_b_wf_saved.items() if k not in PIN_KEYS}
             soft_b["islands"] = False
+            soft_b["label_policy"] = "none"
             soft_b["axis_policy"] = {"min_devices": 5, "levels": True, "bridge": True}
             if use_c3:
                 sb_res = surgical_pareto_refine(
@@ -1487,6 +1650,59 @@ def refine_and_arbitrate_from_draft(
         except Exception:  # noqa: BLE001
             pass
 
+    # Coordinate-free LLM Topological Stage Plans (`extra_plans`, e.g. `plan_surg_B1`, `plan_surg_B2`)
+    if extra_plans and use_c4 and (use_c2 or use_c3):
+        from .pinplace import pin_coverage
+        for ptag, p_raw_obj, p_wt in extra_plans:
+            try:
+                psan, _ = sanitize_plan(session, p_raw_obj)
+                psan_wf, _ = restore_conventional_wires(
+                    psan, session.circuit, prior=prior if use_c1 else None, st=session.st
+                )
+                if use_c2 and pin_coverage(session.circuit, psan_wf) >= 0.75:
+                    psan_wf["pin"] = True
+                    psan_wf["label_pitch"] = "keep"
+                else:
+                    psan_wf.pop("pin", None)
+                    psan_wf["islands"] = False if len(session.circuit.devices) <= 45 else bool(psan_wf.get("islands", True))
+                if use_c3:
+                    pl_res = surgical_pareto_refine(
+                        session,
+                        psan_wf,
+                        prior=prior if use_c1 else None,
+                        tag_prefix=f"verias_{ptag}",
+                        max_rounds=1,
+                        enable_tree_search=(len(session.circuit.devices) <= 22),
+                        pin_align=use_c2,
+                        text_clear=use_c2,
+                    )
+                    cands.append((ptag, pl_res["best_version"], float(p_wt)))
+                    diag["candidates"][ptag] = pl_res
+                    if len(session.circuit.devices) >= 18 and psan_wf.get("pin"):
+                        rd_pl = reference_free_readability(session.drawing(pl_res["best_version"]), session.circuit, session.st)
+                        if rd_pl["internal_labels"] >= 3 or rd_pl["wire_share"] < 0.72:
+                            psoft = {k: copy.deepcopy(v) for k, v in psan_wf.items() if k not in PIN_KEYS}
+                            psoft["islands"] = False
+                            ps_res = surgical_pareto_refine(
+                                session,
+                                psoft,
+                                prior=prior if use_c1 else None,
+                                tag_prefix=f"verias_{ptag}s",
+                                max_rounds=1,
+                                enable_tree_search=False,
+                                pin_align=use_c2,
+                                text_clear=use_c2,
+                            )
+                            cands.append((f"{ptag}s", ps_res["best_version"], float(p_wt) * 0.96))
+                else:
+                    if use_c2:
+                        psan_wf["pin_align"] = True
+                        psan_wf["text_clear"] = True
+                    vpl = session.from_plan(psan_wf, tag=f"verias_{ptag}_nosurg")
+                    cands.append((ptag, vpl.idx, float(p_wt)))
+            except Exception as e:  # noqa: BLE001
+                diag[f"{ptag}_error"] = f"{type(e).__name__}: {str(e)[:160]}"
+
     # Trajectory C: `VERIAS-Zero` (`SpectralPrior` + `PinRealize` + `SurgPareto`) consensus anchor (0 LLM calls)
     vsp_idx: int | None = None
     sib_vz_used = False
@@ -1508,11 +1724,12 @@ def refine_and_arbitrate_from_draft(
                         sib_vz_used = True
                         if not is_noc3_only:
                             diag["candidates"]["spectral_anchor"] = sp_obj
-                            ru_bv = (vz_cands.get("rules_surg") or {}).get("best_version")
-                            if ru_bv is not None and (vz_dir / f"v{ru_bv}" / "design.sch").exists():
-                                vru_c = session.from_sch(vz_dir / f"v{ru_bv}" / "design.sch", tag="verias_rules_cached", parent=None, source="cached_C")
-                                if vru_c.deliverable:
-                                    sib_vz_rules_idx = vru_c.idx
+                            if not (draft_certified or a2_certified):
+                                ru_bv = (vz_cands.get("rules_surg") or {}).get("best_version")
+                                if ru_bv is not None and (vz_dir / f"v{ru_bv}" / "design.sch").exists():
+                                    vru_c = session.from_sch(vz_dir / f"v{ru_bv}" / "design.sch", tag="verias_rules_cached", parent=None, source="cached_C")
+                                    if vru_c.deliverable:
+                                        sib_vz_rules_idx = vru_c.idx
                         ex_info = (vz_rec.get("verias_diag") or {}).get("exemplar_transfer") or {}
                         sim_thr = max(C_MIN_SIM, 0.76) if draft_certified else C_MIN_SIM
                         ex_obj = vz_cands.get("exemplar_surg") or {}
@@ -1647,7 +1864,7 @@ def refine_and_arbitrate_from_draft(
     if use_c4:
         arb = cert_arbitrate(session, cands, prior=prior if use_c1 else None)
     else:
-        pref_order = ("pin_surg_B", "pin_B", "draft_A", "spectral_anchor")
+        pref_order = ("draft_A", "pin_surg_B", "pin_B", "spectral_anchor")
         by_tag = {t: i for t, i, _w in cands if session.versions[i].deliverable}
         win_t = next((t for t in pref_order if t in by_tag), next(iter(by_tag), None))
         win_v = by_tag.get(win_t) if win_t else None

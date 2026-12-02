@@ -40,6 +40,7 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
             if m_lab:
                 rail_markers.add(m_lab.group(1).strip('"'))
 
+    max_wy = max((pt[1] for pt in wire_pts), default=-99999)
     out = []
     for ln in lines:
         if ln.startswith(("C {n2s_iopin.sym}", "C {n2s_ipin.sym}", "C {n2s_opin.sym}")):
@@ -50,13 +51,64 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
                 px, py = int(float(parts[2])), int(float(parts[3]))
             except (IndexError, ValueError):
                 px, py = -99999, -99999
-            # Strip detached legend pins (touching zero wires) OR redundant rail pins when rail markers exist
-            if (px, py) not in wire_pts:
+            is_rail_lab = bool(lab and (lab in rail_markers or is_supply_by_name(lab) or is_ground_by_name(lab)))
+            # Strip detached off-sheet legend pins or redundant rail pins when rail markers exist
+            if (px, py) not in wire_pts and (is_rail_lab or py > max_wy + 60):
                 continue
-            if lab and (lab in rail_markers or is_supply_by_name(lab) or is_ground_by_name(lab)) and rail_markers:
+            if is_rail_lab and rail_markers:
                 continue
         out.append(ln)
     return "\n".join(out) + "\n"
+
+
+def _annotate_subckt_sym_lines(sym_lines: list[str]) -> list[str]:
+    """Add crisp interior pin-role labels (e.g., `Vinp`, `Vinn`, `Vout`, `p0..pk`) inside subcircuit rectangle symbols."""
+    existing_t = {m.group(1) for sl in sym_lines for m in [re.search(r"^T \{([^}]+)\}", sl)] if m}
+    box_xs: list[float] = []
+    for sl in sym_lines:
+        if sl.startswith("L 4 "):
+            lp = sl.split()
+            if len(lp) >= 6:
+                x1, y1, x2, y2 = float(lp[2]), float(lp[3]), float(lp[4]), float(lp[5])
+                if abs(y1 - y2) < 1e-6 and abs(x2 - x1) >= 35.0:
+                    box_xs.extend([x1, x2])
+    bx0 = min(box_xs) if box_xs else 10.0
+    bx1 = max(box_xs) if box_xs else 50.0
+    bmid = 0.5 * (bx0 + bx1)
+    bw = bx1 - bx0
+    extra_t: list[str] = []
+    for sl in sym_lines:
+        if sl.startswith("B 5 "):
+            sp = sl.split()
+            m_nm = re.search(r"\bname=([^\s}]+)", sl)
+            if len(sp) >= 6 and m_nm:
+                p_lbl = m_nm.group(1)
+                if p_lbl in existing_t:
+                    continue
+                xc = 0.5 * (float(sp[2]) + float(sp[4]))
+                yc = 0.5 * (float(sp[3]) + float(sp[5]))
+                pad_in = max(8.5, min(18.0, 0.14 * bw + 3.5 * min(4, len(p_lbl))))
+                tx = (bx0 + pad_in) if xc < bmid else (bx1 - pad_in)
+                ty = yc - 4.0
+                fs = 0.135 if bw >= 80.0 else 0.13
+                extra_t.append(f"T {{{p_lbl}}} {tx:.1f} {ty:.1f} 0 0 {fs:.3g} {fs:.3g} {{hcenter=true}}")
+    return sym_lines + extra_t
+
+
+def _stage_labeled_subckt_syms(sch_text: str, tdp: Path) -> None:
+    """Annotate both local subcircuit `.sym` files in `tdp` and referenced house `n2s_sub<n>.sym` files
+    with crisp interior pin labels so subcircuit blocks explicitly display terminal roles under any flip."""
+    for local_sym in sorted(tdp.glob("*.sym")):
+        txt = local_sym.read_text()
+        if "type=subcircuit" in txt or "n2s_kind=subckt" in txt:
+            local_sym.write_text("\n".join(_annotate_subckt_sym_lines(txt.splitlines())) + "\n")
+
+    house_dir = ROOT / "src/n2s/io/house_symbols"
+    for sym_name in sorted(set(re.findall(r"C \{(n2s_sub\d+\.sym)\}", sch_text))):
+        if (tdp / sym_name).exists() or not (house_dir / sym_name).exists():
+            continue
+        sym_lines = (house_dir / sym_name).read_text().splitlines()
+        (tdp / sym_name).write_text("\n".join(_annotate_subckt_sym_lines(sym_lines)) + "\n")
 
 
 def render_hd_sch_png(
@@ -81,6 +133,7 @@ def render_hd_sch_png(
         for sym_f in sch_path.parent.glob("*.sym"):
             (tdp / sym_f.name).write_text(sym_f.read_text())
         raw_sch_txt = sch_path.read_text()
+        _stage_labeled_subckt_syms(raw_sch_txt, tdp)
         clean_sch = tdp / sch_path.name
         clean_sch.write_text(_strip_redundant_rail_iopins(raw_sch_txt) if crop_detached_rails else raw_sch_txt)
 

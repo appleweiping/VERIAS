@@ -57,23 +57,31 @@ def op_canonical_orient(plan: dict, c: Circuit, dr_base=None, prior=None, st=Non
             orient[dname] = new_od
             fixed.append(dname)
 
-    # 2. Repair inverted vertical 2-terminal passive polarity (`first == 'n'` when `'p'` is upper/supply or tied; 100% on DEV)
+    # 2. Repair inverted vertical 2-terminal passive polarity (`p` on top when `p` is supply/higher potential or `n` is ground)
     first_map = dict(plan.get("first") or {})
     axis_map = dict(plan.get("axis") or {})
     first_fixed = False
-    for dname, f_role in list(first_map.items()):
-        d = by.get(dname)
-        if d is None or d.kind not in ("res", "cap", "ind") or f_role != "n":
+    for d in c.devices:
+        if d.kind not in ("res", "cap", "ind") or len(d.pins) != 2:
             continue
-        ax_d = axis_map.get(dname)
-        if ax_d == "H":
+        dname = d.name
+        if axis_map.get(dname) == "H":
             continue
         p_net, n_net = d.pins.get("p", ""), d.pins.get("n", "")
-        if (is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net)):
-            continue
-        vp, vn = v_net.get(p_net, 0.5), v_net.get(n_net, 0.5)
-        if vp <= vn + 0.08:
-            first_map[dname] = "p"
+        cur_f = first_map.get(dname)
+        want_f = None
+        if (is_supply(p_net) and not is_supply(n_net)) or (is_ground(n_net) and not is_ground(p_net)):
+            want_f = "p"
+        elif (is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net)):
+            want_f = "n"
+        else:
+            vp, vn = v_net.get(p_net, 0.5), v_net.get(n_net, 0.5)
+            if cur_f == "n" and vp <= vn + 0.08:
+                want_f = "p"
+            elif cur_f is None and vp + 0.04 < vn:
+                want_f = "p"
+        if want_f is not None and cur_f != want_f:
+            first_map[dname] = want_f
             fixed.append(dname)
             first_fixed = True
     if first_fixed:
@@ -147,6 +155,7 @@ def op_sym_pair_align(plan: dict, dr_base, c: Circuit, st=None, prior=None) -> d
     rows = dict(plan.get("rows") or {})
     casc_set = set(st.cascodes) | {(b, a) for a, b in st.cascodes}
     by = {d.name: d for d in c.devices}
+    sym_pair_set = {frozenset(ab) for ab in (st.sym_pairs or [])}
 
     # Lookup SpectralPrior P(same_row) so we never collapse legitimately staggered devices
     same_row_prob: dict[tuple[str, str], float] = {}
@@ -180,7 +189,8 @@ def op_sym_pair_align(plan: dict, dr_base, c: Circuit, st=None, prior=None) -> d
     if info["co_rowed"]:
         plan["rows"] = rows
 
-    # 2. Gate-facing mirror symmetry on `dr_base` (`inward` for mirrors/cross-coupled, `outward` for diff pairs)
+    # 2. Gate-facing mirror symmetry on `dr_base` (`inward` for shared-gate/cross-coupled/dual-diode loads, `outward` for diff pairs),
+    # plus multi-branch shared-gate/shared-base row (`k >= 3`) and driver-facing non-Z2 follower pair conventions!
     if dr_base is not None:
         try:
             rep = sym_report(dr_base, c)
@@ -189,6 +199,132 @@ def op_sym_pair_align(plan: dict, dr_base, c: Circuit, st=None, prior=None) -> d
                 if applied:
                     plan.update(p2)
                     info["mirrored"] = list(applied)
+        except Exception:  # noqa: BLE001
+            pass
+
+        try:
+            from .fidelity import cluster_ranks, pitch as _pitch
+
+            cen = {n: dv.center() for n, dv in dr_base.devices.items() if n in by}
+            if len(cen) >= 2:
+                p_est = max(40.0, float(_pitch(cen)))
+                row_cl = cluster_ranks({n: y / p_est for n, (_x, y) in cen.items()}, 0.35)
+                orient_cur = dict(plan.get("orient") or {})
+                changed_mb: list[str] = []
+
+                # 2a. Canonical Z2-symmetric 2-transistor pair convention:
+                #     * shared gate/base (`ga == gb`), cross-coupled (`ga in ch_b`), or symmetric dual diode loads -> INWARD (`R`, `L`)
+                #     * differential input/cascode pair with distinct non-diode gates -> OUTWARD (`L`, `R`)
+                row_gate_counts: dict[tuple[str, str, int], int] = {}
+                for nm, dv in dr_base.devices.items():
+                    cd = by.get(nm)
+                    if cd is not None and cd.kind in ("nmos", "pmos", "npn", "pnp"):
+                        gn = cd.pins.get(CTRL_ROLE.get(cd.kind, "g"), "")
+                        if gn and not (is_ground(gn) or is_supply(gn)):
+                            row_gate_counts[(cd.kind, gn, row_cl[nm])] = row_gate_counts.get((cd.kind, gn, row_cl[nm]), 0) + 1
+
+                diode_nets = {
+                    d_.pins.get(CTRL_ROLE.get(d_.kind, "g"))
+                    for d_ in c.devices
+                    if d_.kind in ("nmos", "pmos", "npn", "pnp")
+                    and d_.pins.get(CTRL_ROLE.get(d_.kind, "g")) in (
+                        d_.pins.get("d"), d_.pins.get("c"), d_.pins.get("s"), d_.pins.get("e")
+                    )
+                } - {None, ""}
+
+                for a, b in (st.sym_pairs or []):
+                    if a not in dr_base.devices or b not in dr_base.devices:
+                        continue
+                    da, db = by.get(a), by.get(b)
+                    if da is None or db is None or da.kind != db.kind or da.kind not in ("nmos", "pmos", "npn", "pnp"):
+                        continue
+                    if row_cl.get(a) != row_cl.get(b):
+                        continue
+                    grole = CTRL_ROLE.get(da.kind, "g")
+                    ga, gb = da.pins.get(grole, ""), db.pins.get(grole, "")
+                    # Skip if part of a 3+ branch co-row shared-gate bus (handled below in 2b)
+                    if ga and ga == gb and row_gate_counts.get((da.kind, ga, row_cl[a]), 0) >= 3:
+                        continue
+                    d_left, d_right = (a, b) if cen[a][0] <= cen[b][0] else (b, a)
+                    dl, dr_c = by[d_left], by[d_right]
+                    gl, gr = dl.pins.get(grole, ""), dr_c.pins.get(grole, "")
+                    chl = {dl.pins.get("d"), dl.pins.get("s"), dl.pins.get("c"), dl.pins.get("e")} - {None}
+                    chr_ = {dr_c.pins.get("d"), dr_c.pins.get("s"), dr_c.pins.get("c"), dr_c.pins.get("e")} - {None}
+                    is_inward = bool(
+                        (gl and gl == gr)
+                        or (gl and gl in chr_)
+                        or (gr and gr in chl)
+                        or (gl in chl and gr in chr_)
+                    )
+                    wl, wr = ("R", "L") if is_inward else ("L", "R")
+                    for nm_s, ws in ((d_left, wl), (d_right, wr)):
+                        cur_g = orientation_descriptor(dr_base.devices[nm_s]).get("gate")
+                        prev_e = dict(orient_cur.get(nm_s) or {"flip_v": False})
+                        if prev_e.get("gate") != ws or cur_g != ws:
+                            prev_e["gate"] = ws
+                            orient_cur[nm_s] = prev_e
+                            if nm_s not in changed_mb:
+                                changed_mb.append(nm_s)
+
+                # 2b. Multi-branch (`k >= 3`) co-row shared-gate/base bus & non-Z2 external-driver follower pairs
+                row_gate_groups: dict[tuple[str, str, int], list[tuple[float, str, bool]]] = {}
+                net_ext_xs: dict[str, list[tuple[str, float]]] = {}
+                for nm, dv in dr_base.devices.items():
+                    cd = by.get(nm)
+                    if cd is None:
+                        continue
+                    cx_d = cen[nm][0]
+                    for r_p, n_p in cd.pins.items():
+                        if r_p != "b" and n_p and not (is_ground(n_p) or is_supply(n_p)):
+                            net_ext_xs.setdefault(n_p, []).append((nm, cx_d))
+                    if cd.kind in ("nmos", "pmos", "npn", "pnp"):
+                        grole = CTRL_ROLE.get(cd.kind, "g")
+                        gnet = cd.pins.get(grole, "")
+                        if gnet and not (is_ground(gnet) or is_supply(gnet)):
+                            is_diode = gnet in (cd.pins.get("d"), cd.pins.get("c"), cd.pins.get("s"), cd.pins.get("e"))
+                            row_gate_groups.setdefault((cd.kind, gnet, row_cl[nm]), []).append((cx_d, nm, is_diode))
+                for lb in dr_base.labels:
+                    if lb.kind == "port" and lb.net and not (is_ground(lb.net) or is_supply(lb.net)):
+                        net_ext_xs.setdefault(lb.net, []).append((f"port:{lb.net}", float(lb.x)))
+
+                for (_knd, gnet, _rc), grp in row_gate_groups.items():
+                    grp.sort(key=lambda t: t[0])
+                    grp_names = {t[1] for t in grp}
+                    ext_xs = [px for pnm, px in net_ext_xs.get(gnet, ()) if pnm not in grp_names]
+                    has_diode = any(t[2] for t in grp)
+                    if len(grp) >= 3:
+                        if (not has_diode) and ext_xs and all(px < grp[0][0] - 35.0 for px in ext_xs):
+                            want_sides = ["L"] * len(grp)
+                        else:
+                            want_sides = ["R"] + ["L"] * (len(grp) - 1)
+                        for (_cx_i, nm_i, _di), ws in zip(grp, want_sides):
+                            cur_g = orientation_descriptor(dr_base.devices[nm_i]).get("gate")
+                            prev_e = dict(orient_cur.get(nm_i) or {"flip_v": False})
+                            if prev_e.get("gate") != ws or cur_g != ws:
+                                prev_e["gate"] = ws
+                                orient_cur[nm_i] = prev_e
+                                if nm_i not in changed_mb:
+                                    changed_mb.append(nm_i)
+                    elif len(grp) == 2 and frozenset(grp_names) not in sym_pair_set and not has_diode and ext_xs:
+                        if all(px < grp[0][0] - 45.0 for px in ext_xs):
+                            for _cx_i, nm_i, _di in grp:
+                                prev_e = dict(orient_cur.get(nm_i) or {"flip_v": False})
+                                if prev_e.get("gate") != "L":
+                                    prev_e["gate"] = "L"
+                                    orient_cur[nm_i] = prev_e
+                                    if nm_i not in changed_mb:
+                                        changed_mb.append(nm_i)
+                        elif all(px > grp[1][0] + 45.0 for px in ext_xs):
+                            for _cx_i, nm_i, _di in grp:
+                                prev_e = dict(orient_cur.get(nm_i) or {"flip_v": False})
+                                if prev_e.get("gate") != "R":
+                                    prev_e["gate"] = "R"
+                                    orient_cur[nm_i] = prev_e
+                                    if nm_i not in changed_mb:
+                                        changed_mb.append(nm_i)
+                if changed_mb:
+                    plan["orient"] = orient_cur
+                    info["mirrored"].extend(changed_mb)
         except Exception:  # noqa: BLE001
             pass
     return info
@@ -467,8 +603,11 @@ def surgical_pareto_refine(
     }
 
     n_dev = max(1, len(session.circuit.devices))
+    n_nr_ports = sum(1 for p in (session.circuit.ports or []) if p and not (is_ground(p) or is_supply(p)))
+    b_phys = max(4.0, 0.78 * n_dev + 0.72 * n_nr_ports)
     prior_counts = prior.predict_counts(session.circuit, session.st) if prior is not None else None
-    b_hat_val = prior_counts[1] if prior_counts is not None else max(2.0, 0.85 * n_dev)
+    raw_b_hat = prior_counts[1] if prior_counts is not None else b_phys
+    b_hat_val = min(max(raw_b_hat, 0.95 * b_phys), 1.25 * b_phys) if n_dev <= 45 else raw_b_hat
 
     # Round 0: realize unmodified `base_plan` first so C3 satisfies strict verifier-gated monotonicity!
     v0 = session.from_plan(plan, tag=f"{tag_prefix}0", parent=base_version)

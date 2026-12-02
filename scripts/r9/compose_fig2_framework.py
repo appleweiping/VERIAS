@@ -603,7 +603,7 @@ def main() -> int:
                 icon_z2_mirror, IC_BLUE,
                 "Z2 Mirror Slot CP-SAT",
                 r"$c_a\!+\!c_b\!=\!2c_{\mathrm{axis}},\; r_a\!=\!r_b$",
-                "Louvain island tiling for N > 50",
+                "Louvain island tiling for N > 45",
                 False,
             ),
             (

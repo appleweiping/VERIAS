@@ -18,8 +18,19 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CACHE_DIR = Path(os.environ.get("N2S_CACHE", "/media/lenovo/data2/netlist2schematic/cache/llm"))
-LEDGER = Path(os.environ.get("N2S_LEDGER", "/media/lenovo/data2/netlist2schematic/cache/llm_ledger.jsonl"))
+_ROOT_DIR = Path(__file__).resolve().parents[2]
+_DEFAULT_CACHE = (
+    Path("/media/lenovo/data2/netlist2schematic/cache/llm")
+    if Path("/media/lenovo/data2/netlist2schematic").exists()
+    else (_ROOT_DIR / "runs/r9_gpt_cache/llm")
+)
+_DEFAULT_LEDGER = (
+    Path("/media/lenovo/data2/netlist2schematic/cache/llm_ledger.jsonl")
+    if Path("/media/lenovo/data2/netlist2schematic").exists()
+    else (_ROOT_DIR / "runs/r9_gpt_cache/llm_ledger.jsonl")
+)
+CACHE_DIR = Path(os.environ.get("N2S_CACHE", str(_DEFAULT_CACHE)))
+LEDGER = Path(os.environ.get("N2S_LEDGER", str(_DEFAULT_LEDGER)))
 _lock = threading.Lock()
 
 
@@ -41,7 +52,12 @@ PRICES = {
     "claude-fable-5-1": (15.0, 75.0),
     "claude-sonnet-5": (3.0, 15.0),
     "claude-haiku-4-5-20251001": (1.0, 5.0),
+    "gpt-6.2-astra": (2.50, 15.0),
     "gpt-6-astra": (5.0, 40.0),
+    "gpt-6.2-sol": (0.80, 4.0),
+    "gpt-6.1-sol": (0.80, 4.0),
+    "gpt-5.6-sol": (0.60, 3.0),
+    "gpt-6.1-terra": (0.20, 1.0),
     "gpt-5.5": (1.25, 10.0),
     "grok-4.6": (3.0, 15.0),
     "deepseek-chat": (0.28, 0.42),
@@ -50,6 +66,7 @@ PRICES = {
 
 
 def _endpoint(model: str):
+    _load_env_file()
     if model.startswith("deepseek"):
         return "https://api.deepseek.com/chat/completions", os.environ["DEEPSEEK_API_KEY"]
     base = os.environ["OPENAI_BASE_URL"].rstrip("/")
@@ -68,9 +85,16 @@ def _key(model, messages, params, sample_id):
 
 
 def chat(model: str, messages: list, temperature: float = 0.0, max_tokens: int = 4096, sample_id: int = 0,
-         tag: str = "", timeout: float = 300, retries: int = 5, use_cache: bool = True, extra: dict | None = None) -> dict:
+         tag: str = "", timeout: float = 300, retries: int = 6, use_cache: bool = True, extra: dict | None = None) -> dict:
     """Returns {'text', 'usage', 'latency', 'cached', 'model'}."""
-    params = {"temperature": temperature, "max_tokens": max_tokens, **(extra or {})}
+    if model.startswith(("gpt-5", "gpt-6")):
+        params = dict(extra or {})
+        if "reasoning_effort" not in params:
+            params["reasoning_effort"] = "medium"
+        if temperature > 0.0:
+            params["temperature"] = temperature
+    else:
+        params = {"temperature": temperature, "max_tokens": max_tokens, **(extra or {})}
     k = _key(model, messages, params, sample_id)
     cp = CACHE_DIR / k[:2] / f"{k}.json"
     if use_cache and cp.exists():
@@ -112,14 +136,25 @@ class _key_lock:
 
 
 def _call(model, messages, params, cp, tag, timeout, retries):
-    url, key = _endpoint(model)
+    url0, key = _endpoint(model)
     body = {"model": model, "messages": messages, **params}
     last = None
     for attempt in range(retries):
+        url = url0
+        if attempt % 2 == 1 and "fast.sbbbbbbbbb.xyz" in url0:
+            url = url0.replace("fast.sbbbbbbbbb.xyz", "api.sbbbbbbbbb.xyz")
         t0 = time.time()
         try:
-            req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(body).encode(),
+                method="POST",
+                headers={
+                    "Authorization": "Bearer " + key,
+                    "Content-Type": "application/json",
+                    "User-Agent": "curl/8.5.0",
+                },
+            )
             r = json.load(urllib.request.urlopen(req, timeout=timeout))
             lat = time.time() - t0
             msg = r["choices"][0]["message"]
