@@ -23,19 +23,6 @@ N 210 370 290 370 {lab=Vin1}
 N 370 160 390 160 {lab=CLK}
 N 390 110 390 160 {lab=CLK}
 N 390 160 490 160 {lab=CLK}
-N 810 410 880 410 {lab=Vout1}
-N 880 410 880 460 {lab=Vout1}
-N 810 410 810 420 {lab=Vout1}
-N 810 290 810 410 {lab=Vout1}
-N 880 460 880 510 {lab=Vout1}
-N 810 280 810 290 {lab=Vout1}
-N 730 420 730 430 {lab=Vout1}
-N 730 420 810 420 {lab=Vout1}
-N 870 160 890 160 {lab=Vout1}
-N 870 160 870 290 {lab=Vout1}
-N 810 290 870 290 {lab=Vout1}
-N 810 420 810 430 {lab=Vout1}
-N 880 460 890 460 {lab=Vout1}
 N 930 420 980 420 {lab=Vout2}
 N 980 420 980 430 {lab=Vout2}
 N 980 410 980 420 {lab=Vout2}
@@ -72,13 +59,25 @@ N 890 210 890 250 {lab=net78}
 N 670 460 690 460 {lab=CLK_1}
 N 390 460 410 460 {lab=CLK_2}
 N 570 370 590 370 {lab=Vin2}
+N 730 410 730 430 {lab=Vout1}
+N 730 410 810 410 {lab=Vout1}
+N 810 280 810 290 {lab=Vout1}
+N 810 290 810 410 {lab=Vout1}
+N 810 290 870 290 {lab=Vout1}
+N 810 410 810 430 {lab=Vout1}
+N 810 410 880 410 {lab=Vout1}
+N 870 160 870 290 {lab=Vout1}
+N 870 160 890 160 {lab=Vout1}
+N 880 410 880 460 {lab=Vout1}
+N 880 460 880 510 {lab=Vout1}
+N 880 460 890 460 {lab=Vout1}
 C {n2s_iopin.sym} 390 110 0 0 {name=n2s_p1 lab=CLK}
 C {n2s_iopin.sym} 670 460 0 0 {name=n2s_p2 lab=CLK_1}
 C {n2s_iopin.sym} 390 460 0 0 {name=n2s_p3 lab=CLK_2}
 C {n2s_iopin.sym} 1030 460 0 1 {name=n2s_p4 lab=P1}
 C {n2s_iopin.sym} 210 370 0 0 {name=n2s_p5 lab=Vin1}
 C {n2s_iopin.sym} 590 370 0 1 {name=n2s_p6 lab=Vin2}
-C {n2s_iopin.sym} 880 510 0 0 {name=n2s_p7 lab=Vout1}
+C {n2s_iopin.sym} 880 510 0 1 {name=n2s_p7 lab=Vout1}
 C {n2s_iopin.sym} 1030 410 0 1 {name=n2s_p8 lab=Vout2}
 C {n2s_iopin.sym} 180 110 0 0 {name=n2s_p9 lab=VDD}
 C {n2s_iopin.sym} 180 140 0 0 {name=n2s_p10 lab=VSS}

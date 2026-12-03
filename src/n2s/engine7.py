@@ -917,7 +917,7 @@ def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
             if lb.kind == kind_r and lb.net:
                 by_net.setdefault(lb.net, []).append(lb)
         for rnet, labs in sorted(by_net.items()):
-            if len(labs) < 2:
+            if not labs:
                 continue
             y_ext = min(lb.y for lb in labs) if kind_r == "power" else max(lb.y for lb in labs)
             if kind_r == "power" and y_ext > min_dev_y + 15.0:
@@ -925,12 +925,9 @@ def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
             if kind_r == "ground" and y_ext < max_dev_y - 15.0:
                 continue
             tier = [lb for lb in labs if abs(lb.y - y_ext) <= 1.0]
-            if len(tier) < 2:
+            if not tier:
                 continue
             xs = sorted({round(float(lb.x), 3) for lb in tier})
-            if len(xs) < 2 or xs[-1] - xs[0] < 10.0:
-                continue
-            x0, x1 = xs[0], xs[-1]
 
             cand = copy.deepcopy(cur)
             tier_coords = {(round(lb.x, 2), round(lb.y, 2)) for lb in tier}
@@ -939,24 +936,39 @@ def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
                 if not (lb.kind == kind_r and lb.net == rnet and (round(lb.x, 2), round(lb.y, 2)) in tier_coords)
             ]
 
-            # Remove any existing collinear horizontal segments of `rnet` inside [x0, x1] at y_ext before adding 1 clean span
+            # Collect true device-pin and vertical-stem attachments at `y_ext`
+            pin_wire_attach_x: set[float] = set()
+            for dv in cand.devices.values():
+                for p in dv.pins.values():
+                    if p.net == rnet and abs(p.y - y_ext) <= 0.5:
+                        pin_wire_attach_x.add(round(float(p.x), 3))
+            for w in cand.wires:
+                if w.net == rnet and len(w.pts) >= 2:
+                    for a, b in zip(w.pts, w.pts[1:]):
+                        if abs(a[0] - b[0]) <= 0.5 and abs(a[1] - b[1]) > 0.5:
+                            if min(a[1], b[1]) - 0.5 <= y_ext <= max(a[1], b[1]) + 0.5:
+                                pin_wire_attach_x.add(round(0.5 * (a[0] + b[0]), 3))
+
+            attach_x_at_y = (set(xs) | pin_wire_attach_x) if len(tier) >= 2 else set(pin_wire_attach_x)
+            if len(attach_x_at_y) < 2 or max(attach_x_at_y) - min(attach_x_at_y) < 10.0:
+                continue
+
             kept_wires = []
-            span_lo, span_hi = x0, x1
+            span_lo, span_hi = min(attach_x_at_y), max(attach_x_at_y)
+            drop_lo = min(span_lo, min(xs)) - 10.5
+            drop_hi = max(span_hi, max(xs)) + 10.5
             for w in cand.wires:
                 if w.net == rnet and len(w.pts) == 2:
                     (wx0, wy0), (wx1, wy1) = w.pts
                     if abs(wy0 - y_ext) <= 0.5 and abs(wy1 - y_ext) <= 0.5:
                         lo_w, hi_w = min(wx0, wx1), max(wx0, wx1)
-                        if hi_w >= span_lo - 0.5 and lo_w <= span_hi + 0.5:
-                            span_lo = min(span_lo, lo_w)
-                            span_hi = max(span_hi, hi_w)
+                        if hi_w >= drop_lo and lo_w <= drop_hi:
                             continue
                 kept_wires.append(w)
             cand.wires = kept_wires
             g = cur.unit or 10.0
 
-            # Try textbook 1-grid (10 px) rail bar overhang on each clear end so outer vertical stubs form genuine
-            # 3-way T-junctions (with solder dots and ZERO extra degree-2 wire bends!)
+            # Span strictly between outermost vertical attachments so outer corners are crisp 90-degree L-corners
             def _rail_span_ok(lo_try: float, hi_try: float) -> tuple[bool, Drawing]:
                 c_try = copy.deepcopy(cand)
                 mid_raw = round(((lo_try + hi_try) / 2.0) / g) * g
@@ -971,18 +983,27 @@ def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
                         break
                 pts_x = sorted({
                     round(float(v), 3)
-                    for v in [lo_try, hi_try, chosen_x, *xs]
+                    for v in [lo_try, hi_try, chosen_x, *attach_x_at_y]
                     if lo_try - 0.1 <= float(v) <= hi_try + 0.1
                 })
                 for idx_px in range(len(pts_x) - 1):
                     if pts_x[idx_px + 1] - pts_x[idx_px] > 0.1:
                         c_try.wires.append(DWire(rnet, [(pts_x[idx_px], y_ext), (pts_x[idx_px + 1], y_ext)]))
                 c_try.labels.append(DLabel(rnet, float(chosen_x), float(y_ext), kind_r, tier[0].text or rnet))
-                # Record T-junction dots where interior vertical stubs meet the horizontal rail bar
+                # Record T-junction dots strictly where interior vertical stubs meet the horizontal rail bar
                 existing_j = {(round(jx, 2), round(jy, 2)) for jx, jy, _jn in c_try.junctions}
-                for sx in xs:
+                for sx in attach_x_at_y:
                     if lo_try + 0.5 < sx < hi_try - 0.5 and (round(sx, 2), round(y_ext, 2)) not in existing_j:
                         c_try.junctions.append((float(sx), float(y_ext), rnet))
+                # Also drop any stale junction dots sitting on the two outer L-corners
+                c_try.junctions = [
+                    (jx, jy, jn) for (jx, jy, jn) in c_try.junctions
+                    if not (
+                        jn == rnet
+                        and abs(jy - y_ext) <= 0.5
+                        and (abs(jx - lo_try) <= 0.5 or abs(jx - hi_try) <= 0.5)
+                    )
+                ]
                 findings = dc_check(c_try)
                 if any(f.get("gate") for f in findings):
                     return False, c_try
@@ -997,16 +1018,9 @@ def unify_rail_buses(dr: Drawing, c: Circuit | None = None) -> Drawing:
                     return False, c_try
                 return True, c_try
 
-            for lo_c, hi_c in (
-                (span_lo - g, span_hi + g),
-                (span_lo - g, span_hi),
-                (span_lo, span_hi + g),
-                (span_lo, span_hi),
-            ):
-                ok_r, c_done = _rail_span_ok(lo_c, hi_c)
-                if ok_r:
-                    cur = c_done
-                    break
+            ok_r, c_done = _rail_span_ok(span_lo, span_hi)
+            if ok_r:
+                cur = c_done
     return cur
 
 

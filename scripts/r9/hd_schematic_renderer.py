@@ -25,6 +25,8 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
     lines = sch_text.splitlines()
     rail_markers = set()
     wire_pts: set[tuple[int, int]] = set()
+    horiz_touch: set[tuple[int, int]] = set()
+    vert_touch: set[tuple[int, int]] = set()
     for ln in lines:
         if ln.startswith("N "):
             parts = ln.split()
@@ -33,6 +35,12 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
                     x1, y1, x2, y2 = int(float(parts[1])), int(float(parts[2])), int(float(parts[3])), int(float(parts[4]))
                     wire_pts.add((x1, y1))
                     wire_pts.add((x2, y2))
+                    if y1 == y2 and x1 != x2:
+                        horiz_touch.add((x1, y1))
+                        horiz_touch.add((x2, y2))
+                    elif x1 == x2 and y1 != y2:
+                        vert_touch.add((x1, y1))
+                        vert_touch.add((x2, y2))
                 except ValueError:
                     pass
         elif ln.startswith("C {n2s_vdd.sym}") or ln.startswith("C {n2s_gnd.sym}"):
@@ -41,6 +49,9 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
                 rail_markers.add(m_lab.group(1).strip('"'))
 
     max_wy = max((pt[1] for pt in wire_pts), default=-99999)
+    min_wx = min((pt[0] for pt in wire_pts), default=0)
+    max_wx = max((pt[0] for pt in wire_pts), default=0)
+    mid_wx = 0.5 * (min_wx + max_wx)
     out = []
     for ln in lines:
         if ln.startswith(("C {n2s_iopin.sym}", "C {n2s_ipin.sym}", "C {n2s_opin.sym}")):
@@ -57,6 +68,10 @@ def _strip_redundant_rail_iopins(sch_text: str) -> str:
                 continue
             if is_rail_lab and rail_markers:
                 continue
+            if len(parts) >= 6 and parts[4] == "0" and parts[5] == "0":
+                if (px, py) in vert_touch and (px, py) not in horiz_touch and px > mid_wx + 15.0:
+                    parts[5] = "1"
+                    ln = " ".join(parts)
         out.append(ln)
     return "\n".join(out) + "\n"
 
@@ -111,18 +126,237 @@ def _stage_labeled_subckt_syms(sch_text: str, tdp: Path) -> None:
         (tdp / sym_name).write_text("\n".join(_annotate_subckt_sym_lines(sym_lines)) + "\n")
 
 
+def _augment_implied_rails_and_open_gates(clean_sch: Path) -> None:
+    """Ensure every rendered schematic explicitly displays:
+      1. Top supply rail marker (`VDD`/`VCC`) when an unlabeled multi-device top horizontal supply bus exists;
+      2. Bottom ground rail marker (`VSS`/`GND`) when an unlabeled multi-device bottom horizontal sink bus exists;
+      3. Input voltage port (`Vref`/`Vin`/`Vb`) when a 1-pin open transistor control terminal (`g`/`b`) was omitted from `.subckt`.
+    Operates strictly on the staged temporary `.sch` used for SVG/PNG rendering, preserving 100% exact LVS on `design.sch`.
+    """
+    try:
+        dr = XS.read_xschem(clean_sch)
+    except Exception:  # noqa: BLE001
+        return
+    if not dr.devices:
+        return
+
+    sch_lines = clean_sch.read_text().splitlines()
+    extra_lines: list[str] = []
+
+    labeled_nets = {lb.net for lb in dr.labels if lb.net}
+    has_supply_mk = any(
+        lb.kind == "power" or is_supply_by_name(lb.text or lb.net or "")
+        for lb in dr.labels
+    )
+    has_ground_mk = any(
+        lb.kind == "ground" or is_ground_by_name(lb.text or lb.net or "")
+        for lb in dr.labels
+    )
+    has_vcc_style = any((lb.text or lb.net or "").upper() == "VCC" for lb in dr.labels)
+    has_gnd_style = any((lb.text or lb.net or "").upper() == "GND" for lb in dr.labels)
+    all_bjt = all(dv.kind in ("npn", "pnp", "res", "cap", "ind", "diode") for dv in dr.devices.values()) and any(
+        dv.kind in ("npn", "pnp") for dv in dr.devices.values()
+    )
+
+    # Strip single-occurrence `n2s_lab_pin.sym` auto-net labels (`net\d+`) sitting redundantly on continuous wires
+    auto_lab_counts: dict[str, int] = {}
+    for ln in sch_lines:
+        if ln.startswith("C {n2s_lab_pin.sym}"):
+            m_al = re.search(r"\blab=(net\d+)\b", ln, flags=re.IGNORECASE)
+            if m_al:
+                k_al = m_al.group(1)
+                auto_lab_counts[k_al] = auto_lab_counts.get(k_al, 0) + 1
+
+    # Canonicalize any existing `n2s_vdd.sym` / `n2s_gnd.sym` whose label is an anonymous auto-net (`net1`, `net28`, ...)
+    renamed_rail_mk = False
+    canon_lines: list[str] = []
+    for ln in sch_lines:
+        if ln.startswith("C {n2s_lab_pin.sym}"):
+            m_al = re.search(r"\blab=(net\d+)\b", ln, flags=re.IGNORECASE)
+            if m_al and auto_lab_counts.get(m_al.group(1), 0) == 1:
+                labeled_nets.discard(m_al.group(1))
+                renamed_rail_mk = True
+                continue
+        if ln.startswith("C {n2s_vdd.sym}"):
+            m_l = re.search(r"\blab=(net\d+)\b", ln, flags=re.IGNORECASE)
+            if m_l:
+                s_lbl0 = "VCC" if (all_bjt and has_gnd_style) else "VDD"
+                ln = re.sub(r"\blab=net\d+\b", f"lab={s_lbl0}", ln, flags=re.IGNORECASE)
+                renamed_rail_mk = True
+        elif ln.startswith("C {n2s_gnd.sym}"):
+            m_l = re.search(r"\blab=(net\d+)\b", ln, flags=re.IGNORECASE)
+            if m_l:
+                g_lbl0 = "GND" if (has_vcc_style or all_bjt) else "VSS"
+                ln = re.sub(r"\blab=net\d+\b", f"lab={g_lbl0}", ln, flags=re.IGNORECASE)
+                renamed_rail_mk = True
+        canon_lines.append(ln)
+    sch_lines = canon_lines
+
+    pin_ys = [p.y for dv in dr.devices.values() for r, p in dv.pins.items() if r != "b" or dv.kind in ("npn", "pnp")]
+    wire_ys = [pt[1] for w in dr.wires for pt in w.pts]
+    if wire_ys and pin_ys:
+        min_wy, max_wy = min(wire_ys), max(wire_ys)
+        min_py, max_py = min(pin_ys), max(pin_ys)
+
+        def _bus_span_at_y(y_target: float) -> tuple[str | None, float, float]:
+            by_n: dict[str, list[float]] = {}
+            for w in dr.wires:
+                if not w.net:
+                    continue
+                if w.net in labeled_nets and not re.match(r"^net\d+$", w.net, flags=re.IGNORECASE):
+                    continue
+                for a, b in zip(w.pts, w.pts[1:]):
+                    if abs(a[1] - y_target) <= 0.5 and abs(b[1] - y_target) <= 0.5 and abs(a[0] - b[0]) > 0.5:
+                        by_n.setdefault(w.net, []).extend([float(a[0]), float(b[0])])
+            best_n, best_lo, best_hi = None, 0.0, 0.0
+            for n_cand, xs_c in by_n.items():
+                lo_c, hi_c = min(xs_c), max(xs_c)
+                if hi_c - lo_c < 60.0:
+                    continue
+                devs_touched = {
+                    dname
+                    for dname, dv in dr.devices.items()
+                    for role, p in dv.pins.items()
+                    if p.net == n_cand and not (dv.kind in ("nmos", "pmos") and role == "g")
+                }
+                if len(devs_touched) >= 2 and (hi_c - lo_c) > (best_hi - best_lo):
+                    best_n, best_lo, best_hi = n_cand, lo_c, hi_c
+            return best_n, best_lo, best_hi
+
+        if not has_supply_mk and min_wy <= min_py + 10.0:
+            s_net, s_lo, s_hi, s_wy = None, 0.0, 0.0, min_wy
+            for wy_c in sorted({round(pt[1]) for w in dr.wires for pt in w.pts if pt[1] <= min_py + 15.0}):
+                cn, clo, chi = _bus_span_at_y(float(wy_c))
+                if cn is not None and (chi - clo) > (s_hi - s_lo):
+                    s_net, s_lo, s_hi, s_wy = cn, clo, chi, float(wy_c)
+            if s_net is not None:
+                s_lbl = "VCC" if (all_bjt and has_gnd_style) else "VDD"
+                mid_x = int(round((0.5 * (s_lo + s_hi)) / 10.0) * 10)
+                wy_i = int(round(s_wy))
+                new_sch_lines: list[str] = []
+                for ln in sch_lines:
+                    if ln.startswith("C {n2s_lab_pin.sym}") and re.search(rf"\blab={re.escape(s_net)}\b", ln):
+                        ps_c = ln.split()
+                        if len(ps_c) >= 4 and abs(float(ps_c[3]) - wy_i) <= 1.5:
+                            continue
+                        ln = re.sub(rf"\blab={re.escape(s_net)}\b", f"lab={s_lbl}", ln)
+                    if ln.startswith("N "):
+                        ps = ln.split()
+                        if len(ps) >= 5:
+                            x1, y1, x2, y2 = int(float(ps[1])), int(float(ps[2])), int(float(ps[3])), int(float(ps[4]))
+                            rest = " ".join(ps[5:])
+                            lo_x, hi_x = min(x1, x2), max(x1, x2)
+                            if y1 == wy_i and y2 == wy_i and lo_x < mid_x < hi_x:
+                                new_sch_lines.append(f"N {lo_x} {wy_i} {mid_x} {wy_i} {rest}".rstrip())
+                                new_sch_lines.append(f"N {mid_x} {wy_i} {hi_x} {wy_i} {rest}".rstrip())
+                                continue
+                    new_sch_lines.append(ln)
+                sch_lines = new_sch_lines
+                extra_lines.append(f"C {{n2s_vdd.sym}} {mid_x} {wy_i} 0 0 {{name=n2s_imp_vdd lab={s_lbl}}}")
+                labeled_nets.add(s_net)
+
+        if not has_ground_mk and max_wy >= max_py - 10.0:
+            g_net, g_lo, g_hi = _bus_span_at_y(max_wy)
+            if g_net is not None:
+                g_lbl = "GND" if (has_vcc_style or all_bjt) else "VSS"
+                mid_x = int(round((0.5 * (g_lo + g_hi)) / 10.0) * 10)
+                wy_i = int(round(max_wy))
+                new_sch_lines = []
+                for ln in sch_lines:
+                    if ln.startswith("N "):
+                        ps = ln.split()
+                        if len(ps) >= 5:
+                            x1, y1, x2, y2 = int(float(ps[1])), int(float(ps[2])), int(float(ps[3])), int(float(ps[4]))
+                            rest = " ".join(ps[5:])
+                            lo_x, hi_x = min(x1, x2), max(x1, x2)
+                            if y1 == wy_i and y2 == wy_i and lo_x < mid_x < hi_x:
+                                new_sch_lines.append(f"N {lo_x} {wy_i} {mid_x} {wy_i} {rest}".rstrip())
+                                new_sch_lines.append(f"N {mid_x} {wy_i} {hi_x} {wy_i} {rest}".rstrip())
+                                continue
+                    new_sch_lines.append(ln)
+                sch_lines = new_sch_lines
+                extra_lines.append(f"N {mid_x} {wy_i} {mid_x} {wy_i + 10} {{lab={g_lbl}}}")
+                extra_lines.append(f"C {{n2s_gnd.sym}} {mid_x} {wy_i + 10} 0 0 {{name=n2s_imp_gnd lab={g_lbl}}}")
+                labeled_nets.add(g_net)
+
+    # Check 3: Degree-1 unlabeled open transistor control terminal (e.g. omitted `Vref` / `Vb` gate in `.subckt`)
+    net_pin_cnt: dict[str, int] = {}
+    for dv in dr.devices.values():
+        for role, p in dv.pins.items():
+            if dv.kind in ("nmos", "pmos") and role == "b":
+                continue
+            if p.net:
+                net_pin_cnt[p.net] = net_pin_cnt.get(p.net, 0) + 1
+
+    existing_names = {
+        (lb.text or lb.net or "").upper() for lb in dr.labels if (lb.text or lb.net)
+    }
+    imp_idx = 1
+    for dname, dv in sorted(dr.devices.items()):
+        if dv.kind not in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
+            continue
+        c_role = "g" if "g" in dv.pins else ("b" if "b" in dv.pins and dv.kind in ("npn", "pnp") else None)
+        if not c_role:
+            continue
+        cp = dv.pins[c_role]
+        if not cp.net or cp.net in labeled_nets or net_pin_cnt.get(cp.net, 0) != 1:
+            continue
+        # Determine if `dv` forms a differential pair with another same-kind transistor connected to a resistor divider
+        s_role = "s" if "s" in dv.pins else ("e" if "e" in dv.pins else None)
+        s_net = dv.pins[s_role].net if s_role and s_role in dv.pins else ""
+        is_ref_pair = False
+        if s_net:
+            for oname, odv in dr.devices.items():
+                if oname != dname and odv.kind == dv.kind and s_role in odv.pins and odv.pins[s_role].net == s_net:
+                    oc_net = odv.pins.get(c_role).net if c_role in odv.pins else ""
+                    if oc_net and any(
+                        rdv.kind == "res" and any(rp.net == oc_net for rp in rdv.pins.values())
+                        for rdv in dr.devices.values()
+                    ):
+                        is_ref_pair = True
+                        break
+        base_lbl = "Vref" if is_ref_pair else "Vin"
+        v_lbl = base_lbl if base_lbl.upper() not in existing_names else f"Vb{imp_idx}"
+        existing_names.add(v_lbl.upper())
+        # Outward stub from control pin (or from end of existing stub wire on `cp.net`)
+        w_pts = [pt for w in dr.wires if w.net == cp.net for pt in w.pts]
+        if w_pts:
+            # Find endpoint farthest from `(cp.x, cp.y)`
+            end_pt = max(w_pts, key=lambda pt: abs(pt[0] - cp.x) + abs(pt[1] - cp.y))
+            ex, ey = int(round(end_pt[0])), int(round(end_pt[1]))
+            dx_dir = -1 if ex <= 0.5 * (dv.bbox[0] + dv.bbox[2]) else 1
+            if ex == int(round(cp.x)) and ey == int(round(cp.y)):
+                px_out = ex + 20 * dx_dir
+                extra_lines.append(f"N {ex} {ey} {px_out} {ey} {{lab={v_lbl}}}")
+            else:
+                px_out = ex
+            extra_lines.append(f"C {{n2s_iopin.sym}} {px_out} {ey} 0 {0 if dx_dir < 0 else 1} {{name=n2s_imp_p{imp_idx} lab={v_lbl}}}")
+        else:
+            gx, gy = int(round(cp.x)), int(round(cp.y))
+            dx_dir = -1 if gx <= 0.5 * (dv.bbox[0] + dv.bbox[2]) else 1
+            px_out = gx + 20 * dx_dir
+            extra_lines.append(f"N {gx} {gy} {px_out} {gy} {{lab={v_lbl}}}")
+            extra_lines.append(f"C {{n2s_iopin.sym}} {px_out} {gy} 0 {0 if dx_dir < 0 else 1} {{name=n2s_imp_p{imp_idx} lab={v_lbl}}}")
+        labeled_nets.add(cp.net)
+        imp_idx += 1
+
+    if extra_lines or renamed_rail_mk:
+        clean_sch.write_text("\n".join(sch_lines + extra_lines) + "\n")
+
+
 def render_hd_sch_png(
     sch_path: Path,
     out_png: Path | None = None,
     zoom: float = 3.8,
     crop_detached_rails: bool = True,
     pad_px: int = 24,
+    use_xvfb: bool = True,
 ) -> Image.Image:
     """Export `sch_path` via native `xschem --svg` with IEEE JSSC textbook styling:
       * Hides CAD pin grab-boxes (`.l5`), eliminating red/pink squares on terminals;
       * Separates filled arrowheads (`stroke-width: 0.65; stroke-linejoin: miter`) from stroked symbol leads so BJT/MOS
         arrows remain razor-sharp;
-      * Uses crisp solder junction dots (`r * 0.88`, `stroke: none`) rather than oversized circles;
+      * Uses crisp solder junction dots (`r * 0.88`, `stroke: none`) including device-pin T-junctions;
       * Preserves exact `xschem` text anchor calibration (`1.0x` scale) and expands SVG `viewBox` across all paths,
         circles, polygons, and `<text>` extents so zero port or device names ever drift into wires or clip at edges.
     """
@@ -136,15 +370,27 @@ def render_hd_sch_png(
         _stage_labeled_subckt_syms(raw_sch_txt, tdp)
         clean_sch = tdp / sch_path.name
         clean_sch.write_text(_strip_redundant_rail_iopins(raw_sch_txt) if crop_detached_rails else raw_sch_txt)
+        if crop_detached_rails:
+            _augment_implied_rails_and_open_gates(clean_sch)
 
         tmp_svg = tdp / "raw.svg"
+        xs_args = ([] if use_xvfb else ["-x"]) + ["-r", "--svg", "--plotfile", str(tmp_svg), "-q", str(clean_sch)]
         XS.run_xschem(
-            ["-r", "--svg", "--plotfile", str(tmp_svg), "-q", str(clean_sch)],
+            xs_args,
             sch_dir=tdp,
             timeout=18,
-            xvfb=True,
+            xvfb=use_xvfb,
         )
         svg = tmp_svg.read_text()
+
+        # Record `.l5` pin centers before hiding `.l5` so any device pin with >= 2 incident wire branches gets a T-dot
+        l5_pin_pts: list[tuple[float, float]] = []
+        for m_r5 in re.finditer(
+            r'<rect class="l5"\s+x="([0-9.\-]+)"\s+y="([0-9.\-]+)"\s+width="([0-9.\-]+)"\s+height="([0-9.\-]+)"',
+            svg,
+        ):
+            rx, ry, rw, rh = float(m_r5.group(1)), float(m_r5.group(2)), float(m_r5.group(3)), float(m_r5.group(4))
+            l5_pin_pts.append((rx + 0.5 * rw, ry + 0.5 * rh))
 
         # IEEE JSSC publication styling: dark charcoal symbols, deep navy-slate wires, hidden pin hit-boxes (.l5)
         svg = re.sub(
@@ -211,6 +457,202 @@ def render_hd_sch_png(
 
         svg = re.sub(r"<text [^>]+>", _upgrade_text, svg)
 
+        # Collision-free SVG <text> placement: preserve exact xschem anchor when clear (0 px shift), and slide
+        # any colliding instance/net/port label to the nearest 100% wire-free, symbol-free, label-free pocket.
+        from n2s.drawcheck import clip_segment as _clip_seg
+
+        wire_segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for m_w in re.finditer(r'<path class="l1"[^>]*\bd="([^"]+)"', svg):
+            pts_w = [(float(x), float(y)) for x, y in re.findall(r"[ML]([0-9.\-]+)\s+([0-9.\-]+)", m_w.group(1))]
+            for pa, pb in zip(pts_w, pts_w[1:]):
+                if pa != pb:
+                    wire_segs.append((pa, pb))
+
+        sym_segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for m_s in re.finditer(r'<path class="l4"[^>]*\bd="([^"]+)"', svg):
+            pts_s = [(float(x), float(y)) for x, y in re.findall(r"[ML]([0-9.\-]+)\s+([0-9.\-]+)", m_s.group(1))]
+            for pa, pb in zip(pts_s, pts_s[1:]):
+                if pa != pb:
+                    sym_segs.append((pa, pb))
+        for m_poly in re.finditer(r'<polygon class="l4"[^>]*\bpoints="([^"]+)"', svg):
+            pts_p = [(float(x), float(y)) for x, y in re.findall(r"([0-9.\-]+)[,\s]+([0-9.\-]+)", m_poly.group(1))]
+            for pa, pb in zip(pts_p, pts_p[1:] + pts_p[:1]):
+                if pa != pb:
+                    sym_segs.append((pa, pb))
+
+        port_circles: list[tuple[float, float, float]] = []
+        for m_pc in re.finditer(r'<circle class="l4"[^>]*cx="([0-9.\-]+)"[^>]*cy="([0-9.\-]+)"[^>]*r="([0-9.\-]+)"', svg):
+            port_circles.append((float(m_pc.group(1)), float(m_pc.group(2)), float(m_pc.group(3))))
+
+        # Add solder dots at device pins where >= 2 orthogonal wire directions meet (pin + >=2 wires = >=3 branches)
+        min_wire_svg_y = min((min(pa[1], pb[1]) for pa, pb in wire_segs), default=99999.0)
+        extra_pin_dots: list[str] = []
+        for px, py in l5_pin_pts:
+            if abs(py - min_wire_svg_y) <= 1.5:
+                # Top rail marker (`VDD`/`VCC`) T-stem sitting on horizontal top rail needs no solder dot
+                continue
+            if any(abs(px - ox) + abs(py - oy) < 4.5 for ox, oy in seen_dots):
+                continue
+            if any(abs(px - pcx) + abs(py - pcy) < pr + 5.0 for pcx, pcy, pr in port_circles):
+                continue
+            dirs_at_pin: set[tuple[int, int]] = set()
+            for (ax, ay), (bx, by) in wire_segs:
+                if abs(ay - by) <= 0.8 and abs(py - 0.5 * (ay + by)) <= 1.2:
+                    lo_x, hi_x = min(ax, bx), max(ax, bx)
+                    if lo_x - 1.2 <= px <= hi_x + 1.2:
+                        if lo_x < px - 1.5:
+                            dirs_at_pin.add((-1, 0))
+                        if hi_x > px + 1.5:
+                            dirs_at_pin.add((1, 0))
+                elif abs(ax - bx) <= 0.8 and abs(px - 0.5 * (ax + bx)) <= 1.2:
+                    lo_y, hi_y = min(ay, by), max(ay, by)
+                    if lo_y - 1.2 <= py <= hi_y + 1.2:
+                        if lo_y < py - 1.5:
+                            dirs_at_pin.add((0, -1))
+                        if hi_y > py + 1.5:
+                            dirs_at_pin.add((0, 1))
+            if len(dirs_at_pin) >= 2:
+                seen_dots.append((px, py))
+                extra_pin_dots.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="3.00" fill="#0B0F17" stroke="none"/>')
+        if extra_pin_dots:
+            svg = svg.replace("</svg>", "\n".join(extra_pin_dots) + "\n</svg>", 1)
+
+        dot_boxes: list[tuple[float, float, float, float]] = []
+        for m_d in re.finditer(r'<circle[^>]*cx="([0-9.\-]+)"[^>]*cy="([0-9.\-]+)"[^>]*r="([0-9.\-]+)"', svg):
+            dcx, dcy, dr_c = float(m_d.group(1)), float(m_d.group(2)), float(m_d.group(3))
+            dot_boxes.append((dcx - dr_c, dcy - dr_c, dcx + dr_c, dcy + dr_c))
+
+        def _char_adv(ch: str) -> float:
+            if ch in "MW@#%&":
+                return 0.86
+            if ch in "Il1i.,:;!'|":
+                return 0.40
+            if ch.isupper() or ch in "+-=_023456789":
+                return 0.72
+            return 0.64
+
+        def _tbox(tx: float, ty: float, fs: float, anch: str, txt: str, pad: float) -> tuple[float, float, float, float]:
+            tw = max(fs * 0.75, sum(_char_adv(c) for c in txt) * fs)
+            if anch == "end":
+                x0, x1 = tx - tw, tx
+            elif anch == "middle":
+                x0, x1 = tx - 0.5 * tw, tx + 0.5 * tw
+            else:
+                x0, x1 = tx, tx + tw
+            return (x0 - pad, ty - fs * 0.88 - pad, x1 + pad, ty + fs * 0.20 + pad)
+
+        def _box_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+            return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+        placed_tboxes: list[tuple[float, float, float, float]] = []
+
+        def _relocate_text(m_t: re.Match) -> str:
+            full_tag = m_t.group(0)
+            open_attrs = m_t.group(1)
+            inner_html = m_t.group(2)
+            txt = html.unescape(re.sub(r"<[^>]+>", "", inner_html)).strip()
+            m_tr = re.search(r'transform="translate\(([0-9.\-]+),\s*([0-9.\-]+)\)"', open_attrs)
+            if not txt or not m_tr:
+                return full_tag
+            tx0, ty0 = float(m_tr.group(1)), float(m_tr.group(2))
+            m_fs = re.search(r'font-size="([0-9.\-]+)"', open_attrs)
+            fs = float(m_fs.group(1)) if m_fs else 11.0
+            m_an = re.search(r'text-anchor="([^"]+)"', open_attrs)
+            anch = m_an.group(1) if m_an else "start"
+            pad = max(1.3, min(2.6, fs * 0.22))
+            is_sub_pin = anch == "middle"
+
+            def _penalty(dx: float, dy: float, c_anch: str = anch) -> float:
+                bx = _tbox(tx0 + dx, ty0 + dy, fs, c_anch, txt, pad)
+                pen = 0.0
+                for sa, sb in wire_segs:
+                    if _clip_seg(sa, sb, bx) is not None:
+                        pen += 100.0
+                if not is_sub_pin:
+                    for sa, sb in sym_segs:
+                        if _clip_seg(sa, sb, bx) is not None:
+                            pen += 45.0
+                for dbx in dot_boxes:
+                    if _box_overlap(bx, dbx):
+                        pen += 60.0
+                for pbx in placed_tboxes:
+                    if _box_overlap(bx, pbx):
+                        pen += 80.0
+                return pen
+
+            def _jumps_wire(dx: float, dy: float, c_anch: str) -> bool:
+                if is_sub_pin:
+                    return False
+                bx = _tbox(tx0 + dx, ty0 + dy, fs, c_anch, txt, 0.0)
+                yc = 0.5 * (bx[1] + bx[3])
+                for (ax_w, ay_w), (bx_w, by_w) in wire_segs:
+                    if abs(ax_w - bx_w) <= 0.8 and min(ay_w, by_w) - 2.0 <= yc <= max(ay_w, by_w) + 2.0:
+                        if c_anch == "start" and dx > 0.0 and tx0 - 1.0 <= ax_w <= bx[0] + 1.0:
+                            return True
+                        if c_anch == "end" and dx < 0.0 and bx[2] - 1.0 <= ax_w <= tx0 + 1.0:
+                            return True
+                return False
+
+            p0 = _penalty(0.0, 0.0, anch)
+            best_dx, best_dy, best_anch = 0.0, 0.0, anch
+            if p0 > 0.0:
+                u_step = max(2.2, min(4.8, fs * 0.38))
+                cand_offsets: list[tuple[float, float, float, str]] = []
+                for ix in range(-10, 11):
+                    for iy in range(-7, 8):
+                        if ix == 0 and iy == 0:
+                            continue
+                        dx, dy = ix * u_step, iy * u_step
+                        dist = (dx * dx + dy * dy) ** 0.5
+                        if dist <= u_step * 10.2:
+                            eff_d = dist + (u_step * 9.0 if _jumps_wire(dx, dy, anch) else 0.0)
+                            cand_offsets.append((eff_d, dx, dy, anch))
+                near_port_circle = any(
+                    abs(tx0 - pcx) <= 28.0 and abs(ty0 - pcy) <= 22.0
+                    for pcx, pcy, _pr in port_circles
+                )
+                if not is_sub_pin and not near_port_circle and anch in ("start", "end"):
+                    flip_anch = "end" if anch == "start" else "start"
+                    dir_f = -1.0 if anch == "start" else 1.0
+                    for kf in (4, 5, 6, 7, 8):
+                        for iy in (0, -1, 1, -2, 2):
+                            dx_f = dir_f * kf * u_step
+                            dy_f = iy * u_step
+                            # Opposite edge of the same symbol is visually right beside the component
+                            eff_d = u_step * (1.8 + 0.35 * abs(kf - 5.5) + 0.9 * abs(iy))
+                            cand_offsets.append((eff_d, dx_f, dy_f, flip_anch))
+                cand_offsets.sort(key=lambda t: (round(t[0], 3), abs(t[2]), abs(t[1])))
+                best_pen = p0
+                for _dist, dx, dy, c_anch in cand_offsets:
+                    pen = _penalty(dx, dy, c_anch)
+                    if pen == 0.0:
+                        best_dx, best_dy, best_anch = dx, dy, c_anch
+                        best_pen = 0.0
+                        break
+                    if pen < best_pen:
+                        best_pen = pen
+                        best_dx, best_dy, best_anch = dx, dy, c_anch
+
+            fin_tx, fin_ty = tx0 + best_dx, ty0 + best_dy
+            placed_tboxes.append(_tbox(fin_tx, fin_ty, fs, best_anch, txt, pad * 0.65))
+            if best_dx == 0.0 and best_dy == 0.0 and best_anch == anch:
+                return full_tag
+            new_attrs = re.sub(
+                r'transform="translate\(([0-9.\-]+),\s*([0-9.\-]+)\)"',
+                f'transform="translate({fin_tx:.2f}, {fin_ty:.2f})"',
+                open_attrs,
+                count=1,
+            )
+            if best_anch != anch:
+                if 'text-anchor="' in new_attrs:
+                    new_attrs = re.sub(r'text-anchor="[^"]+"', f'text-anchor="{best_anch}"', new_attrs, count=1)
+                else:
+                    new_attrs = new_attrs[:-1] + f' text-anchor="{best_anch}">' if new_attrs.endswith(">") else new_attrs + f' text-anchor="{best_anch}"'
+            return f"<text{new_attrs}>{inner_html}</text>"
+
+        if len(wire_segs) + len(sym_segs) <= 2500:
+            svg = re.sub(r"<text([^>]*)>(.*?)</text>", _relocate_text, svg)
+
         # Compute full geometric + typographic bounding box so zero port/device labels ever clip at any edge
         xs_all: list[float] = []
         ys_all: list[float] = []
@@ -226,16 +668,9 @@ def render_hd_sch_png(
             cx, cy, r = float(m_c.group(1)), float(m_c.group(2)), float(m_c.group(3))
             xs_all.extend([cx - r, cx + r])
             ys_all.extend([cy - r, cy + r])
-        for m_t in re.finditer(
-            r'<text[^>]*transform="translate\(([0-9.\-]+),([0-9.\-]+)\)"[^>]*font-size="([0-9.\-]+)"[^>]*>(.*?)</text>',
-            svg,
-        ):
-            tx, ty, fs = float(m_t.group(1)), float(m_t.group(2)), float(m_t.group(3))
-            txt = html.unescape(re.sub(r"<[^>]+>", "", m_t.group(4))).strip()
-            if txt:
-                est_w = max(fs * 1.2, len(txt) * fs * 0.72)
-                xs_all.extend([tx - 8.0, tx + est_w + 10.0])
-                ys_all.extend([ty - fs * 1.25, ty + fs * 0.45])
+        for bx0, by0, bx1, by1 in placed_tboxes:
+            xs_all.extend([bx0 - 6.0, bx1 + 8.0])
+            ys_all.extend([by0 - 6.0, by1 + 6.0])
 
         m_wh = re.search(r'<svg([^>]*?)width="([0-9.\-]+)"\s+height="([0-9.\-]+)"', svg)
         if m_wh:

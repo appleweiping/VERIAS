@@ -981,7 +981,12 @@ def label_orient(kind: str, dirs, direction: str = "") -> tuple:
 
 
 def _label_record(lab: DLabel, dr: Drawing, k: int) -> XRecord:
-    sym, rot, flip = label_orient(lab.kind, _wire_dirs(dr, lab.x, lab.y), lab.direction)
+    wdirs = set(_wire_dirs(dr, lab.x, lab.y) or ())
+    sym, rot, flip = label_orient(lab.kind, wdirs, lab.direction)
+    if lab.kind == "port" and wdirs and "L" not in wdirs and "R" not in wdirs and dr.devices:
+        pxs = [p.x for dv in dr.devices.values() for p in dv.pins.values()]
+        if pxs and lab.x > 0.5 * (min(pxs) + max(pxs)) + 5.0:
+            flip = 1
     if lab.kind == "port":
         return XRecord(sym, lab.x, lab.y, rot, flip, {"name": f"n2s_p{k}", "lab": lab.net or lab.text})
     if lab.kind == "ground":

@@ -88,7 +88,9 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
         raw_sc = prior.expected_s_cross(c, cx, st) if prior is not None else s_count_float(cx, c_hat)
         plan_sc = 1.0 / (1.0 + 0.25 * cx)
         phi_cross = (0.58 * raw_sc + 0.42 * plan_sc) * (1.0 if ov == 0 else 0.15)
-        if wire_share >= 0.60:
+        if wire_share >= 0.95 and int_lbls == 0:
+            b_eff = min(max(b_hat, 0.55 * b_phys), 1.20 * b_phys)
+        elif wire_share >= 0.60:
             b_eff = min(max(b_hat, 0.95 * b_phys), 1.25 * b_phys)
         else:
             b_eff = b_hat
@@ -105,6 +107,7 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
             if isinstance(devs_m, (list, tuple, set)):
                 paired_devs.update(devs_m)
     by_net_x: dict[str, list[tuple[str, float]]] = {}
+    by_net_xy: dict[str, list[tuple[str, float, float]]] = {}
     for nm, dev in dr.devices.items():
         cx_d = dev.center()[0]
         cd = by.get(nm)
@@ -112,9 +115,13 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
             for r, net in cd.pins.items():
                 if net and r != "b" and not (is_ground(net) or is_supply(net)):
                     by_net_x.setdefault(net, []).append((nm, cx_d))
+                    dp_ = dev.pins.get(r)
+                    if dp_ is not None:
+                        by_net_xy.setdefault(net, []).append((nm, dp_.x, dp_.y))
     for lab in dr.labels:
         if lab.kind == "port" and lab.net and not (is_ground(lab.net) or is_supply(lab.net)):
             by_net_x.setdefault(lab.net, []).append((f"port:{lab.net}", lab.x))
+            by_net_xy.setdefault(lab.net, []).append((f"port:{lab.net}", lab.x, lab.y))
 
     ok_or, tot_or = 0, 0
     for dname, dev in dr.devices.items():
@@ -151,9 +158,26 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
                     ok_or += 1
         elif cd.kind in ("res", "cap", "ind"):
             pp, pn = dev.pins.get("p"), dev.pins.get("n")
-            if pp is not None and pn is not None and abs(pp.x - pn.x) < abs(pp.y - pn.y):
+            if pp is None or pn is None:
+                continue
+            p_net, n_net = cd.pins.get("p", ""), cd.pins.get("n", "")
+            is_vert = abs(pp.x - pn.x) < abs(pp.y - pn.y)
+            # Check whether this non-rail passive sits strictly between two co-row horizontal peer pins
+            is_row_bridge = False
+            if p_net and n_net and not (is_ground(p_net) or is_supply(p_net) or is_ground(n_net) or is_supply(n_net)):
+                peers_p = [(px, py) for nm_, px, py in by_net_xy.get(p_net, ()) if nm_ != dname]
+                peers_n = [(px, py) for nm_, px, py in by_net_xy.get(n_net, ()) if nm_ != dname]
+                cx_s, cy_s = dev.center()
+                if peers_p and peers_n:
+                    bp = min(peers_p, key=lambda q: abs(q[0] - cx_s) + abs(q[1] - cy_s))
+                    bn = min(peers_n, key=lambda q: abs(q[0] - cx_s) + abs(q[1] - cy_s))
+                    if abs(bp[1] - bn[1]) <= 15.0 and abs(bp[1] - cy_s) <= 25.0 and ((bp[0] < cx_s < bn[0]) or (bn[0] < cx_s < bp[0])):
+                        is_row_bridge = True
+            if is_row_bridge:
                 tot_or += 1
-                p_net, n_net = cd.pins.get("p", ""), cd.pins.get("n", "")
+                ok_or += 0 if is_vert else 1
+            elif is_vert:
+                tot_or += 1
                 if (is_supply(n_net) and not is_supply(p_net)) or (is_ground(p_net) and not is_ground(n_net)):
                     ok_or += 1 if pn.y < pp.y else 0
                 elif v_net.get(p_net, 0.5) <= v_net.get(n_net, 0.5) + 0.08:
@@ -178,6 +202,13 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
         + 0.17 * phi_orient
         + 0.13 * phi_sym
     )
+    from .wire_straighten import (
+        PASSIVE_2T_KINDS,
+        find_self_penetrations_and_bad_entries,
+        self_penetration_and_bad_entry_count,
+    )
+
+    sp_cnt = self_penetration_and_bad_entry_count(dr)
     return {
         "phi_read": round(phi, 5),
         "phi_wire": round(phi_wire, 5),
@@ -188,32 +219,32 @@ def reference_free_readability(dr, c: Circuit, st=None, prior: SpectralPrior | N
         "crossings": cx,
         "bends": cb,
         "R_overlap": ov,
+        "self_penetration": sp_cnt,
         "wire_share": round(wire_share, 4),
         "internal_labels": int_lbls,
     }
 
 
 def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
-    """Locally reroute ONLY non-rail nets causing `wire_through_device` (`R_overlap > 0`) on the 10-unit orthogonal
-    grid while keeping 100% of device placements, orientations, and non-offending wires intact."""
+    """Locally reroute non-rail nets causing `wire_through_device` (both foreign `warning` and own-net `info`),
+    2-terminal passive body run-backs, or inward boundary-pin entries on the 10-unit orthogonal grid."""
     import heapq
     from .drawcheck import THROUGH_INSET, check, clip_segment, device_box
+    from .wire_straighten import (
+        PASSIVE_2T_KINDS,
+        find_self_penetrations_and_bad_entries,
+        self_penetration_and_bad_entry_count,
+    )
 
-    findings0 = check(dr)
-    ov_f0 = [f for f in findings0 if f.get("code") == "wire_through_device" and f.get("severity") == "warning"]
-    if not ov_f0:
+    sp_hits0 = find_self_penetrations_and_bad_entries(dr)
+    if not sp_hits0:
         return dr, 0
 
     bad_nets: list[str] = []
-    for f in ov_f0:
-        for obj in (f.get("objects") or ()):
-            if obj.startswith("wire:"):
-                wi = int(obj.split(":")[1].split("/")[0])
-                if 0 <= wi < len(dr.wires):
-                    wn = dr.wires[wi].net
-                    if wn and not (is_ground(wn) or is_supply(wn)) and wn not in bad_nets:
-                        bad_nets.append(wn)
-    if not bad_nets or len(bad_nets) > 4:
+    for wn, _dnm, _reason in sp_hits0:
+        if wn and not (is_ground(wn) or is_supply(wn)) and wn not in bad_nets:
+            bad_nets.append(wn)
+    if not bad_nets or len(bad_nets) > 12:
         return dr, 0
 
     u = float(dr.unit or 10.0)
@@ -229,18 +260,20 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
     ]
     if not all_pts:
         return dr, 0
-    gx_min = int(round(min(p[0] for p in all_pts) / 10.0)) * 10 - 50
-    gx_max = int(round(max(p[0] for p in all_pts) / 10.0)) * 10 + 50
-    gy_min = int(round(min(p[1] for p in all_pts) / 10.0)) * 10 - 50
-    gy_max = int(round(max(p[1] for p in all_pts) / 10.0)) * 10 + 50
+    gx_min = int(round(min(p[0] for p in all_pts) / 10.0)) * 10 - 60
+    gx_max = int(round(max(p[0] for p in all_pts) / 10.0)) * 10 + 60
+    gy_min = int(round(min(p[1] for p in all_pts) / 10.0)) * 10 - 60
+    gy_max = int(round(max(p[1] for p in all_pts) / 10.0)) * 10 + 60
 
     DIRS = ((10, 0), (-10, 0), (0, 10), (0, -10))
 
     for snet in bad_nets:
-        # Check if `snet` still causes overlap
+        cur_sp = self_penetration_and_bad_entry_count(cur_dr)
         cur_ov = AM.r_overlap(cur_dr)
-        if cur_ov == 0:
+        if cur_sp == 0 and cur_ov == 0:
             break
+        if not any(wn == snet for wn, _, _ in find_self_penetrations_and_bad_entries(cur_dr)):
+            continue
         terms_raw = [
             (p.x, p.y) for dv in cur_dr.devices.values() for p in dv.pins.values() if p.net == snet
         ] + [(lb.x, lb.y) for lb in cur_dr.labels if lb.net == snet]
@@ -253,18 +286,72 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
             pt = (int(round(x / 10.0)) * 10, int(round(y / 10.0)) * 10)
             if pt not in terms:
                 terms.append(pt)
-        if len(terms) < 2:
+        if len(terms) < 2 or len(terms) > 20:
             continue
 
-        # Obstacles for `snet`: foreign device boxes, foreign pins/labels/junctions/wire-endpoints, foreign wire interiors
-        f_boxes = []
+        nx_min = max(gx_min, min(t[0] for t in terms) - 90)
+        nx_max = min(gx_max, max(t[0] for t in terms) + 90)
+        ny_min = max(gy_min, min(t[1] for t in terms) - 90)
+        ny_max = min(gy_max, max(t[1] for t in terms) + 90)
+
+        # Obstacles for `snet`: ALL device interior boxes (both foreign AND own!), passive body spans, inward pin steps
+        forbid_edges: set[tuple[tuple[int, int], tuple[int, int]]] = set()
+        soft_edges: set[tuple[tuple[int, int], tuple[int, int]]] = set()
+        ins = THROUGH_INSET * u - 0.25
+
+        def _rasterize_box(box: tuple[float, float, float, float], target_set: set):
+            bx0, by0, bx1, by1 = box
+            if bx1 < nx_min or bx0 > nx_max or by1 < ny_min or by0 > ny_max:
+                return
+            x_lo = max(nx_min, int(math.floor(bx0 / 10.0)) * 10)
+            x_hi = min(nx_max, int(math.ceil(bx1 / 10.0)) * 10)
+            y_lo = max(ny_min, int(math.floor(by0 / 10.0)) * 10)
+            y_hi = min(ny_max, int(math.ceil(by1 / 10.0)) * 10)
+            for yy in range(y_lo, y_hi + 10, 10):
+                if by0 < yy < by1:
+                    for xx in range(x_lo, x_hi, 10):
+                        if max(float(xx), bx0) < min(float(xx + 10), bx1) - 1.0:
+                            target_set.add(((xx, yy), (xx + 10, yy)))
+            for xx in range(x_lo, x_hi + 10, 10):
+                if bx0 < xx < bx1:
+                    for yy in range(y_lo, y_hi, 10):
+                        if max(float(yy), by0) < min(float(yy + 10), by1) - 1.0:
+                            target_set.add(((xx, yy), (xx, yy + 10)))
+
         for dv in cur_dr.devices.values():
-            if snet in {p.net for p in dv.pins.values()}:
-                continue
-            bx0, by0, bx1, by1 = device_box(dv, u)
-            ins = THROUGH_INSET * u - 0.25
-            if bx1 - bx0 > 2 * ins and by1 - by0 > 2 * ins:
-                f_boxes.append((bx0 + ins, by0 + ins, bx1 - ins, by1 - ins))
+            bx0, by0, bx1, by1 = dv.bbox if dv.bbox else device_box(dv, u)
+            has_interior_same_pin = any(
+                p.net == snet and (bx0 + ins + 1.0 < p.x < bx1 - ins - 1.0) and (by0 + ins + 1.0 < p.y < by1 - ins - 1.0)
+                for p in dv.pins.values()
+            )
+            if not has_interior_same_pin and bx1 - bx0 > 2 * ins and by1 - by0 > 2 * ins:
+                _rasterize_box((bx0 + ins, by0 + ins, bx1 - ins, by1 - ins), forbid_edges)
+
+            # Approximate default instance text pocket around symbol so detours avoid crossing instance names
+            _rasterize_box((bx1 + 1.0, 0.5 * (by0 + by1) - 10.0, bx1 + 26.0, 0.5 * (by0 + by1) + 10.0), soft_edges)
+
+            if dv.kind in PASSIVE_2T_KINDS and len(dv.pins) == 2:
+                pl = list(dv.pins.values())
+                pa = (int(round(pl[0].x / 10.0)) * 10, int(round(pl[0].y / 10.0)) * 10)
+                pb = (int(round(pl[1].x / 10.0)) * 10, int(round(pl[1].y / 10.0)) * 10)
+                if pa[1] == pb[1] and abs(pa[0] - pb[0]) >= 20:
+                    for xx in range(min(pa[0], pb[0]), max(pa[0], pb[0]), 10):
+                        forbid_edges.add(((xx, pa[1]), (xx + 10, pa[1])))
+                elif pa[0] == pb[0] and abs(pa[1] - pb[1]) >= 20:
+                    for yy in range(min(pa[1], pb[1]), max(pa[1], pb[1]), 10):
+                        forbid_edges.add(((pa[0], yy), (pa[0], yy + 10)))
+
+            for p in dv.pins.values():
+                if p.net == snet:
+                    px, py = int(round(p.x / 10.0)) * 10, int(round(p.y / 10.0)) * 10
+                    if (bx1 - bx0) >= 18.0 and p.x <= bx0 + 1.5:
+                        forbid_edges.add(((px, py), (px + 10, py)))
+                    elif (bx1 - bx0) >= 18.0 and p.x >= bx1 - 1.5:
+                        forbid_edges.add(((px - 10, py), (px, py)))
+                    if (by1 - by0) >= 18.0 and p.y <= by0 + 1.5:
+                        forbid_edges.add(((px, py), (px, py + 10)))
+                    elif (by1 - by0) >= 18.0 and p.y >= by1 - 1.5:
+                        forbid_edges.add(((px, py - 10), (px, py)))
 
         forbid_pt: set[tuple[int, int]] = set()
         for dv in cur_dr.devices.values():
@@ -289,27 +376,29 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
                 forbid_pt.add((xa, ya))
                 forbid_pt.add((xb, yb))
                 if ya == yb and xa != xb:
-                    for gx in range(min(xa, xb) + 10, max(xa, xb), 10):
-                        foreign_h.add((gx, ya))
+                    if ny_min <= ya <= ny_max:
+                        lo_x, hi_x = max(nx_min, min(xa, xb)), min(nx_max, max(xa, xb))
+                        for gx in range(min(xa, xb) + 10, max(xa, xb), 10):
+                            if nx_min <= gx <= nx_max:
+                                foreign_h.add((gx, ya))
+                        for gx in range(lo_x, hi_x, 10):
+                            forbid_edges.add(((gx, ya), (gx + 10, ya)))
                 elif xa == xb and ya != yb:
-                    for gy in range(min(ya, yb) + 10, max(ya, yb), 10):
-                        foreign_v.add((xa, gy))
+                    if nx_min <= xa <= nx_max:
+                        lo_y, hi_y = max(ny_min, min(ya, yb)), min(ny_max, max(ya, yb))
+                        for gy in range(min(ya, yb) + 10, max(ya, yb), 10):
+                            if ny_min <= gy <= ny_max:
+                                foreign_v.add((xa, gy))
+                        for gy in range(lo_y, hi_y, 10):
+                            forbid_edges.add(((xa, gy), (xa, gy + 10)))
         forbid_pt -= set(terms)
 
-        def _edge_blocked(p1: tuple[int, int], p2: tuple[int, int]) -> bool:
-            for box in f_boxes:
-                cl = clip_segment((float(p1[0]), float(p1[1])), (float(p2[0]), float(p2[1])), box)
-                if cl is not None and math.hypot(cl[1][0] - cl[0][0], cl[1][1] - cl[0][1]) > 1.0:
-                    return True
-            return False
-
-        # Multi-terminal Steiner tree on 10-grid with exact foreign-wire turn/crossing legality
+        # Multi-terminal Steiner tree on 10-grid with O(1) obstacle lookup & outward pin legality
         tree_nodes: set[tuple[int, int]] = {terms[0]}
         tree_edges: set[tuple[tuple[int, int], tuple[int, int]]] = set()
         ok_all = True
         rem_terms = list(terms[1:])
         while rem_terms:
-            # Dijkstra from all `tree_nodes` (only starting from nodes not on foreign interior)
             pq: list[tuple[float, tuple[int, int], int]] = []
             dist_s: dict[tuple[tuple[int, int], int], float] = {}
             parent_s: dict[tuple[tuple[int, int], int], tuple[tuple[int, int], int] | None] = {}
@@ -324,19 +413,18 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
 
             hit_state: tuple[tuple[int, int], int] | None = None
             rem_set = set(rem_terms)
-            while pq:
+            pops = 0
+            while pq and pops < 10000:
                 cost_u, pt_u, dir_u = heapq.heappop(pq)
                 if cost_u > dist_s.get((pt_u, dir_u), 1e18) + 1e-9:
                     continue
+                pops += 1
                 if pt_u in rem_set and pt_u not in foreign_h and pt_u not in foreign_v:
                     hit_state = (pt_u, dir_u)
                     break
-                # Allowed outgoing directions from `pt_u`
                 if pt_u in foreign_h:
-                    # On horizontal foreign wire: MUST continue straight vertically (`dir_u` in (2, 3))
                     cand_dirs = (dir_u,) if dir_u in (2, 3) else ()
                 elif pt_u in foreign_v:
-                    # On vertical foreign wire: MUST continue straight horizontally (`dir_u` in (0, 1))
                     cand_dirs = (dir_u,) if dir_u in (0, 1) else ()
                 else:
                     cand_dirs = (0, 1, 2, 3)
@@ -344,22 +432,21 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
                 for nd in cand_dirs:
                     dx, dy = DIRS[nd]
                     nx, ny = pt_u[0] + dx, pt_u[1] + dy
-                    if nx < gx_min or nx > gx_max or ny < gy_min or ny > gy_max:
+                    if nx < nx_min or nx > nx_max or ny < ny_min or ny > ny_max:
                         continue
                     npt = (nx, ny)
                     if npt in forbid_pt:
                         continue
-                    # Entering `npt` on a foreign wire requires orthogonal direction!
                     if npt in foreign_h and nd not in (2, 3):
                         continue
                     if npt in foreign_v and nd not in (0, 1):
                         continue
                     if (npt in foreign_h and npt in foreign_v):
                         continue
-                    if _edge_blocked(pt_u, npt):
-                        continue
                     ek = (min(pt_u, npt), max(pt_u, npt))
-                    step_c = 0.05 if ek in tree_edges else 1.0
+                    if ek in forbid_edges:
+                        continue
+                    step_c = 0.05 if ek in tree_edges else (4.5 if ek in soft_edges else 1.0)
                     turn_c = 0.0 if (nd == dir_u or parent_s.get((pt_u, dir_u)) is None) else 3.5
                     cross_c = 6.5 if (npt in foreign_h or npt in foreign_v) else 0.0
                     nc = cost_u + step_c + turn_c + cross_c
@@ -385,7 +472,6 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
         if not ok_all or not tree_edges:
             continue
 
-        # Compress collinear runs of `tree_edges` into clean maximal `DWire` segments
         adj_t: dict[tuple[int, int], list[tuple[int, int]]] = {}
         for a, b in tree_edges:
             adj_t.setdefault(a, []).append(b)
@@ -431,8 +517,9 @@ def _detour_overlap_wires(dr, c: Circuit) -> tuple[object, int]:
         cand_dr.junctions = [j for j in cand_dr.junctions if j[2] != snet] + new_juncs
         chk_c = check(cand_dr)
         errs_c = [f for f in chk_c if f.get("severity") == "error"]
-        ov_c = sum(1 for f in chk_c if f.get("code") == "wire_through_device" and f.get("severity") == "warning")
-        if not errs_c and ov_c < cur_ov:
+        ov_c = AM.r_overlap(cand_dr)
+        sp_c = self_penetration_and_bad_entry_count(cand_dr)
+        if not errs_c and ov_c <= cur_ov and (sp_c < cur_sp or ov_c < cur_ov):
             cur_dr = cand_dr
             rerouted += 1
 
@@ -530,20 +617,34 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
                                 w.net = snet
                         n_split_healed += 1
 
-    # Detach redundant rail `port` symbols (`VDD`/`VSS` iopin) when `power`/`ground` markers already exist on that rail,
-    # eliminating dangling rail port stub wires (matching `ensure_ports` off-sheet rail legend convention in `engine7.py`)!
+    # Canonicalize rotated 2-terminal passives (`rot` 90/270 -> `symbol=""`) so `write_xschem` emits upright `_h`/`_v` text
+    n_pass_upright = 0
+    for dv in dr_up.devices.values():
+        if dv.kind in ("res", "cap", "ind") and dv.rot in (90, 270) and dv.symbol.startswith("n2s_"):
+            dv.symbol = ""
+            n_pass_upright += 1
+
+    # Detach redundant rail `port` symbols (`VDD`/`VSS` iopin), first planting a `power`/`ground` marker if the rail
+    # lacked one (e.g. `VSS` drawn only with an `iopin`), eliminating headless rail port stub wires!
     rail_marker_nets = {lb.net for lb in dr_up.labels if lb.kind in ("power", "ground") and lb.net}
     all_xs = [p.x for dv in dr_up.devices.values() for p in dv.pins.values()] + [lb.x for lb in dr_up.labels]
     all_ys = [p.y for dv in dr_up.devices.values() for p in dv.pins.values()] + [lb.y for lb in dr_up.labels]
     det_x0 = round(min(all_xs, default=0.0) / 10.0) * 10.0
     det_y0 = round((max(all_ys, default=200.0) + 140.0) / 10.0) * 10.0
     n_rail_detached = 0
+    added_rail_mks: list[DLabel] = []
     for lb in dr_up.labels:
-        if lb.kind == "port" and lb.net and lb.net in rail_marker_nets and (is_ground(lb.net) or is_supply(lb.net)):
+        if lb.kind == "port" and lb.net and (is_ground(lb.net) or is_supply(lb.net)):
+            if lb.net not in rail_marker_nets:
+                mk_k = "ground" if is_ground(lb.net) else "power"
+                added_rail_mks.append(DLabel(lb.net, float(lb.x), float(lb.y), mk_k, lb.net))
+                rail_marker_nets.add(lb.net)
             modified_nets.add(lb.net)
             lb.x = float(det_x0 + 90.0 * n_rail_detached)
             lb.y = float(det_y0)
             n_rail_detached += 1
+    if added_rail_mks:
+        dr_up.labels.extend(added_rail_mks)
 
     pruned_segs = 0
     if modified_nets:
@@ -551,8 +652,8 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
         q_snap = lambda pt: (round(float(pt[0]) / 2.0) * 2, round(float(pt[1]) / 2.0) * 2)
 
         for snet in sorted(modified_nets):
-            pcs = [(tuple(a), tuple(b)) for _wi, a, b in (pieces_map.get(snet) or [])]
-            if not pcs:
+            raw_pcs = [(tuple(a), tuple(b)) for _wi, a, b in (pieces_map.get(snet) or [])]
+            if not raw_pcs:
                 continue
             pin_pts = [
                 (p.x, p.y)
@@ -560,6 +661,29 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
                 for p in dv.pins.values()
                 if p.net == snet
             ]
+            net_labs = [(idx_l, lb) for idx_l, lb in enumerate(dr_up.labels) if lb.net == snet]
+            # Split orthogonal pieces at any same-net label/pin lying strictly inside `(a, b)` so interior `VDD`/`GND`
+            # markers become explicit wire vertices (required by `xschem` and union-find reachability!)
+            split_targets = [(float(px), float(py)) for px, py in pin_pts] + [
+                (float(lb.x), float(lb.y)) for _il, lb in net_labs if lb.kind != "port"
+            ]
+            pcs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+            for a, b in raw_pcs:
+                if abs(a[1] - b[1]) <= 0.5 and abs(a[0] - b[0]) > 1.0:
+                    y_c = 0.5 * (a[1] + b[1])
+                    lo_x, hi_x = (a[0], b[0]) if a[0] <= b[0] else (b[0], a[0])
+                    cuts = sorted({lo_x, hi_x, *[tx for tx, ty in split_targets if abs(ty - y_c) <= 1.5 and lo_x + 1.0 < tx < hi_x - 1.0]})
+                    for idx_c in range(len(cuts) - 1):
+                        pcs.append(((cuts[idx_c], y_c), (cuts[idx_c + 1], y_c)))
+                elif abs(a[0] - b[0]) <= 0.5 and abs(a[1] - b[1]) > 1.0:
+                    x_c = 0.5 * (a[0] + b[0])
+                    lo_y, hi_y = (a[1], b[1]) if a[1] <= b[1] else (b[1], a[1])
+                    cuts = sorted({lo_y, hi_y, *[ty for tx, ty in split_targets if abs(tx - x_c) <= 1.5 and lo_y + 1.0 < ty < hi_y - 1.0]})
+                    for idx_c in range(len(cuts) - 1):
+                        pcs.append(((x_c, cuts[idx_c]), (x_c, cuts[idx_c + 1])))
+                else:
+                    pcs.append((a, b))
+
             pin_keys = {q_snap(pt) for pt in pin_pts}
 
             # 1. Drop any connected wire+label component of `snet` that lost its ONLY device pin (`b -> rail_marker`)
@@ -580,7 +704,6 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
 
             for a, b in pcs:
                 _union(q_snap(a), q_snap(b))
-            net_labs = [(idx_l, lb) for idx_l, lb in enumerate(dr_up.labels) if lb.net == snet]
             for _il, lb in net_labs:
                 _find(q_snap((lb.x, lb.y)))
             for pk in pin_keys:
@@ -596,7 +719,7 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
             if drop_lab_idxs:
                 dr_up.labels = [lb for idx_l, lb in enumerate(dr_up.labels) if idx_l not in drop_lab_idxs]
             surviving = [(a, b) for a, b in pcs if _find(q_snap(a)) in live_roots]
-            pruned_segs += len(pcs) - len(surviving)
+            pruned_segs += max(0, len(raw_pcs) - len(surviving))
 
             # 2. Iteratively prune degree-1 dangling `b -> s` U-loop branches back to `ps` or the `snet` trunk
             prot_keys = pin_keys | {q_snap((lb.x, lb.y)) for lb in dr_up.labels if lb.net == snet}
@@ -673,12 +796,14 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
     if len(c.devices) <= 60:
         dr_up = unify_rail_buses(dr_up, c)
 
+    from .wire_straighten import prune_dangling_wire_stubs, self_penetration_and_bad_entry_count, straighten_drawing_wires
+
+    dr_up = prune_dangling_wire_stubs(dr_up)
     n_detoured = 0
-    if AM.r_overlap(dr_up) > 0:
+    if AM.r_overlap(dr_up) > 0 or self_penetration_and_bad_entry_count(dr_up) > 0:
         dr_up, n_detoured = _detour_overlap_wires(dr_up, c)
 
     if len(c.devices) <= 120:
-        from .wire_straighten import straighten_drawing_wires
         n_nr_p = sum(1 for p in (c.ports or []) if p and not (is_ground(p) or is_supply(p)))
         mb_keep = (
             max(6, len(c.devices) + n_nr_p)
@@ -686,9 +811,12 @@ def upgrade_draft_drawing(dr, c: Circuit) -> tuple[object, dict]:
             else int(round(0.70 * len(c.devices)))
         )
         dr_up = straighten_drawing_wires(dr_up, c, min_bends_keep=mb_keep)
+    else:
+        dr_up = prune_dangling_wire_stubs(dr_up)
 
     return dr_up, {
         "mos3_upgraded": n_mos3,
+        "passives_upright": n_pass_upright,
         "split_nets_healed": n_split_healed,
         "rail_ports_detached": n_rail_detached,
         "body_wire_pieces_pruned": pruned_segs,
@@ -883,8 +1011,11 @@ def cert_arbitrate(
         for _t, idx, _w in sha_dedup
     }
 
-    # 1. Strictly enforce AMSchem geometric legality (`R_overlap == 0`) whenever any overlap-free candidate exists
-    zero_ov = [(t, idx, pw) for t, idx, pw in sha_dedup if reads[idx]["R_overlap"] == 0]
+    # 1. Strictly enforce geometric legality (`R_overlap == 0` and `self_penetration == 0`) whenever available
+    zero_both = [
+        (t, idx, pw) for t, idx, pw in sha_dedup if reads[idx]["R_overlap"] == 0 and reads[idx].get("self_penetration", 0) == 0
+    ]
+    zero_ov = zero_both if zero_both else [(t, idx, pw) for t, idx, pw in sha_dedup if reads[idx]["R_overlap"] == 0]
     raw_pool = zero_ov if zero_ov else sha_dedup
 
     has_multi_seed = any(
@@ -1000,7 +1131,7 @@ def cert_arbitrate(
         (t, idx, pw)
         for t, idx, pw in pool
         if (
-            t in ("spectral_anchor", "spectral_surg", "rules_anchor", "rules_surg")
+            (t in ("spectral_anchor", "spectral_surg", "rules_anchor", "rules_surg") or t.startswith("plan_"))
             if n_dev <= 9
             else _cand_family(t) in ("B", "C")
         )
@@ -1314,6 +1445,9 @@ def run_verias_zero(
 
     win_idx = arb["winner_version"]
     if win_idx is not None and session.versions[win_idx].deliverable:
+        if use_c2:
+            win_idx = _polish_winning_drawing(session, win_idx, tag="vzero_polished")
+            arb["winner_version"] = win_idx
         session.finalize(win_idx)
     diag["arbitration"] = arb
     diag["time_s"] = round(time.time() - t0, 3)
@@ -1407,6 +1541,7 @@ def refine_and_arbitrate_from_draft(
                 changed_up = (
                     not raw_certified
                     or up_info["mos3_upgraded"] > 0
+                    or up_info.get("passives_upright", 0) > 0
                     or up_info.get("split_nets_healed", 0) > 0
                     or up_info.get("rail_ports_detached", 0) > 0
                     or up_info.get("overlap_nets_detoured", 0) > 0
@@ -1447,6 +1582,7 @@ def refine_and_arbitrate_from_draft(
                 changed_up2 = (
                     not raw_cert2
                     or up_info2["mos3_upgraded"] > 0
+                    or up_info2.get("passives_upright", 0) > 0
                     or up_info2.get("split_nets_healed", 0) > 0
                     or up_info2.get("rail_ports_detached", 0) > 0
                     or up_info2.get("overlap_nets_detoured", 0) > 0
@@ -1470,7 +1606,12 @@ def refine_and_arbitrate_from_draft(
     s_out = getattr(session, "out", None)
     arm_name = s_out.parent.name if s_out is not None else ""
     split_root = s_out.parent.parent if arm_name in ("verias", "verias_1call", "verias_no_c3", "verias_no_c4") else None
-    FRESH_MTIME = 1796147060
+    from pathlib import Path as _Path
+    FRESH_MTIME = max(
+        1796147060.0,
+        _Path(__file__).stat().st_mtime,
+        _Path(__file__).with_name("wire_straighten.py").stat().st_mtime,
+    )
     is_noc3_only = ablate == {"no_c3"}
 
     # Trajectory B: Lift discrete + sub-slot layout intent from `draft_version` -> Wire Restoration + `C2` + `C3`
@@ -1625,6 +1766,8 @@ def refine_and_arbitrate_from_draft(
                     pb_r, session.circuit, prior=prior if use_c1 else None, st=session.st
                 )
             soft_b = {k: copy.deepcopy(v) for k, v in plan_b_wf_saved.items() if k not in PIN_KEYS}
+            soft_b.pop("axis", None)
+            soft_b.pop("first", None)
             soft_b["islands"] = False
             soft_b["label_policy"] = "none"
             soft_b["axis_policy"] = {"min_devices": 5, "levels": True, "bridge": True}
@@ -1861,6 +2004,18 @@ def refine_and_arbitrate_from_draft(
     if not cands:
         return run_verias_zero(session, prior=prior if use_c1 else None, ablate=ablate)
 
+    if use_c2:
+        pol_memo: dict[int, int] = {}
+        pol_cands: list[tuple[str, int, float]] = []
+        for c_tag, c_idx, c_wt in cands:
+            if c_idx is not None and session.versions[c_idx].deliverable:
+                if c_idx not in pol_memo:
+                    pol_memo[c_idx] = _polish_winning_drawing(session, c_idx, tag=f"{c_tag}_c2")
+                pol_cands.append((c_tag, pol_memo[c_idx], c_wt))
+            else:
+                pol_cands.append((c_tag, c_idx, c_wt))
+        cands = pol_cands
+
     if use_c4:
         arb = cert_arbitrate(session, cands, prior=prior if use_c1 else None)
     else:
@@ -1882,3 +2037,43 @@ def refine_and_arbitrate_from_draft(
     }
 
 
+def _polish_winning_drawing(session, win_idx: int, tag: str = "verias_polished") -> int:
+    """Canonicalize any winning candidate (`pin_surg_B`, `plan_surg_B`, `spectral_anchor`, `draft_A`, etc.)
+    with 3-terminal textbook MOSFET symbols (`b == s`), detached rail port overhangs, centered unified rails,
+    upright 2T passives, and zero-penetration orthogonal wire straightening."""
+    from .wire_straighten import self_penetration_and_bad_entry_count, straighten_drawing_wires
+
+    try:
+        dr_w0 = session.drawing(win_idx)
+        sp0 = self_penetration_and_bad_entry_count(dr_w0)
+        cx0 = len(crossing_points(dr_w0))
+        nf0 = sum(1 for lb in dr_w0.labels if lb.kind == "net")
+        dr_w1, up_info = upgrade_draft_drawing(dr_w0, session.circuit)
+        dr_w1 = straighten_drawing_wires(dr_w1, session.circuit)
+        if self_penetration_and_bad_entry_count(dr_w1) > 0:
+            dr_w1, _ = _detour_overlap_wires(dr_w1, session.circuit)
+            dr_w1 = straighten_drawing_wires(dr_w1, session.circuit)
+        nf1 = sum(1 for lb in dr_w1.labels if lb.kind == "net")
+        changed = (
+            up_info.get("mos3_upgraded", 0) > 0
+            or up_info.get("passives_upright", 0) > 0
+            or up_info.get("rail_ports_detached", 0) > 0
+            or dr_w1.devices != dr_w0.devices
+            or dr_w1.wires != dr_w0.wires
+            or dr_w1.labels != dr_w0.labels
+            or dr_w1.junctions != dr_w0.junctions
+        )
+        if changed:
+            vw = session.from_drawing(dr_w1, tag=tag, parent=win_idx, source="c2_polish")
+            if vw.deliverable:
+                dr_vw = session.drawing(vw.idx)
+                cx_slack = 1 if (nf0 - nf1) >= 2 else 0
+                if (
+                    AM.r_overlap(dr_vw) == 0
+                    and len(crossing_points(dr_vw)) <= cx0 + cx_slack
+                    and self_penetration_and_bad_entry_count(dr_vw) <= sp0
+                ):
+                    return vw.idx
+    except Exception:  # noqa: BLE001
+        pass
+    return win_idx

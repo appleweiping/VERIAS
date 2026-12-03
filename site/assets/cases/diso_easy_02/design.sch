@@ -5,8 +5,6 @@ K {}
 V {}
 S {}
 E {}
-N 290 70 290 80 {lab=VDD}
-N 100 70 100 80 {lab=VDD}
 N 190 350 190 360 {lab=VSS}
 N 50 220 60 220 {lab=Vin}
 N 340 220 350 220 {lab=Vout}
@@ -21,16 +19,15 @@ N 150 110 150 150 {lab=MIRROR}
 N 100 140 100 150 {lab=MIRROR}
 N 150 110 250 110 {lab=MIRROR}
 N 140 110 150 110 {lab=MIRROR}
-N 190 270 190 290 {lab=net10}
-N 190 260 190 270 {lab=net10}
-N 190 260 290 260 {lab=net10}
-N 290 250 290 260 {lab=net10}
-N 100 270 190 270 {lab=net10}
+N 100 70 100 80 {lab=VDD}
+N 290 70 290 80 {lab=VDD}
 N 100 250 100 270 {lab=net10}
-N 90 70 100 70 {lab=VDD}
+N 100 270 190 270 {lab=net10}
+N 190 270 190 290 {lab=net10}
+N 190 270 290 270 {lab=net10}
+N 290 250 290 270 {lab=net10}
 N 100 70 200 70 {lab=VDD}
 N 200 70 290 70 {lab=VDD}
-N 290 70 300 70 {lab=VDD}
 C {n2s_iopin.sym} 50 220 0 0 {name=n2s_p1 lab=Vin}
 C {n2s_iopin.sym} 350 220 0 1 {name=n2s_p2 lab=Vout}
 C {n2s_iopin.sym} 20 70 0 0 {name=n2s_p3 lab=VDD}

@@ -229,20 +229,32 @@ def plot_fig1_eda_flow():
 
 def plot_fig3_pin_grounding():
     """Two-panel Method figure in clean black-on-white style on DIDO-07 (a) and Bandgap-06 (b)."""
-    v_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias.jsonl")
-    nc3_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias_no_c3.jsonl")
-    vr_bg = v_recs.get("Bandgap-06") or {}
-    nc3_bg = nc3_recs.get("Bandgap-06") or {}
-    sam_v = _sam_of(vr_bg.get("amschem") or {}) or 0.881
-    sam_nc3 = _sam_of(nc3_bg.get("amschem") or {}) or 0.573
-    dfx_v = float((vr_bg.get("df_named") or {}).get("DF_X") or 0.873)
-    dfx_nc3 = float((nc3_bg.get("df_named") or {}).get("DF_X") or 0.807)
-    cx_v = int((vr_bg.get("amschem") or {}).get("crossings", 0))
-    bd_v = int((vr_bg.get("amschem") or {}).get("bends", 6))
-    cx_nc3 = int((nc3_bg.get("amschem") or {}).get("crossings", 2))
-    bd_nc3 = int((nc3_bg.get("amschem") or {}).get("bends", 13))
+    from n2s.benches import reference
+    from n2s.drawing import Drawing
+    from n2s import amschem_metrics as AM, fidelity as F
 
-    fig = plt.figure(figsize=(9.55, 3.90))
+    v_recs = _load_jsonl_by_pair(ROOT / "runs/r9/core40/verias.jsonl")
+    vr_bg = v_recs.get("Bandgap-06") or {}
+    sam_v = _sam_of(vr_bg.get("amschem") or {}) or 0.584
+    dfx_v = float((vr_bg.get("df_named") or {}).get("DF_X") or 0.833)
+    cx_v = int((vr_bg.get("amschem") or {}).get("crossings", 1))
+    bd_v = int((vr_bg.get("amschem") or {}).get("bends", 7))
+
+    pre_dr_p = ROOT / "runs/r9/core40/verias/Bandgap-06/v18/drawing.json"
+    if pre_dr_p.exists():
+        dr_pre = Drawing.from_dict(json.loads(pre_dr_p.read_text()))
+        ref_bg = reference("Bandgap-06")
+        am_pre = AM.scores(dr_pre, ref_bg, deliverable=True)
+        sam_nc3 = _sam_of(am_pre)
+        ident_bg = {n: n for n in dr_pre.devices if n in ref_bg.devices}
+        dfx_nc3 = float(F.score(dr_pre, ref_bg, ident_bg)["DF_X"])
+        cx_nc3 = int(am_pre.get("crossings", 2))
+        bd_nc3 = int(am_pre.get("bends", 8))
+    else:
+        sam_nc3, dfx_nc3, cx_nc3, bd_nc3 = 0.462, 0.717, 2, 8
+
+    fig_w, fig_h = 9.55, 3.90
+    fig = plt.figure(figsize=(fig_w, fig_h))
     fig.patch.set_facecolor("#FFFFFF")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor("#FFFFFF")
@@ -257,16 +269,31 @@ def plot_fig3_pin_grounding():
 
     sch_dido = ROOT / "runs/r9/core40/verias/DIDO-07/final/design.sch"
     im_dido = render_hd_sch_png(sch_dido, zoom=4.0, crop_detached_rails=True, pad_px=16)
-    ax_a = fig.add_axes([0.174, 0.090, 0.236, 0.805], zorder=3)
+    W_v, H_v = im_dido.size
+    box_x, box_y, box_w, box_h = 0.169, 0.105, 0.246, 0.785
+    im_asp = W_v / max(1.0, float(H_v))
+    box_asp = (box_w * fig_w) / (box_h * fig_h)
+    if im_asp >= box_asp:
+        disp_w = box_w
+        disp_h = (box_w * fig_w / im_asp) / fig_h
+    else:
+        disp_h = box_h
+        disp_w = (box_h * fig_h * im_asp) / fig_w
+    im_x0 = box_x + 0.5 * (box_w - disp_w)
+    im_y0 = box_y + 0.5 * (box_h - disp_h)
+
+    ax_a = fig.add_axes([im_x0, im_y0, disp_w, disp_h], zorder=3)
     ax_a.imshow(im_dido, interpolation="lanczos")
     ax_a.set_xticks([])
     ax_a.set_yticks([])
-    W_v, H_v = im_dido.size
-    ax_a.plot([W_v * 0.618, W_v * 0.618], [H_v * 0.06, H_v * 0.86],
+    ax_a.plot([W_v * 0.500, W_v * 0.500], [H_v * 0.06, H_v * 0.88],
               linestyle="--", linewidth=1.10, color=C_CHARCOAL, alpha=0.58)
     for sp in ax_a.spines.values():
         sp.set_edgecolor(C_OUTER)
         sp.set_linewidth(0.95)
+
+    def _dpt(u: float, v_from_bottom: float) -> tuple[float, float]:
+        return (im_x0 + u * disp_w, im_y0 + v_from_bottom * disp_h)
 
     # Top-level transparent overlay axes so callout arrows draw cleanly without clipping
     ax_ov = fig.add_axes([0, 0, 1, 1], frameon=False, zorder=12)
@@ -275,51 +302,53 @@ def plot_fig3_pin_grounding():
     ax_ov.axis("off")
 
     # Left callout 1: Harmonic Rail Bus
-    _rbox(ax_ov, 0.018, 0.675, 0.144, 0.215, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
-    ax_ov.text(0.090, 0.858, "Harmonic Rail Bus", ha="center", va="center",
+    _rbox(ax_ov, 0.018, 0.675, 0.142, 0.215, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.089, 0.858, "Harmonic Rail Bus", ha="center", va="center",
                fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.025, 0.758, "v(VDD) = 0.0\nN 200 80 260 80\nN 260 80 320 80\n{lab=VDD}",
+    ax_ov.text(0.025, 0.758, "v(VDD) = 0.0\nN 120 70 260 70\nN 260 70 400 70\n{lab=VDD}",
                ha="left", va="center", fontsize=5.95, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
-    _arrow(ax_ov, (0.164, 0.742), (0.286, 0.716), color=C_BLACK, lw=1.25, zorder=15)
+    _arrow(ax_ov, (0.162, 0.745), _dpt(0.36, 0.89), color=C_BLACK, lw=1.25, zorder=15)
 
     # Left callout 2: 3-Terminal MOSFET & Pin
-    _rbox(ax_ov, 0.018, 0.372, 0.144, 0.258, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
-    ax_ov.text(0.090, 0.598, "3-Term MOS & Pin", ha="center", va="center",
+    _rbox(ax_ov, 0.018, 0.372, 0.142, 0.258, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
+    ax_ov.text(0.089, 0.598, "3-Term MOS & Pin", ha="center", va="center",
                fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.025, 0.476, "C {n2s_nmos3.sym}\n 160 210 0 0 {M1}\nImplicit b=s (@s)\nGate pin: (160,240)\nVi1 port: (70,240)",
+    ax_ov.text(0.025, 0.476, "C {n2s_nmos3.sym}\n 80 190 0 0 {M1}\nImplicit b=s (@s)\nGate pin: (80,220)\nVi1 port: (70,220)",
                ha="left", va="center", fontsize=5.85, family="monospace", color=C_CHARCOAL, linespacing=1.22, zorder=14)
-    _arrow(ax_ov, (0.164, 0.468), (0.255, 0.456), color=C_BLACK, lw=1.25, zorder=15)
+    _arrow(ax_ov, (0.162, 0.470), _dpt(0.18, 0.44), color=C_BLACK, lw=1.25, zorder=15)
 
     # Left callout 3: Tail Sink & LVS
-    _rbox(ax_ov, 0.018, 0.090, 0.144, 0.238, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
-    ax_ov.text(0.090, 0.296, "Tail Sink & LVS", ha="center", va="center",
+    _rbox(ax_ov, 0.018, 0.090, 0.142, 0.238, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.089, 0.296, "Tail Sink & LVS", ha="center", va="center",
                fontsize=6.85, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.025, 0.186, "M5 tail sink:\n VSS tie at y=380\nv(VSS) = 1.0\ncert(S)=1, R_ov=0",
+    ax_ov.text(0.025, 0.186, "M5 tail sink:\n VSS tie at y=360\nv(VSS) = 1.0\ncert(S)=1, R_ov=0",
                ha="left", va="center", fontsize=5.95, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
-    _arrow(ax_ov, (0.164, 0.228), (0.228, 0.288), color=C_BLACK, lw=1.25, zorder=15)
+    _arrow(ax_ov, (0.162, 0.215), _dpt(0.48, 0.08), color=C_BLACK, lw=1.25, zorder=15)
 
     # Right-of-schematic callout 1: Z2 Mirror Symmetry
-    _rbox(ax_ov, 0.422, 0.585, 0.144, 0.305, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
-    ax_ov.text(0.494, 0.858, "Z2 Mirror Symmetry", ha="center", va="center",
+    _rbox(ax_ov, 0.424, 0.585, 0.142, 0.305, fc="#FFFFFF", ec=C_BLACK, lw=1.35, r=0.014, zorder=13)
+    ax_ov.text(0.495, 0.858, "Z2 Mirror Symmetry", ha="center", va="center",
                fontsize=6.8, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.429, 0.712, "Inward Load (M3,M4):\n x3+x4 = 520 (2x_ax)\n Shared gate y=120\nOutward Diff (M1,M2):\n x1+x2 = 520\n o_M2 = Mirror_x(o_M1)",
+    ax_ov.text(0.431, 0.712, "Inward Load (M3,M4):\n x3+x4 = 520 (2x_ax)\n Shared gate y=110\nOutward Diff (M1,M2):\n x1+x2 = 520\n o_M2 = Mirror_x(o_M1)",
                ha="left", va="center", fontsize=5.75, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
-    _arrow(ax_ov, (0.420, 0.700), (0.352, 0.658), color=C_BLACK, lw=1.25, zorder=15)
+    _arrow(ax_ov, (0.422, 0.695), _dpt(0.75, 0.76), color=C_BLACK, lw=1.25, zorder=15)
 
     # Right-of-schematic callout 2: Boundary Port Track
-    _rbox(ax_ov, 0.422, 0.180, 0.144, 0.340, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
-    ax_ov.text(0.494, 0.488, "Boundary Port Track", ha="center", va="center",
+    _rbox(ax_ov, 0.424, 0.180, 0.142, 0.340, fc="#FFFFFF", ec=C_CHARCOAL, lw=1.20, ls=(0, (3.5, 2.2)), r=0.014, zorder=13)
+    ax_ov.text(0.495, 0.488, "Boundary Port Track", ha="center", va="center",
                fontsize=6.8, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.429, 0.328, "Symmetric I/O Tracks:\n Left:  Vi1,Vcmc (x=70)\n Right: Vo2,Vo1 (x=370)\nInside [y_VDD, y_VSS]\n10 px grid-exact",
+    ax_ov.text(0.431, 0.328, "Symmetric I/O Tracks:\n Left:  Vo1,Vi1 (x=70)\n Right: Vo2,Vi2 (x=450)\nInside [y_VDD, y_VSS]\n10 px grid-exact",
                ha="left", va="center", fontsize=5.75, family="monospace", color=C_CHARCOAL, linespacing=1.24, zorder=14)
-    _arrow(ax_ov, (0.422, 0.456), (0.398, 0.456), color=C_BLACK, lw=1.25, zorder=15)
+    _arrow(ax_ov, (0.422, 0.435), _dpt(0.89, 0.44), color=C_BLACK, lw=1.25, zorder=15)
 
     # Right panel (b): Verifier-Guided Surgical Refinement (C3) on Bandgap-06
     _rbox(ax, 0.588, 0.035, 0.404, 0.945, fc="#FFFFFF", ec=C_OUTER, lw=1.45, r=0.018, zorder=1)
     ax.text(0.790, 0.946, "(b) Surgical Convention Refinement on Bandgap-06 (Stage C3)",
             ha="center", va="center", fontsize=7.25, fontweight="bold", color=C_BLACK)
 
-    sch_nc3 = ROOT / "runs/r9/core40/verias_no_c3/Bandgap-06/final/design.sch"
+    sch_nc3 = ROOT / "runs/r9/core40/verias/Bandgap-06/v18/design.sch"
+    if not sch_nc3.exists():
+        sch_nc3 = ROOT / "runs/r9/core40/verias_no_c3/Bandgap-06/final/design.sch"
     sch_v_bg = ROOT / "runs/r9/core40/verias/Bandgap-06/final/design.sch"
     im_nc3 = render_hd_sch_png(sch_nc3, zoom=3.6, crop_detached_rails=True, pad_px=12)
     im_v_bg = render_hd_sch_png(sch_v_bg, zoom=3.6, crop_detached_rails=True, pad_px=12)
@@ -332,9 +361,9 @@ def plot_fig3_pin_grounding():
         sp.set_edgecolor(C_OUTER)
         sp.set_linewidth(1.15)
         sp.set_linestyle("--")
-    ax_ov.text(0.687, 0.892, "Before C3 (w/o Surgical)", ha="center", va="center",
+    ax_ov.text(0.687, 0.892, "Before C3 (Base State)", ha="center", va="center",
                fontsize=7.05, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.687, 0.282, f"Unaligned Tree ({cx_nc3}C, {bd_nc3}B)\nDF-X = {dfx_nc3:.3f} | S_AM = {sam_nc3:.3f}",
+    ax_ov.text(0.687, 0.282, f"Unrefined Tree ({cx_nc3}C, {bd_nc3}B)\nDF-X = {dfx_nc3:.3f} | S_AM = {sam_nc3:.3f}",
                ha="center", va="center", fontsize=6.35, color=C_SUBTEXT, linespacing=1.22, zorder=14)
 
     ax_b2 = fig.add_axes([0.808, 0.325, 0.170, 0.540], zorder=3)
@@ -344,9 +373,9 @@ def plot_fig3_pin_grounding():
     for sp in ax_b2.spines.values():
         sp.set_edgecolor(C_BLACK)
         sp.set_linewidth(1.55)
-    ax_ov.text(0.893, 0.892, "After C3 (Certified Repair)", ha="center", va="center",
+    ax_ov.text(0.893, 0.892, "After C3+C4 (Certified)", ha="center", va="center",
                fontsize=7.05, fontweight="bold", color=C_BLACK, zorder=14)
-    ax_ov.text(0.893, 0.282, f"Planar Bus ({cx_v}C, {bd_v}B)\nDF-X = {dfx_v:.3f} | S_AM = {sam_v:.3f}",
+    ax_ov.text(0.893, 0.282, f"Symmetric Bus ({cx_v}C, {bd_v}B)\nDF-X = {dfx_v:.3f} | S_AM = {sam_v:.3f}",
                ha="center", va="center", fontsize=6.35, fontweight="bold", color=C_BLACK, linespacing=1.22, zorder=14)
 
     _arrow(ax_ov, (0.777, 0.595), (0.803, 0.595), color=C_BLACK, lw=1.85, zorder=15)

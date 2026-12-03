@@ -5,8 +5,6 @@ K {}
 V {}
 S {}
 E {}
-N 260 90 580 90 {lab=V}
-N 420 60 420 90 {lab=V}
 N -20 250 40 250 {lab=VPB2}
 N 130 250 180 250 {lab=Vin}
 N 370 250 470 250 {lab=net11}
@@ -26,13 +24,9 @@ N 220 30 620 30 {lab=P3}
 N 220 30 220 60 {lab=P3}
 N 620 30 620 60 {lab=P3}
 N 80 400 80 430 {lab=VSS}
-N 80 430 270 430 {lab=VSS}
 N 270 400 270 430 {lab=VSS}
-N 270 430 420 430 {lab=VSS}
 N 420 370 420 430 {lab=VSS}
-N 420 430 570 430 {lab=VSS}
 N 570 400 570 430 {lab=VSS}
-N 570 430 760 430 {lab=VSS}
 N 760 400 760 430 {lab=VSS}
 N 220 280 220 310 {lab=net16}
 N 220 310 270 310 {lab=net16}
@@ -56,11 +50,18 @@ N 220 120 220 160 {lab=net6}
 N 220 160 510 160 {lab=net6}
 N 220 160 220 220 {lab=net6}
 N 510 160 510 220 {lab=net6}
+N 80 430 270 430 {lab=VSS}
+N 270 430 420 430 {lab=VSS}
+N 420 430 570 430 {lab=VSS}
+N 570 430 760 430 {lab=VSS}
+N 260 90 410 90 {lab=V}
+N 410 90 410 120 {lab=V}
+N 410 90 580 90 {lab=V}
 C {n2s_iopin.sym} -20 570 0 0 {name=n2s_p1 lab=VSS}
 C {n2s_opin.sym} 850 310 0 1 {name=n2s_p2 lab=P1}
 C {n2s_ipin.sym} 860 250 0 1 {name=n2s_p3 lab=P2}
 C {n2s_iopin.sym} 120 30 0 0 {name=n2s_p4 lab=P3}
-C {n2s_ipin.sym} 420 60 0 0 {name=n2s_p5 lab=V}
+C {n2s_iopin.sym} 410 120 0 0 {name=n2s_p5 lab=V}
 C {n2s_ipin.sym} -20 370 0 0 {name=n2s_p6 lab=VNB1}
 C {n2s_ipin.sym} -20 250 0 0 {name=n2s_p7 lab=VPB2}
 C {n2s_ipin.sym} 130 250 0 0 {name=n2s_p8 lab=Vin}

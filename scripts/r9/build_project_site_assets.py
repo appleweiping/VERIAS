@@ -540,7 +540,7 @@ def main() -> int:
             c_out.mkdir(parents=True, exist_ok=True)
 
             # Render crisp vector HD VERIAS PNG directly from certified .sch
-            v_im_clean = render_hd_sch_png(sch_file, zoom=3.6, crop_detached_rails=True, pad_px=18)
+            v_im_clean = render_hd_sch_png(sch_file, zoom=3.1, crop_detached_rails=True, pad_px=18, use_xvfb=False)
             save_web_png(v_im_clean, c_out / "verias.png", max_dim=1750)
 
             # Trim & crispen AMSchem PNG + exact crossing coordinates
@@ -552,7 +552,7 @@ def main() -> int:
 
             # Render or trim ELK PNG
             if elk_sch.exists():
-                e_im_clean = render_hd_sch_png(elk_sch, zoom=3.2, crop_detached_rails=True, pad_px=18)
+                e_im_clean = render_hd_sch_png(elk_sch, zoom=2.7, crop_detached_rails=True, pad_px=18, use_xvfb=False)
                 save_web_png(e_im_clean, c_out / "elk.png", max_dim=1750)
             elif elk_png.exists():
                 e_im_trim, _ = trim_with_bbox(Image.open(elk_png), pad=18)
@@ -663,7 +663,7 @@ def main() -> int:
         arm_info = {}
         for tag, p_sch, rec in stage_arms:
             if p_sch.exists():
-                im_s = render_hd_sch_png(p_sch, zoom=3.4, crop_detached_rails=True, pad_px=18)
+                im_s = render_hd_sch_png(p_sch, zoom=2.9, crop_detached_rails=True, pad_px=18, use_xvfb=False)
                 save_web_png(im_s, s_out / f"{tag}.png", max_dim=1650)
             elif (p_sch.parent / "drawing.json").exists():
                 render_drawing_json_png(p_sch.parent / "drawing.json", s_out / f"{tag}.png", width_px=1500)
@@ -703,7 +703,7 @@ def main() -> int:
         shutil.copyfile(adir / "final/design.sch", a_out / "design.sch")
         has_png = False
         if int(ar.get("compact", {}).get("n", 0)) <= 200 and (adir / "final/design.sch").exists():
-            im_al = render_hd_sch_png(adir / "final/design.sch", zoom=2.6, crop_detached_rails=True, pad_px=18)
+            im_al = render_hd_sch_png(adir / "final/design.sch", zoom=2.3, crop_detached_rails=True, pad_px=18, use_xvfb=False)
             save_web_png(im_al, a_out / "verias.png", max_dim=1750)
             has_png = True
         align_payload.append({
