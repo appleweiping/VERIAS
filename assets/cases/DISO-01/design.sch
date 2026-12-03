@@ -10,13 +10,6 @@ N 110 90 110 100 {lab=VDD}
 N 200 370 200 380 {lab=VSS}
 N 390 280 390 290 {lab=VSS}
 N 60 250 70 250 {lab=Vin1}
-N 300 170 390 170 {lab=Vout}
-N 300 160 300 170 {lab=Vout}
-N 300 170 300 220 {lab=Vout}
-N 390 170 390 220 {lab=Vout}
-N 390 170 410 170 {lab=Vout}
-N 410 170 410 190 {lab=Vout}
-N 410 190 420 190 {lab=Vout}
 N 110 170 110 220 {lab=net42}
 N 110 170 160 170 {lab=net42}
 N 160 130 160 170 {lab=net42}
@@ -36,9 +29,15 @@ N 300 90 310 90 {lab=VDD}
 N 340 250 350 250 {lab=Vin2}
 N 350 210 350 250 {lab=Vin2}
 N 350 210 410 210 {lab=Vin2}
+N 300 160 300 170 {lab=Vout}
+N 300 170 300 220 {lab=Vout}
+N 300 170 390 170 {lab=Vout}
+N 390 170 390 220 {lab=Vout}
+N 390 170 420 170 {lab=Vout}
+N 420 170 420 190 {lab=Vout}
 C {n2s_iopin.sym} 60 250 0 0 {name=n2s_p1 lab=Vin1}
 C {n2s_iopin.sym} 410 210 0 1 {name=n2s_p2 lab=Vin2}
-C {n2s_iopin.sym} 420 190 0 1 {name=n2s_p3 lab=Vout}
+C {n2s_iopin.sym} 420 190 0 0 {name=n2s_p3 lab=Vout}
 C {n2s_iopin.sym} 30 90 0 0 {name=n2s_p4 lab=VDD}
 C {n2s_iopin.sym} 30 120 0 0 {name=n2s_p5 lab=VSS}
 C {n2s_isrc.sym} 180 310 0 0 {name=ISS disp=ISS value=""}
